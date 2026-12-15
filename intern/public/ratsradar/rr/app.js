@@ -11,7 +11,7 @@ const fmt=n=>n.toLocaleString('de-DE'),years=index.years;
   totals.get(r[0])[years.indexOf(r[4])]++
  }
  const range=years[0]+'–'+years.at(-1),ordered=[...totals.keys()].sort((a,b)=>a.localeCompare(b,'de'));
- document.querySelector('nav small').textContent='Version 0.8.1 · Intern · Datenstand '+date(index.date);
+ document.querySelector('nav small').textContent='Version 0.9 · Intern · Datenstand '+date(index.date);
  document.querySelector('.intro small').textContent=index.comparison[0]+'–'+index.comparison.at(-1)+' · '+stats[1].length+' KOMMUNEN';
  el('sampleCount').textContent=de(stats[0].reduce((a,b)=>a+b,0));
  document.querySelector('header small').textContent=totals.size+' KOMMUNEN · '+de(standard.length)+' EINTRÄGE · '+range;
@@ -146,6 +146,7 @@ document.querySelectorAll('#coverage button').forEach(btn=>btn.onclick=()=>{
 })
 
 const authorMap=buildAuthors(data)
+factionRadar(data,authorMap,ordered,years)
 const filters=['actor','scope','certainty'].map(el)
 const [actor,scope,certainty]=filters
 const labels=new Set([...authorMap.values()].flatMap(a=>a.names))
@@ -332,4 +333,175 @@ el('nextTrends').onclick=()=>{limit+=10;draw()}
 draw()
 })()
 
+}
+function factionRadar(data,authors,cities,years){
+ const $=id=>document.getElementById(id)
+ const tab=document.createElement('button')
+ tab.id='frTab';tab.textContent='Fraktionsradar';tab.setAttribute('aria-pressed','false')
+ $('extraTab').before(tab)
+ const root=document.createElement('section')
+ root.id='fr';root.hidden=true;$('extraPage').before(root)
+ const palette={'Grüne':'#32833b','CDU':'#252829','SPD':'#df3838','FDP':'#ffda14','AfD':'#147bd1','Freie Wähler':'#ed8522','Die Linke':'#8949ad','Gemeinsam':'#0ca9a2','Nicht zugeordnet':'#959fa4'}
+ let seats=''
+ for(let i=0;i<3;i++){
+  const n=7+4*i
+  for(let j=0;j<n;j++){
+   const a=.1+(Math.PI-.2)*j/(n-1),r=77+39*i
+   const x=255+r*Math.cos(a)*1.3,y=171-r*Math.sin(a)
+   seats+='<g transform="translate('+x+' '+y+') rotate('+(90-a*180/Math.PI)+')"><circle cy="-7" r="6" fill="#ffdb99"/><rect x="-11" y="1" width="22" height="11" rx="5" fill="#8ac4ae"/><rect x="-17" y="10" width="34" height="7" rx="2" fill="#e1ae6e"/></g>'
+  }
+ }
+ root.innerHTML=`<style>
+ #fr .panel{background:white;border:1px solid #dfe9e4;border-radius:17px;padding:clamp(14px,3vw,26px);margin:16px 0}
+ #fr .filters{display:grid;grid-template-columns:2fr 1fr 1.5fr;gap:12px}
+ #fr label{font-size:13px;font-weight:650}#fr select{width:100%;margin-top:5px;height:40px}
+ #fr .split{display:grid;grid-template-columns:41% 1fr;align-items:center;gap:15px}
+ #fr .ring{position:relative;width:min(94%,320px);margin:auto}
+ #fr .ring svg{position:static;width:100%;display:block}
+ #fr .ring path{cursor:pointer;stroke:white;stroke-width:1}
+ #fr .ring path:hover,#fr .ring path:focus{opacity:.76;outline:none;stroke:#134e49;stroke-width:2}
+ #fr .item{display:grid;grid-template-columns:14px 1fr 44px 68px;align-items:center;gap:6px;border:0;border-bottom:1px solid #edf1ed;border-radius:6px;width:100%;background:white;color:#193838;text-align:left;padding:9px 5px;font:inherit;font-size:15px}
+ #fr .item:hover,#fr .item[aria-pressed=true]{background:#e3f2ea}
+ #fr .dot{width:12px;height:12px;border-radius:50%;display:inline-block}
+ #fr .num{text-align:right;font-variant-numeric:tabular-nums}
+ #fr h2{font:normal 25px Georgia;margin:0 0 12px}
+ #fr .note{font-size:14px;color:#395b57;line-height:1.55}
+ #fr .track{height:8px;display:flex;border-radius:6px;overflow:hidden;background:#eee;margin:10px 0}
+ #fr .yr{display:grid;grid-template-columns:50px 1fr 44px;align-items:center;gap:10px;padding:7px;width:100%;background:white;border:0;color:#164940;text-align:left}
+ #fr .yr:hover,#fr .yr[aria-pressed=true]{background:#edf5ee}
+ #fr .yr .track{height:14px;margin:0;background:#f0f3f1}
+ #fr .entry{border-top:1px solid #dfe9e4;padding:15px 0}
+ #fr a{color:#10665c;text-decoration:underline}
+ #fr .entry a{display:inline-block;margin:5px 16px 0 0;font-size:14px}
+ #fr .caption{width:58%}
+ @media(max-width:720px){#fr .split,#fr .filters{grid-template-columns:1fr}#fr .caption{width:100%}#fr .item{font-size:14px}#fr .ring{width:235px}}
+ </style>
+ <div class="intro"><svg class="towns" viewBox="0 0 500 170" role="img" aria-label="Sitzplätze im Gemeinderat"><ellipse cx="255" cy="174" rx="244" ry="172" fill="#1e665c"/>${seats}<path d="M197 170V145Q255 113 313 145V170" fill="#f3cb85"/><path d="M209 170V152Q255 127 301 152V170" fill="#31786a"/></svg>
+ <div class="caption"><small>FRAKTIONSRADAR</small><h1>Wer stellt Anträge?</h1>Fraktionen und Gruppen im Gemeinderat</div></div>
+ <div class="filters"><label>Kommune<select id="frCity"></select></label><label>Zeitraum<select id="frYear"><option value="">Alle Jahre</option></select></label><label>Antragsart<select id="frKind"><option value="">Alle Anträge</option><option>Haushaltsanträge</option><option>Sachanträge</option></select></label></div>
+ <div class="panel"><div id="frTitle" class="note" aria-live="polite"></div><div class="split"><div class="ring" id="frRing"></div><div id="frLegend"></div></div>
+ <div id="frRate"></div><details class="note"><summary>Welche Anträge zählen?</summary>
+ <p>Die Auswertung schätzt die Zahl der Anträge anhand der Dokumenttypen und Titel im RatsRadar. Auch reine Tagesordnungstitel mit Antragshinweis zählen. Anfragen, erkennbar reine Antworten, Sammelvorgänge, Verwaltung und Jugendgemeinderat bleiben außen vor. Sachanträge umfassen hier alle übrigen Anträge ohne erkennbaren Haushaltsbezug.</p>
+ <p>Ohne Esslinger Aktenzeichen werden gleiche Titel im selben Ort und Jahr zusammengefasst. In Esslingen werden auch HA- und HH-Nummern samt Ergänzungen abgeglichen. FA-Vorlagen werden bei eindeutigem Titelabgleich mit AT-Anträgen im selben Jahr zusammengeführt. Gemeinsame Anträge zählen einmal. Fraktionsgemeinschaften wie FDP/Volt behalten ihren Namen. Fehlende oder widersprüchliche Angaben bleiben grau. Die Quote umfasst auch abgeleitete Zuordnungen.</p>
+ <p>Die Quellen sind lückenhaft. Verschiedene Titel können zum selben Antrag gehören, gleiche Titel zu verschiedenen Anträgen. Jahreswerte beziehen sich auf das erfasste Jahr. Unterschiede belegen keine höhere oder niedrigere politische Aktivität.</p></details></div>
+ <div class="panel"><h2>Jahresvergleich</h2><p class="note" id="frCompare"></p><div id="frYears"></div></div>
+ <div class="panel" id="frList" hidden><div class="line"><h2 id="frHeading" tabindex="-1"></h2><button id="frAll">Alle anzeigen</button></div><div id="frRows"></div></div>`
+ const city=$('frCity'),year=$('frYear'),kind=$('frKind')
+ for(const c of cities)city.add(new Option(c,c))
+ if(cities.includes('Esslingen am Neckar'))city.value='Esslingen am Neckar'
+ for(const y of [...years].reverse())year.add(new Option(y,y))
+ year.value=years.at(-1)
+ const grouped=new Map()
+ for(const r of data){
+  const [c,t,n,h,y]=r,a=authors.get(r)
+  if(!a.related||a.multi||a.names.some(x=>['Verwaltung','Jugendgemeinderat'].includes(x))||/^(Anfrage|Stellungnahme|Sitzungsbericht)$/.test(t)||/^(Stellungnahme|Antwort|Beantwortung|Verweis des Antrags)\b/i.test(h))continue
+  const id=c==='Esslingen am Neckar'&&n.match(/^([A-ZÄ]+)\/(\d+)\/(\d{4})\b/)
+  const key=JSON.stringify([c,y,id?[id[1]==='HA'?'HH':id[1],+id[2],id[3]]:h.toLowerCase().replace(/[^a-zäöüß0-9]/g,'')])
+  if(!grouped.has(key))grouped.set(key,[])
+  grouped.get(key).push(r)
+ }
+ const norm=h=>h.toLowerCase().replace(/[^a-zäöüß0-9]/g,'')
+ const list=[...grouped.entries()].filter(([,g])=>g[0][0]==='Esslingen am Neckar')
+ const originals=list.filter(([,g])=>/^AT\//.test(g[0][2]))
+ const consumed=new Set()
+ for(const [key,g] of list){
+  const r=g[0]
+  if(!/^FA\//.test(r[2]))continue
+  const hits=originals.filter(([,base])=>{
+   const title=norm(base[0][3])
+   return r[4]===base[0][4]&&title.length>=16&&g.some(v=>norm(v[3]).includes(title))
+  })
+  if(hits.length!==1||consumed.has(hits[0][0]))continue
+  const [k,base]=hits[0]
+  consumed.add(k);base.push(...g);grouped.delete(key)
+ }
+ const unknown='Nicht zugeordnet'
+ const items=[...grouped.values()].map(rows=>{
+  const r=rows[0],aa=rows.map(x=>authors.get(x))
+  const names=aa.some(a=>a.joint)?new Set(['Gemeinsam']):new Set(aa.flatMap(a=>a.names))
+  const name=names.size===1?[...names][0]:unknown
+  const budget=rows.some(x=>/haushalts?antr|haushaltsplan|zum haushalt|hh[ -]*antrag|^H[HA]\//i.test(x.slice(1,4).join(' '))||/^H[HA]\//.test(x[2]))
+  return {rows,c:r[0],y:r[4],name,kind:budget?'Haushaltsanträge':'Sachanträge',derived:name!==unknown&&aa.some(a=>a.ref),joint:name==='Gemeinsam'}
+ })
+ const color=n=>palette[n]||(/^FDP\//.test(n)?palette.FDP:/Grüne/.test(n)?palette.Grüne:/^Die Linke/.test(n)?palette['Die Linke']:/^(FWV?|Freie Wähler)/.test(n)?palette['Freie Wähler']:'#956440')
+ const pct=(v,n)=>(100*v/n).toLocaleString('de-DE',{maximumFractionDigits:1})+' %'
+ const parts=rows=>{
+  const m=new Map()
+  for(const x of rows)m.set(x.name,(m.get(x.name)||0)+1)
+  return [...m].sort(([a,x],[b,y])=>y-x||a.localeCompare(b,'de'))
+ }
+ let active='',current=[]
+ function detail(name){
+  active=name
+  const list=current.filter(x=>!name||x.name===name)
+  $('frList').hidden=false;$('frAll').hidden=!name
+  $('frHeading').textContent=(name||'Alle Anträge')+' · '+list.length
+  const box=$('frRows');box.replaceChildren()
+  for(const x of list){
+   const card=document.createElement('div');card.className='entry' 
+   const info=document.createElement('small')
+   info.textContent=[x.y,x.name,x.kind,x.derived?'abgeleitet':x.joint?'gemeinsamer Antrag':x.name===unknown?'Zuordnung offen':'Titel oder Dokumenttyp'].join(' · ')
+   const title=document.createElement('div');title.textContent=x.rows[0][3]
+   card.append(info,title)
+   for(const r of x.rows){
+    const link=document.createElement('a');link.textContent=(r[2]||r[1])+' ↗';link.title=r[3];link.href=r[5];link.target='_blank';link.rel='noopener noreferrer';card.append(link)
+   }
+   box.append(card)
+  }
+  for(const b of $('frLegend').children)b.setAttribute('aria-pressed',b.dataset.name===name)
+  compare();$('frHeading').focus()
+ }
+ function filtered(){return items.filter(x=>x.c===city.value&&(!kind.value||x.kind===kind.value))}
+ function compare(){
+  const groups=years.map(y=>filtered().filter(x=>x.y===y&&(!active||x.name===active)))
+  const max=Math.max(1,...groups.map(g=>g.length))
+  $('frCompare').textContent=(active||kind.value||'Alle Anträge')+' · Jahr auswählen, um die Verteilung zu sehen. Ein Strich bedeutet keine erfassten Treffer.'
+  const box=$('frYears');box.replaceChildren()
+  groups.forEach((g,i)=>{
+   const b=document.createElement('button');b.className='yr';b.setAttribute('aria-pressed',String(years[i])===year.value)
+   b.innerHTML='<b>'+years[i]+'</b><span class="track"></span><b class="num">'+(g.length||'–')+'</b>'
+   for(const [name,n] of parts(g)){
+    const bar=document.createElement('span');bar.style.cssText='background:'+color(name)+';width:'+100*n/max+'%';bar.title=name+' · '+n;b.children[1].append(bar)
+   }
+   b.onclick=()=>{year.value=years[i];render();$('frTitle').scrollIntoView({block:'center'})}
+   box.append(b)
+  })
+ }
+ function render(){
+  active='';$('frList').hidden=true
+  current=filtered().filter(x=>!year.value||x.y===+year.value).sort((a,b)=>b.y-a.y)
+  const n=current.length,legend=$('frLegend'),ring=$('frRing'),rate=$('frRate')
+  const known=current.filter(x=>x.name!==unknown).length
+  legend.replaceChildren();ring.replaceChildren();rate.replaceChildren()
+  $('frTitle').textContent=city.value+' · '+(year.value||years[0]+'–'+years.at(-1))+' · '+(n?'Segment oder Zeile für die Anträge auswählen.':'Keine passenden Anträge im Datenbestand. Das bedeutet nicht, dass keine gestellt wurden.')
+  compare()
+  if(!n)return
+  ring.innerHTML='<svg viewBox="0 0 240 240" role="group" aria-label="Anteile der erfassten Anträge"><text x="120" y="122" font-family="Georgia" font-size="38" fill="#104c49" text-anchor="middle">'+n+'</text><text x="120" y="142" text-anchor="middle" fill="#41665f" font-size="13">'+(n===1?'Antrag':'Anträge')+'</text></svg>'
+  const pos=(r,a)=>[120+r*Math.sin(a),120-r*Math.cos(a)].join(' ')
+  let offset=0
+  for(const [name,v] of parts(current)){
+   const a=offset*2*Math.PI/n,b=(offset+v)*2*Math.PI/n-(v===n ? .00001 : 0),large=v>n/2?1:0
+   const path=document.createElementNS('http://www.w3.org/2000/svg','path')
+   path.setAttribute('d','M'+pos(109,a)+' A109 109 0 '+large+' 1 '+pos(109,b)+' L'+pos(72,b)+' A72 72 0 '+large+' 0 '+pos(72,a)+'Z')
+   offset+=v;path.setAttribute('fill',color(name));path.setAttribute('role','button');path.setAttribute('tabindex','0')
+   const title=document.createElementNS(path.namespaceURI,'title')
+   title.textContent=name+' · '+v+' · '+pct(v,n);path.setAttribute('aria-label',title.textContent);path.append(title)
+   path.onclick=()=>detail(name)
+   path.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();detail(name)}}
+   ring.firstChild.append(path)
+   const btn=document.createElement('button');btn.className='item';btn.dataset.name=name
+   btn.innerHTML='<i class="dot"></i><span></span><b class="num">'+v+'</b><span class="num">'+pct(v,n)+'</span>'
+   btn.children[0].style.background=color(name);btn.children[1].textContent=name;btn.onclick=()=>detail(name);legend.append(btn)
+  }
+  rate.innerHTML='<b>Zuordnungsquote · '+pct(known,n)+'</b><div class="track"><span style="background:#177769;width:'+known*100/n+'%"></span></div><p class="note">'+known+' von '+n+' einer Gruppe oder einem gemeinsamen Antrag zugeordnet · davon '+current.filter(x=>x.derived).length+' über Verknüpfungen abgeleitet · '+(n-known)+' offen</p><button>Alle Anträge ansehen</button>'
+  rate.lastChild.onclick=()=>detail('')
+ }
+ $('frAll').onclick=()=>detail('')
+ for(const f of [city,year,kind])f.onchange=render
+ tab.onclick=()=>{
+  for(const id of ['trends','searchPage','extraPage'])$(id).hidden=true
+  for(const b of $('tabs').children)b.setAttribute('aria-pressed',b===tab)
+  root.hidden=false;render()
+ }
+ for(const id of ['trendTab','searchTab','extraTab'])$(id).addEventListener('click',()=>{root.hidden=true;tab.setAttribute('aria-pressed','false')})
 }
