@@ -1,9 +1,31 @@
-function init(data,index,stats,subjects){
+async function init(data,index,stats,subjects){
+ const snapshot=await request('./ft/status.json').then(x=>x.json()).catch(()=>({}))
+ const batch=snapshot.pilot?.bulletins||{}
+ const additions=(batch.rows||[]).filter(r=>r[1]==='Amtsblatt'&&safeLink(r[5])&&r[4]===2026)
+ data.push(...additions)
 const el=id=>document.getElementById(id), q=el('q'),city=el('city'),kind=el('kind'),year=el('year')
 const rules=[["Haushalt", "haushalt(s| |$|[-/])|etatentwurf"], ["Bebauungspläne", "bebauungsplan|bebauungspläne|b-plan"], ["Kinderbetreuung", "kindertages|kindergarten|kindergärten|kita|krippenpl|kinderbetreuung|kindertagheim"], ["Schulen", "schule|schulbau|schulstandort|schulzentrum|schulweg|schulhof|schulsanierung|gymnasium|gymnasien"], ["Ganztag", "ganztag|schulkindbetreuung|kernzeitbetreuung"], ["Feuerwehr", "feuerwehr|löschfahrzeug|drehleiter|löschgruppen"], ["Wasserversorgung", "wasserversorgung|trinkwasser|wasserleitung|wasserwerk|wasserpreis"], ["Abwasser", "abwasser|kanalisation|kanalsanierung|kläranlage|klärwerk|entwässerung"], ["Hochwasserschutz", "hochwasser|starkregen|überflutung"], ["Klimaschutz", "klimaschutz|klimaneutral|klimaanpassung|klimafolgen"], ["Wärmeversorgung", "wärmeplan|wärmenetz|nahwärme|fernwärme|wärmeversorgung"], ["Photovoltaik", "photovoltaik|fotovoltaik|solarstrom|solaranlage|pv[- ]?anlage|balkonkraftwerk"], ["Windenergie", "windenergie|windkraft|windrad|windräder"], ["Radverkehr", "radweg|radwege|radverkehr|fahrrad|radschnell|radstreifen"], ["Fußverkehr", "fußverkehr|gehweg|fußgänger|zebrastreifen"], ["Bus & Bahn", "öpnv|buslinie|bushaltestell|busverkehr|s-bahn|bahnverkehr|nahverkehr|stadtbahn|bahnhof"], ["Straßenbau", "straßenbau|straßensanierung|straßenbelag|fahrbahn|ausbau der .*straße|sanierung .*straße"], ["Parken", "parkraum|parkplatz|parkplätze|parkhaus|parkgebühr|stellplatz|stellplätze|parkierung"], ["Verkehrssicherheit", "tempo ?30|verkehrssicher|verkehrsberuhig|geschwindigkeits|schulweg"], ["Wohnen", "wohnung|wohnraum|wohnbau|wohnen|mietspiegel|wohngebiet"], ["Gewerbe", "gewerbegebiet|gewerbefläche|wirtschaftsförderung|gewerbepark"], ["Grundsteuer", "grundsteuer"], ["Gewerbesteuer", "gewerbesteuer"], ["Digitalisierung", "digitalis|onlinezugang|e-government|digitale[nrs]? (verwaltung|infrastruktur|schule)"], ["Glasfaser", "breitband|glasfaser"], ["Sportstätten", "sporthalle|turnhalle|sportplatz|sportanlage|sportstätte|stadion|sportzentrum"], ["Bäder", "freibad|hallenbad|schwimmbad|bäderbetrieb"], ["Spielplätze", "spielplatz|spielplätze|spielraum"], ["Jugend", "jugend|jugendhaus"], ["Senioren", "senior|altenpflege|pflegeheim|altenhilfe"], ["Gesundheit", "gesundheit|klinikum|krankenhaus|arztpraxis|ärztehaus|ärztlich"], ["Büchereien", "bücherei|bibliothek"], ["Kultur", "kultur|theater|museum|musikschule|museen"], ["Ehrenamt", "ehrenamt|bürgerschaftliches engagement|vereinsförderung"], ["Beteiligung", "bürgerbeteiligung|einwohnerbeteiligung|bürgerentscheid|bürgerbegehren|beteiligung der bürger"], ["Integration", "geflüchtet|flüchtling|asyl|integration|anschlussunterbringung"], ["Wald", "forst|gemeindewald|stadtwald|waldbewirtschaftung"], ["Friedhöfe", "friedhof|friedhöfe|bestattung|grabfeld"], ["Abfall", "abfall|müll|wertstoff"], ["Barrierefreiheit", "barrierefrei|barrierearm"], ["Stadtentwicklung", "stadtentwicklung|gemeindeentwicklung|stadtplanung|ortsmitte|innenstadt|städtebau"], ["Flächennutzung", "flächennutzungsplan"], ["Bauanträge", "bauantrag|bauanträge|bauvoranfrage|baugenehmigung|baugesuch"], ["Rathaus", "rathaus|rathäuser"], ["Spenden", "spenden|zuwendungen|sponsoring"], ["Jahresabschluss", "jahresabschluss|jahresergebnis|jahresrechnung|jahresabschlüsse"], ["Wirtschaftsplan", "wirtschaftsplan|wirtschaftspläne"], ["Gebühren", "gebühr|entgeltordnung"], ["Wahlen", "kommunalwahl|bundestagswahl|landtagswahl|bürgermeisterwahl|gemeinderatswahl|europawahl"]].map(([label,pattern])=>[label,new RegExp(pattern,'iu')])
 const topics=new Map(data.map((r,i)=>[r,rules.filter(([,re])=>re.test(subjects[i]??r[3])).map(([label])=>label)]))
 const fmt=n=>n.toLocaleString('de-DE'),years=index.years;
  const de=n=>n.toLocaleString('de-DE'),date=d=>d.split('-').reverse().join('.');
+ kind.add(new Option('Amtsblatt · Tagesordnung','Amtsblatt'))
+ const paper=document.createElement('details')
+ paper.className='panel';paper.style.cssText='padding:12px 16px;margin:12px 0;background:#e4f0e9;border-radius:12px'
+ const sumPaper=document.createElement('summary')
+ sumPaper.textContent='Amtsblätter 2026 · '+additions.length+' Einträge aus Wendlingen und Reichenbach'
+ paper.append(sumPaper)
+ const explain=document.createElement('p')
+ explain.textContent='Redaktionelle Kurztitel öffentlicher Tagesordnungen. Eine Einladung belegt keinen Beschluss. Bei neuen Ausgaben sind automatisch erkannte Themen nur eine Auswahl. Fehlende Themen bitte in der verlinkten Ausgabe prüfen. Die vollständigen Amtsblätter sind von der PDF-Suche ausgenommen.'
+ paper.append(explain)
+ for(const [town,v] of Object.entries(batch.report||{})){
+  const line=document.createElement('p'),a=document.createElement('a')
+  a.href=v.archive;a.rel='noopener noreferrer';a.target='_blank';a.textContent=town+' ↗'
+  line.append(a,' · '+(v.issues||0)+' Ausgaben · '+additions.filter(r=>r[0]===town).length+' Einträge'+(v.errors?' · Abruf unvollständig':''))
+  paper.append(line)
+ }
+ const show=document.createElement('button');show.textContent='Nur Amtsblätter anzeigen'
+ show.onclick=()=>{el('reset').click();kind.value='Amtsblatt';update()}
+ paper.append(show);el('statusText').parentElement.after(paper)
  const standard=data.filter(r=>r[1]!=='Nur Tagesordnungstitel');
  const totals=new Map();
  for(const r of standard){
@@ -11,7 +33,7 @@ const fmt=n=>n.toLocaleString('de-DE'),years=index.years;
   totals.get(r[0])[years.indexOf(r[4])]++
  }
  const range=years[0]+'–'+years.at(-1),ordered=[...totals.keys()].sort((a,b)=>a.localeCompare(b,'de'));
- document.querySelector('nav small').textContent='Version 0.9.1 · Intern · Datenstand '+date(index.date);
+ document.querySelector('nav small').textContent='Version 0.9.2 · Intern · Datenstand '+date(index.date);
  document.querySelector('.intro small').textContent=index.comparison[0]+'–'+index.comparison.at(-1)+' · '+stats[1].length+' KOMMUNEN';
  el('sampleCount').textContent=de(stats[0].reduce((a,b)=>a+b,0));
  document.querySelector('header small').textContent=totals.size+' KOMMUNEN · '+de(standard.length)+' EINTRÄGE · '+range;
@@ -35,7 +57,7 @@ const fmt=n=>n.toLocaleString('de-DE'),years=index.years;
  for(const dir of document.querySelectorAll('.dir')){
   const name=dir.querySelector('strong').textContent;
   const meta=index.files.find(entry=>entry.city===name);
-  if(!meta)continue;
+  if(!meta){if(additions.some(r=>r[0]===name))dir.querySelector('span').textContent='Amtsblatt 2026 · '+additions.filter(r=>r[0]===name).length+' Einträge';continue}
   const text=dir.querySelector('span');
   text.textContent=de(sum(totals.get(name)))+' · '+(meta.checked?'Geprüft '+date(meta.checked):'Archiv 14.12.2026')+(meta.error?' · Abruf fehlgeschlagen '+date(meta.error):'');
  }
@@ -146,7 +168,8 @@ document.querySelectorAll('#coverage button').forEach(btn=>btn.onclick=()=>{
 })
 
 const authorMap=buildAuthors(data)
-factionRadar(data,authorMap,ordered,years)
+for(const row of additions)authorMap.set(row,{names:[],joint:false,evidence:'',related:false,typed:false})
+factionRadar(data,authorMap,ordered,years,snapshot)
 const filters=['actor','scope','certainty'].map(el)
 const [actor,scope,certainty]=filters
 const labels=new Set([...authorMap.values()].flatMap(a=>a.names))
@@ -230,11 +253,11 @@ const str=node.textContent;node.replaceChildren();let j=0
 for(const m of str.matchAll(re)){let mark=document.createElement('mark');mark.textContent=m[0];node.append(str.slice(j,m.index),mark);j=m.index+m[0].length}node.append(str.slice(j))
 }}
 
-card.querySelectorAll('a').forEach((a,i)=>{if(!i&&(!pdf||el("where").value==="meta")){a.remove();return}if(i)a.textContent=/[.]pdf$/i.test(s)?'Original-PDF ↗':t==='Sitzungsbericht'?'Zum Bericht ↗':c==='Leinfelden-Echterdingen'?'Zur Vorlage ↗':d?'Zur Sitzung ↗':'Zum Vorgang ↗';a.href=i?s:pdf;a.target='_blank';a.rel='noopener noreferrer'})
+card.querySelectorAll('a').forEach((a,i)=>{if(!i&&(!pdf||el("where").value==="meta")){a.remove();return}if(i)a.textContent=t==='Amtsblatt'?'Amtsblatt · S. '+s.split('#page=')[1]+' ↗':/[.]pdf$/i.test(s)?'Original-PDF ↗':t==='Sitzungsbericht'?'Zum Bericht ↗':c==='Leinfelden-Echterdingen'?'Zur Vorlage ↗':d?'Zur Sitzung ↗':'Zum Vorgang ↗';a.href=i?s:pdf;a.target='_blank';a.rel='noopener noreferrer'})
 const tags=document.createElement('div');tags.className='tags'
 for(const label of topics.get(dataRow))tags.append(button(label,()=>selectTopic(label)))
 if(tags.childElementCount)card.lastChild.before(tags)
-card.querySelector('h2').after(attribution(authorMap.get(dataRow)))
+if(t!=='Amtsblatt')card.querySelector('h2').after(attribution(authorMap.get(dataRow)))
 ft.decorate(card,dataRow);list.append(card)
 }}
 function update(){limit=20;render()}
@@ -334,7 +357,9 @@ draw()
 })()
 
 }
-function factionRadar(data,authors,cities,years){
+function factionRadar(data,authors,cities,years,snapshot){
+ const allTowns=[...new Set([...cities,...Array.from(document.querySelectorAll('.dir strong'),el=>el.textContent.trim()).filter(x=>!x.startsWith('Landkreis'))])].sort((a,b)=>a.localeCompare(b,'de'))
+ const bulletin=snapshot.pilot?.bulletins||{}
  const $=id=>document.getElementById(id)
  const tab=document.createElement('button')
  tab.id='frTab';tab.textContent='Fraktionsradar';tab.setAttribute('aria-pressed','false')
@@ -378,25 +403,25 @@ function factionRadar(data,authors,cities,years){
  </style>
  <div class="intro"><svg class="towns" viewBox="0 0 500 170" role="img" aria-label="Sitzplätze im Gemeinderat"><ellipse cx="255" cy="174" rx="244" ry="172" fill="#1e665c"/>${seats}<path d="M197 170V145Q255 113 313 145V170" fill="#f3cb85"/><path d="M209 170V152Q255 127 301 152V170" fill="#31786a"/></svg>
  <div class="caption"><small>FRAKTIONSRADAR</small><h1>Wer stellt Anträge?</h1>Fraktionen und Gruppen im Gemeinderat</div></div>
- <div class="note" style="margin-bottom:12px">PDF-Pilot 2026 · Aichwald, Filderstadt, Frickenhausen und Plochingen. Die Abdeckung unterscheidet sich je Kommune.</div><div class="filters"><label>Kommune<select id="frCity"></select></label><label>Vorlagenjahr<select id="frYear"><option value="">Alle Jahre</option></select></label><label>Antragsart<select id="frKind"><option value="">Alle Anträge</option><option>Haushaltsanträge</option><option>Sachanträge</option></select></label></div>
- <div id="frPilot" hidden style="background:#e2f1e9;padding:16px;border-radius:14px;margin-top:14px"><label><input id="frSource" type="checkbox" checked style="width:auto;accent-color:#10665c"> Anträge aus geprüften PDF-Sammelvorlagen einbeziehen</label>
+ <div class="note" style="margin-bottom:12px">Alle 44 Kommunen · Die Datenabdeckung variiert. Fehlende Treffer sagen nichts über die politische Aktivität aus.</div><div class="filters"><label>Kommune<select id="frCity"></select></label><label>Vorlagenjahr<select id="frYear"><option value="">Alle Jahre</option></select></label><label>Antragsart<select id="frKind"><option value="">Alle Anträge</option><option>Haushaltsanträge</option><option>Sachanträge</option></select></label></div>
+ <div id="frPilot" hidden style="background:#e2f1e9;padding:16px;border-radius:14px;margin-top:14px"><label><input id="frSource" type="checkbox" checked style="width:auto;accent-color:#10665c"> Geprüfte PDF- und Amtsblattanträge einbeziehen</label>
  <div id="frNote" class="note"></div><div id="frQueue" class="note"></div></div>
  <div class="panel"><div id="frTitle" class="note" aria-live="polite"></div><div class="split"><div class="ring" id="frRing"></div><div id="frLegend"></div></div>
  <div id="frRate"></div><details class="note"><summary>Welche Anträge zählen?</summary>
- <p>In Aichwald, Filderstadt, Frickenhausen und Plochingen ergänzen vier geprüfte Sammelvorlagen die Metadaten. Die PDF-Kurztitel sind redaktionell gekürzt. Nummerierte Teilanträge zählen separat, Verwaltungsantworten und reine Anregungen nicht. Prüfbitten in förmlichen Anträgen sind teilweise markiert. Offene Hinweise werden nicht zugerechnet. Maßgeblich ist das Vorlagenjahr.</p><p>Die Auswertung schätzt die Zahl der Anträge anhand der Dokumenttypen und Titel im RatsRadar. Auch reine Tagesordnungstitel mit Antragshinweis zählen. Anfragen, erkennbar reine Antworten, Sammelvorgänge, Verwaltung und Jugendgemeinderat bleiben außen vor. Sachanträge umfassen hier alle übrigen Anträge ohne erkennbaren Haushaltsbezug.</p>
+ <p>Geprüfte Sammelvorlagen und ausdrücklich benannte Haushaltsanträge aus Amtsblättern ergänzen die Metadaten. Allgemeine Tagesordnungspunkte, Prüfhinweise und unsichere Zuordnungen zählen nicht als Fraktionsantrag. Die PDF-Kurztitel sind redaktionell gekürzt. Nummerierte Teilanträge zählen separat, Verwaltungsantworten und reine Anregungen nicht. Prüfbitten in förmlichen Anträgen sind teilweise markiert. Offene Hinweise werden nicht zugerechnet. Maßgeblich ist das Vorlagenjahr.</p><p>Die Auswertung schätzt die Zahl der Anträge anhand der Dokumenttypen und Titel im RatsRadar. Auch reine Tagesordnungstitel mit Antragshinweis zählen. Anfragen, erkennbar reine Antworten, Sammelvorgänge, Verwaltung und Jugendgemeinderat bleiben außen vor. Sachanträge umfassen hier alle übrigen Anträge ohne erkennbaren Haushaltsbezug.</p>
  <p>Ohne Esslinger Aktenzeichen werden gleiche Titel im selben Ort und Jahr zusammengefasst. In Esslingen werden auch HA- und HH-Nummern samt Ergänzungen abgeglichen. FA-Vorlagen werden bei eindeutigem Titelabgleich mit AT-Anträgen im selben Jahr zusammengeführt. Gemeinsame Anträge zählen einmal. Fraktionsgemeinschaften wie FDP/Volt behalten ihren Namen. Fehlende oder widersprüchliche Angaben bleiben grau. Die Quote umfasst auch abgeleitete Zuordnungen.</p>
  <p>Die Quellen sind lückenhaft. Verschiedene Titel können zum selben Antrag gehören, gleiche Titel zu verschiedenen Anträgen. Jahreswerte beziehen sich auf das erfasste Jahr. Unterschiede belegen keine höhere oder niedrigere politische Aktivität.</p></details></div>
  <div class="panel"><h2>Jahresvergleich</h2><p class="note" id="frCompare"></p><div id="frYears"></div></div>
  <div class="panel" id="frList" hidden><div class="line"><h2 id="frHeading" tabindex="-1"></h2><button id="frAll">Alle anzeigen</button></div><div id="frRows"></div></div>`
  const city=$('frCity'),year=$('frYear'),kind=$('frKind')
- for(const c of cities)city.add(new Option(c,c))
+ for(const c of allTowns)city.add(new Option(c+(cities.includes(c)?'':' · ohne Daten'),c))
  if(cities.includes('Esslingen am Neckar'))city.value='Esslingen am Neckar'
  for(const y of [...years].reverse())year.add(new Option(y,y))
  year.value=years.at(-1)
  const grouped=new Map()
  for(const r of data){
   const [c,t,n,h,y]=r,a=authors.get(r)
-  if(!a.related||a.multi||a.names.some(x=>['Verwaltung','Jugendgemeinderat'].includes(x))||/^(Anfrage|Stellungnahme|Sitzungsbericht)$/.test(t)||/^(Stellungnahme|Antwort|Beantwortung|Verweis des Antrags)\b/i.test(h))continue
+  if(t==='Amtsblatt'||!a.related||a.multi||a.names.some(x=>['Verwaltung','Jugendgemeinderat'].includes(x))||/^(Anfrage|Stellungnahme|Sitzungsbericht)$/.test(t)||/^(Stellungnahme|Antwort|Beantwortung|Verweis des Antrags)\b/i.test(h))continue
   const id=c==='Esslingen am Neckar'&&n.match(/^([A-ZÄ]+)\/(\d+)\/(\d{4})\b/)
   const key=JSON.stringify([c,y,id?[id[1]==='HA'?'HH':id[1],+id[2],id[3]]:h.toLowerCase().replace(/[^a-zäöüß0-9]/g,'')])
   if(!grouped.has(key))grouped.set(key,[])
@@ -425,7 +450,7 @@ function factionRadar(data,authors,cities,years){
   const budget=rows.some(x=>/haushalts?antr|haushaltsplan|zum haushalt|hh[ -]*antrag|^H[HA]\//i.test(x.slice(1,4).join(' '))||/^H[HA]\//.test(x[2]))
   return {rows,c:r[0],y:r[4],name,kind:budget?'Haushaltsanträge':'Sachanträge',derived:name!==unknown&&aa.some(a=>a.ref),joint:name==='Gemeinsam'}
  })
- const citiesWithPDF=['Aichwald','Plochingen','Filderstadt','Frickenhausen']
+ const citiesWithPDF=allTowns
  const initial=items.slice()
  const panel=$('frPilot'), control=$('frSource')
  const pilot=new Map()
@@ -436,9 +461,9 @@ function factionRadar(data,authors,cities,years){
   if(!citiesWithPDF.includes(c)||!safeLink(url)||!cities.includes(c)||pilot.has(c)||y!==2026)return
   const motions=new Map()
   for(const [party,no,page,title] of rows){
-   const joint=c==='Filderstadt'&&['1','2'].includes(no)&&['CDU','Freie Wähler'].includes(party)
+   const joint=party==='Gemeinsam'||c==='Filderstadt'&&['1','2'].includes(no)&&['CDU','Freie Wähler'].includes(party)
    const key=(joint?'Gemeinsam':party)+'|'+no
-   const ref=[c,'Haushaltsantrag',party+' · Nr. '+no+' · PDF S. '+page,title,y,url.split('#')[0]+'#page='+page]
+   const ref=[c,'Haushaltsantrag',party+(c==='Wernau (Neckar)'?' · Position ':' · Nr. ')+no+' · PDF S. '+page,title,y,url.split('#')[0]+'#page='+page]
    if(motions.has(key)){
     if(joint)motions.get(key).rows.push(ref)
     continue
@@ -449,7 +474,7 @@ function factionRadar(data,authors,cities,years){
     (c==='Plochingen'&&((party==='CDU-Wahlgemeinschaft'&&no==='6')||(party==='OGL'&&no==='5')))||
     (c==='Filderstadt'&&party==='FDP'&&['1','2','3'].includes(no))
    motions.set(key,{name,c,y,kind:'Haushaltsanträge',rows:[ref],joint,pdf:true,no,check,
-    filed:source.filed,budget:source.budget,parties:joint?'Freie Wähler, CDU und FDP':party})
+    filed:source.filed,budget:source.budget,parties:joint&&c==='Filderstadt'?'Freie Wähler, CDU und FDP':party})
   }
   pilot.set(c,{source,motions:[...motions.values()]})
  }
@@ -458,7 +483,8 @@ function factionRadar(data,authors,cities,years){
   if(!control.checked)return
   for(const {motions} of pilot.values())for(const x of motions){
    const title=norm(x.rows[0][3])
-   const match=initial.filter(v=>v.c===x.c&&v.y===x.y&&v.name===x.name&&v.kind===x.kind&&v.rows.some(r=>
+   const match=initial.filter(v=>v.c===x.c&&v.y===x.y&&(v.name===x.name||x.c==='Wernau (Neckar)'&&x.name==='Junge Bürger')&&v.kind===x.kind&&v.rows.some(r=>
+    (x.c==='Wernau (Neckar)'&&x.name==='Junge Bürger'&&((x.no==='1'&&/digitale bürger.*information/i.test(r[3]))||(x.no==='4'&&/aufwertung des quadriumsplatzes/i.test(r[3]))))||
     (title.length>=18&&norm(r[3]).includes(title))||
     (x.c==='Frickenhausen'&&x.no==='4'&&/personalkosten strategisch/i.test(r[3]))))
    if(match.length===1&&items.includes(match[0])){
@@ -469,7 +495,14 @@ function factionRadar(data,authors,cities,years){
  control.onchange=()=>{combine();render()}
  async function loadPilot(){
   try{
-   const status=await (await request('./ft/status.json')).json()
+   const status=snapshot
+   for(const [c,name,no,page,title,url] of bulletin.motions||[]){
+    if(!safeLink(url)||!cities.includes(c))continue
+    if(!pilot.has(c))pilot.set(c,{source:{rows:[]},motions:[]})
+    const row=[c,'Amtsblatt',name+' · Haushaltsantrag '+no+' · S. '+page,title,2026,url+'#page='+page]
+    pilot.get(c).source.rows.push(row)
+    pilot.get(c).motions.push({c,y:2026,name,no,rows:[row],kind:'Haushaltsanträge',pdf:true,press:true,budget:'2026',parties:name})
+   }
    for(const source of status.pilot?.sources||[])importSource(source)
    for(const candidate of status.pilot?.review||[])if(safeLink(candidate.url))review.push(candidate)
   }catch{console.warn('Pilotdaten fehlen')}
@@ -482,15 +515,41 @@ function factionRadar(data,authors,cities,years){
   if(panel.hidden)return
   const note=$('frNote')
   control.disabled=!entry
-  note.textContent=!loaded?'Quellen werden geprüft …':!entry?'Keine geprüfte Sammelvorlage im Index. Nur die Metadaten werden gezählt.':!control.checked?'Nur Metadaten. Die PDF-Positionen sind ausgeblendet.':
-    (year.value&&year.value!=='2026')||kind.value==='Sachanträge'?'Die Pilotquellen betreffen ausschließlich Haushaltsanträge mit Vorlagenjahr 2026.':
-    entry.source.rows.length+' nummerierte Positionen · '+entry.motions.length+' nach Zusammenführung · '+current.filter(x=>x.merged).length+' davon auch im bisherigen Radar. '+({
+  note.textContent=!loaded?'Quellen werden geprüft …':!cities.includes(c)?'Für diese Kommune sind bisher keine durchsuchbaren Daten verfügbar.':!entry?'Keine geprüfte Sammelvorlage im Index. Nur die Metadaten werden gezählt.':!control.checked?'Nur Metadaten. Die PDF-Positionen sind ausgeblendet.':
+    (year.value&&year.value!=='2026')||kind.value==='Sachanträge'?'Die geprüften Zusatzquellen betreffen Haushaltsanträge mit Vorlagenjahr 2026.':
+    entry.source.rows.length+' Quellenpositionen · '+entry.motions.length+' nach Zusammenführung · '+current.filter(x=>x.merged).length+' davon auch im bisherigen Radar. '+({
+     'Reichenbach a.d.F.':'Ausdrücklich benannte Haushaltsanträge aus dem Reichenbacher Anzeiger. Die Nummer bezeichnet das Haushaltsjahr.',
+     'Nürtingen':'Teilauswertung des Bauausschussprotokolls vom 03.02.2026. Jugendrat und Ortschaft sind ausgeschlossen.',
+     'Wernau (Neckar)':'Haushaltsanträge 2026. Die Positionsnummerierung innerhalb der Gruppen dient der Orientierung.',
+     'Denkendorf':'Nur der ausdrücklich als Beschlussantrag gekennzeichnete Punkt 6 zählt. Die übrigen acht Positionen enthalten Anregungen und Prüfaufträge.',
+     'Weilheim a. d. Teck':'Drei ausdrücklich formulierte Anträge aus 19 gemischten Positionen. Weitere Aufträge und Anregungen sind nicht eingerechnet.',
      'Filderstadt':'Eingebracht im Dezember 2025 zum Doppelhaushalt 2026/27. Zwei gemeinsame Anträge zählen je einmal. SPD-Unterpunkte werden einzeln gezählt.',
      'Frickenhausen':'Vorlage vom 19.05.2026. Das Einbringungsjahr ist offen. Thematisch gleiche Anträge verschiedener Gruppen bleiben separat.',
      'Aichwald':'Einbringung am 26.01.2026. Die Vorlage 2026/59 GR enthält Anträge aller vier Fraktionen.',
      'Plochingen':'Doppelhaushalt 2026/27. OGL 2a und 2b zählen separat. Das Einbringungsjahr ist offen.'
     })[c]
   const queue=$('frQueue');queue.replaceChildren()
+  const coverage=document.createElement('div')
+  const count=snapshot.cities?.[c]?.docs||0
+  coverage.textContent='2026 · '+count+' indexierte Rats-PDFs · '+(bulletin.rows||[]).filter(x=>x[0]===c).length+' Amtsblatteinträge'
+  queue.append(coverage)
+  if(!cities.includes(c)){
+   const portal=Array.from(document.querySelectorAll('.dir')).find(v=>v.querySelector('strong')?.textContent===c)?.querySelector('a')
+   if(portal){const a=portal.cloneNode(true);a.textContent='Öffentliches Ratsportal öffnen ↗';queue.append(a)}
+  }
+  if(bulletin.report?.[c]){
+    const b=document.createElement('button');b.textContent='Amtsblatt-Einträge ansehen'
+    b.onclick=()=>{$('searchTab').click();$('reset').click();$('city').value=c;$('kind').value='Amtsblatt';$('kind').dispatchEvent(new Event('change',{bubbles:true}));$('kind').dispatchEvent(new Event('input',{bubbles:true}))}
+    queue.append(b)
+  }
+  const hints=data.filter(r=>r[0]===c&&r[4]===2026&&r[1]!=='Amtsblatt'&&/anträge (der|zum|von)|haushaltsanträge|anträge und anregungen|fraktionsanträge/i.test(r[3]))
+  if(hints.length){
+   const links=new Map(hints.map(r=>[r[5],r[3]])),details=document.createElement('details'),head=document.createElement('summary')
+   head.textContent=links.size+' mögliche Sammelvorgänge aus dem RIS · Quellen prüfen'
+   details.append(head)
+   for(const [url,label] of links){const a=document.createElement('a');a.textContent=label+' ↗';a.href=url;a.rel='noreferrer';a.target='_blank';a.style.display='block';details.append(a)}
+   queue.append(details)
+  }
   const pending=review.filter(x=>x.city===c)
   if(pending.length){
    const details=document.createElement('details'),summary=document.createElement('summary')
@@ -508,7 +567,7 @@ function factionRadar(data,authors,cities,years){
    queue.append(details)
   }
  }
- const color=n=>palette[n]||({'CDU-Wahlgemeinschaft':palette.CDU,'ULP':'#6b5244','OGL':'#a47855','Bürgerliste Plochingen':'#bc916c'}[n])||(/^FDP\//.test(n)?palette.FDP:/Grüne/.test(n)?palette.Grüne:/^Die Linke/.test(n)?palette['Die Linke']:/^(FWV?|Freie Wähler)/.test(n)?palette['Freie Wähler']:'#956440')
+ const color=n=>palette[n]||({'CDU/UB':'#252829','FWV':'#ed8522','mfR':'#a45a39','UWV':'#9764a0','NT14':'#ab6544','NL/Grüne':'#32833b'}[n])||({'CDU-Wahlgemeinschaft':palette.CDU,'ULP':'#6b5244','OGL':'#a47855','Bürgerliste Plochingen':'#bc916c'}[n])||(/^FDP\//.test(n)?palette.FDP:/Grüne/.test(n)?palette.Grüne:/^Die Linke/.test(n)?palette['Die Linke']:/^(FWV?|Freie Wähler)/.test(n)?palette['Freie Wähler']:'#956440')
  const pct=(v,n)=>(100*v/n).toLocaleString('de-DE',{maximumFractionDigits:1})+' %'
  const parts=rows=>{
   const m=new Map()
@@ -529,7 +588,7 @@ function factionRadar(data,authors,cities,years){
    const title=document.createElement('div');title.textContent=x.rows[0][3]
    card.append(info,title)
    if(x.pdf){
-    info.textContent=x.parties+' · PDF-Zuordnung · '+(x.joint?'gemeinsam · ':'')+(x.merged?'mit Einzeleintrag abgeglichen · ':'')+(x.check?'Prüfbitte im Antrag':'Haushaltsantrag')
+    info.textContent=x.parties+(x.press?' · Amtsblatt · ':' · PDF-Zuordnung · ')+(x.joint?'gemeinsam · ':'')+(x.merged?'mit Einzeleintrag abgeglichen · ':'')+(x.check?'Prüfbitte im Antrag':'Haushaltsantrag')
     const dates=document.createElement('div');dates.className='note'
     dates.textContent='Einbringung '+(x.filed||'offen')+' · Haushalt '+x.budget+' · Vorlage '+x.y
     card.append(dates)
