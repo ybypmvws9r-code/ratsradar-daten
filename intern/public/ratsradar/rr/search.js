@@ -1,0 +1,214 @@
+'use strict'
+function fullText(data,el,rerender){
+ const msg=el('ftState'),mode=el('where'),coverage=el('ftCoverage'),cache=new Map()
+ const format=n=>n.toLocaleString('de-DE')
+ let meta,docs,records,dictionary,query='',generation=0,timer,hits=new Map(),access=new Map(),error=false,pending=false
+
+ const key=r=>JSON.stringify(r.slice(0,6))
+ const live=new Map(data.filter(r=>r[4]===2026).map(r=>[key(r),r]))
+ const tokens=s=>s.normalize('NFKC').toLowerCase().replace(/ß/g,'ss').match(/[a-zäöü0-9]+/g)||[]
+ function file(name){
+  if(!/^(records|terms|hits|text)-[a-f0-9]{16}\.bin$/.test(name))throw Error('Dateiname')
+  if(cache.has(name))return cache.get(name)
+  const promise=request('./ft/'+name).then(async r=>{
+   const bytes=await r.arrayBuffer()
+   const hash=await crypto.subtle.digest('SHA-256',bytes)
+   if(!name.endsWith([...new Uint8Array(hash).slice(0,8)].map(x=>x.toString(16).padStart(2,'0')).join('')+'.bin'))throw Error('Indexversion')
+   const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))
+   return new Response(stream).json()
+  }).catch(e=>{cache.delete(name);throw e})
+  if(cache.size>=36)cache.delete(cache.keys().next().value)
+  cache.set(name,promise);return promise
+ }
+ function report(){
+  const stamp=new Date(meta.stamp).toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short',timeZone:'Europe/Berlin'})
+  el('ftSummary').textContent=format(meta.docs)+' PDFs · '+format(meta.pages)+' Seiten · Stand '+stamp+' Uhr'
+  const table=el('ftTable')
+  table.replaceChildren()
+  function line(vals){
+   const tr=table.insertRow()
+   for(const v of vals)tr.insertCell().textContent=typeof v==='number'?format(v):v
+  }
+  line(['Kommune','Vorgänge 2026','Mit Volltext','PDFs','Ohne Text','Abruf offen'])
+  for(const [name,v] of Object.entries(meta.cities).sort(([a],[b])=>a.localeCompare(b,'de')))line([name,v.rows,v.covered,v.docs,v.empty||0,v.missing||0])
+  coverage.textContent=format(meta.covered)+' von '+format(meta.rows)+' regulären Vorgängen des Indexstands haben lesbare Dokumente. '+format(meta.sparse)+' Seiten enthalten weniger als 50 Zeichen. '+format(meta.ocr||0)+' Dokumente wurden durch Texterkennung (OCR) erschlossen. Bei Scans können Fehler und Lücken bleiben. Mehrere Vorgänge können dasselbe PDF enthalten. „Abruf offen“ zählt Dateilinks ohne auswertbaren Abruf.'
+ }
+ async function start(){
+  try{
+   meta=await (await request('./ft/status.json','no-store')).json()
+   if(meta.version!==1||meta.year!==2026)throw Error('Indexformat')
+   const [refs,entries]=await file(meta.records)
+   records=refs.map(r=>live.get(JSON.stringify(r)))
+   docs=entries
+   docs.forEach(([ids,name,url],id)=>{
+    if(!safeLink(url))throw Error('Quelle')
+    for(const n of ids){
+     const r=records[n];if(!r)continue
+     if(!access.has(r))access.set(r,[])
+     access.get(r).push(id)
+    }
+   })
+   for(const r of access.keys()){r[6]=r[7]=""}
+   report()
+   if(access.size<meta.covered)coverage.textContent+=' Der aktuelle Metadatenstand weicht ab. '+format(access.size)+' Vorgänge lassen sich noch zuordnen.'
+   run()
+  }catch(e){
+   console.error(e);mode.value='meta';mode.disabled=true;el('ftType').disabled=true
+   el('ftSummary').textContent='PDF-Index nicht erreichbar'
+   msg.textContent='Nur die bisherige Suche ist verfügbar. Bitte später neu laden.';rerender()
+  }
+ }
+ function typeOf(name){
+  if(/anlage|gutachten|anhang/i.test(name))return 'Anlagen und Gutachten'
+  if(/vorlage|antrag/i.test(name))return 'Vorlagen und Anträge'
+  if(/beschluss|niederschrift|protokoll/i.test(name))return 'Beschlüsse und Protokolle'
+  return 'Weitere Unterlagen'
+ }
+ function right(id){return !el('ftType').value||typeOf(docs[id][1])===el('ftType').value}
+ async function find(terms,g){
+  dictionary??=await file(meta.vocabulary)
+  if(g!==generation)return
+  const blocks=new Map(),found=terms.map(()=>new Map())
+  let b=0
+  for(let i=0;i<dictionary.length;i++){
+   if(i>=meta.bounds[b])b++
+   const word=dictionary[i]
+   for(let j=0;j<terms.length;j++){
+    const t=terms[j]
+    if(t.length===2?word===t:word.includes(t)){
+     if(!blocks.has(b))blocks.set(b,[])
+     blocks.get(b).push([j,i-(meta.bounds[b-1]||0),word])
+    }
+   }
+  }
+  const queue=[...blocks]
+  async function worker(){
+   while(queue.length&&g===generation){
+    const [id,which]=queue.pop(),part=await file(meta.blocks[id])
+    if(g!==generation)return
+    for(const [j,offset,word] of which)for(const code of part[offset]){
+     const doc=Math.floor(code/65536)
+     if(!right(doc))continue
+     if(!found[j].has(doc))found[j].set(doc,new Set())
+     found[j].get(doc).add(code%65536)
+    }
+   }
+  }
+  await Promise.all(Array.from({length:5},worker))
+  if(g!==generation)return
+  const results=new Map()
+  for(const [id,pages] of found[0]){
+   if(!found.every(f=>f.has(id)))continue
+   const shared=[...pages].filter(n=>found.every(f=>f.get(id).has(n)))
+   const list=[...new Set([...shared,...found.flatMap(f=>[...f.get(id)])])]
+   for(const n of docs[id][0]){
+    const r=records[n];if(!r)continue
+    if(!results.has(r))results.set(r,[])
+    results.get(r).push([id,list])
+   }
+  }
+  hits=results
+ }
+ function run(){
+  clearTimeout(timer);const g=++generation
+  query=el('q').value.trim();hits=new Map();error=false;pending=false
+  if(!docs){rerender();return}
+  msg.textContent=''
+  if(mode.value==='meta'||!query){
+   rerender();return
+  }
+  const terms=[...new Set(tokens(query))]
+  if(!terms.length||terms.some(t=>t.length<2)){
+   msg.textContent='PDF-Suche ab zwei Zeichen pro Wort. Für Kürzel mit zwei Zeichen gilt der genaue Wortlaut.'
+   rerender();return
+  }
+  pending=true;msg.textContent='PDF-Fundstellen werden gesucht …';rerender()
+  timer=setTimeout(async()=>{
+   try{await find(terms,g)}catch(e){if(g===generation){console.error(e);error=true}}
+   if(g!==generation)return
+   pending=false
+   msg.textContent=error?'Teile des PDF-Index fehlen. Bitte neu laden.':''
+   rerender()
+  },300)
+ }
+ function matches(r,metadata){
+  if(mode.value==='meta')return metadata
+  const found=query?hits.has(r):access.get(r)?.some(right)
+  const legacy=r[4]===2026&&!access.has(r)&&r[6]&&!el('ftType').value&&(!query||query.toLowerCase().split(/\s+/).every(t=>r[6].toLowerCase().includes(t)))
+  return !!(found||legacy||mode.value==='all'&&metadata&&!el('ftType').value)
+ }
+ function decorate(card,r){
+  if(mode.value==='meta')return
+  const list=query?hits.get(r):access.get(r)?.filter(right).map(id=>[id,[]])
+  if(!list?.length)return
+  const box=document.createElement('div');box.className='sources'
+  const label=document.createElement('div')
+  label.textContent=query?'Im Volltext · '+list.length+(list.length===1?' PDF':' PDFs'):list.length+(list.length===1?' lesbares PDF':' lesbare PDFs')
+  box.append(label)
+  function show(parent,[id,pages]){
+   const [,name,url,total,chunk]=docs[id]
+   const row=document.createElement('div');row.className='pdfRow'
+   const a=document.createElement('a');a.textContent=(name||'Original-PDF')+' ↗';a.href=url+(pages.length?'#page='+pages[0]:'');a.target='_blank';a.rel='noopener noreferrer'
+   row.append(a)
+   const spans=document.createElement('span');spans.className='pageLinks'
+   if(pages.length){
+    spans.append('Seite ')
+    function morePages(first){
+     for(const n of pages.slice(first,first+8)){
+      const l=document.createElement('a');l.href=url+'#page='+n;l.target='_blank';l.rel='noopener noreferrer';l.textContent=String(n);l.title='Seite '+n+' im Original öffnen';spans.append(l)
+     }
+     if(pages.length>first+8){
+      const expand=document.createElement('button');expand.textContent='+'+(pages.length-first-8)
+      expand.onclick=()=>{expand.remove();morePages(first+8)}
+      spans.append(expand)
+     }
+    }
+    morePages(0)
+   }else spans.textContent=total+(total===1?' Seite':' Seiten')
+   row.append(spans)
+   if(pages.length&&chunk){
+    const btn=document.createElement('button');btn.textContent='Textstelle anzeigen'
+    const note=document.createElement('div');note.className='quotation';note.hidden=true
+    const terms=tokens(query)
+    btn.onclick=async()=>{
+     if(!note.hidden){note.hidden=true;btn.textContent='Textstelle anzeigen';return}
+     btn.disabled=true
+     try{
+      const text=(await file(chunk))[pages[0]-1]
+      const re=new RegExp(terms.map(t=>t.replace(/ss/g,'(?:ss|ß)')).join('|'),'ig')
+      const start=Math.max(0,text.search(re)-80)
+      const excerpt=text.slice(start,start+260)
+      note.replaceChildren('S. '+pages[0]+' · '+(start?'… ':''))
+      let cursor=0
+      for(const match of excerpt.matchAll(re)){
+       const mark=document.createElement('mark');mark.textContent=match[0]
+       note.append(excerpt.slice(cursor,match.index),mark);cursor=match.index+match[0].length
+      }
+      note.append(excerpt.slice(cursor)+(start+260<text.length?' …':''))
+     }catch{note.textContent='Auszug nicht abrufbar. Bitte das Original öffnen.'}
+     note.hidden=false;btn.disabled=false;btn.textContent='Textstelle schließen'
+    }
+    row.append(btn,note)
+   }
+   parent.append(row)
+  }
+  show(box,list[0])
+  if(list.length>1){
+   const more=document.createElement('details'),summary=document.createElement('summary')
+   summary.textContent='Weitere PDFs ('+(list.length-1)+')';more.append(summary)
+   for(const item of list.slice(1))show(more,item)
+   box.append(more)
+  }
+  card.lastChild.before(box)
+ }
+ function reset(){mode.value='all';el('ftType').value='';run()}
+ el('ftType').onchange=()=>{if(el('ftType').value)mode.value='pdf';run()}
+ mode.onchange=()=>{if(mode.value!=='pdf')el('ftType').value='';run()}
+ function tally(rows){
+  if(mode.value==='meta'||!query||pending||error||!docs)return ''
+  const unique=new Set()
+  for(const row of rows)for(const [id] of hits.get(row)||[])unique.add(id)
+  return unique.size?' · '+format(unique.size)+' PDF'+(unique.size===1?'':'s')+' mit Fundstellen':''
+ }
+ return {start,run,matches,decorate,reset,tally,waiting:()=>pending||error}
+}

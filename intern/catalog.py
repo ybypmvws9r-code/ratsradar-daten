@@ -1,0 +1,75 @@
+"""Only match public documents by agenda item, never by meeting alone."""
+import json,re,html
+from collections import defaultdict,Counter
+from urllib.parse import urljoin,urlsplit,unquote
+from pathlib import Path
+import fetch
+from detail import links_of
+
+def clean(s):return ' '.join(html.unescape(re.sub('<[^>]+>',' ',s)).split())
+def norm(s):return re.sub(r'[^a-zäöüß0-9]','',s.lower())
+def page(u):
+ if u.lower().endswith('.pdf'):return None
+ if '.gremien.info/meeting/' in u:return u.split('/meeting/')[0]+'/api.php?json=true&platform=web&id=meetings&action=get&meeting_id='+u.split('/')[-1]+'&with_agenda_item_documents=true'
+ if 'lichtenwald.de/' in u:
+  z=re.search('view/([0-9]+)/([0-9-]+)',u)
+  if z:return 'https://lichtenwald.mein-intra.net/councilservice/entry/fetch/id/'+z[1]+'/start/'+z[2]
+ return u
+def rows_of(folder):
+ p=Path(folder)
+ data=[]
+ for x in json.loads((p/'index.json').read_text())['files']:
+  data.extend(json.loads((p/x['file']).read_text()))
+ return [r for r in data if r[4]==2026 and r[1]!='Nur Tagesordnungstitel']
+def items(r,t):
+ c,typ,ref,title,y,u=r[:6]
+ if not page(u):
+  if 'einladung' not in ref.lower():yield u,ref
+ elif '/vorgang/' in u or 'vo020?' in u:
+  yield from links_of(u,t)
+ elif '.ris-portal.de' in u:
+  for part in t.split('<div class="top-item">')[1:]:
+   m=re.search(r'<p>\s*<span>(.*?)</span>\s*<span>(.*?)</span>',part,re.S)
+   if not m or norm(clean(m[2]))!=norm(title):continue
+   if ' · TOP ' in ref and ref.split(' · ')[1]!='TOP '+clean(m[1]):continue
+   for url,kind in re.findall(r'data-href="([^"]*singleDocument[^"]*)"\s+data-docid="\d+"\s+data-type="([^"]*)"',part):
+    if kind not in ('SitzungseinladungBrief','Sitzungsbekanntmachung','Sitzungsniederschrift'):
+     yield html.unescape(url).replace(':443/','/'),kind.replace('SitzungsunterlageTOP','Sitzungsunterlage')
+ elif '.gremien.info' in u:
+  for item in json.loads(t)['agenda_items']:
+   if ref.split(' · ')[0]!='TOP '+str(item['number']) or norm(clean(item.get('title') or ''))!=norm(title):continue
+   for x in item.get('documents') or []:yield x['documentUrl'],x['documentType']['name']
+ elif 'aichwald.de' in u:
+  for part in t.split('class="tofnum">')[1:]:
+   if clean(part.split('</td>')[0])!=ref:continue
+   for x in re.findall(r'href="(getfile.php[^"]+)" title="Dokument Download Dateityp: pdf',part.split('</tr>')[0]):yield urljoin(u,html.unescape(x)),'Sitzungsunterlage'
+ elif 'meeting-mobile.de' in u:
+  for part in t.split('<td class="meetingSubNoC">')[1:]:
+   if 'TOP '+clean(part.split('</td>')[0])!=ref:continue
+   for x in re.findall(r'href="([^"]+/download\?[^"]*)"',part):
+    x=html.unescape(x)
+    if 'einladung' not in x.lower():yield urljoin(u,x),unquote(x.split('file=')[-1])
+ elif 'lichtenwald.de' in u:
+  for v in json.loads(t)['data']['entry']['topics']:
+   if v['visibility']==1 and 'TOP '+str(v['numeration'])==ref and norm(v['label'])==norm(title):
+    for x in v['documents-topic']:
+     if x['filename'].lower().endswith('.pdf'):yield 'https://lichtenwald.mein-intra.net/data/file/'+x['link'],x['description']
+ elif 'hochdorf.de/' in u:
+  for h,block in re.findall('<h3[^>]*>(.*?)</h3>(.*?)(?=<h3|$)',t,re.S):
+   if clean(h)!=title.split(' · ')[0]:continue
+   yield from links_of(u,block)
+ elif 'kohlberg.de/' in u:
+  for x in re.findall(r'href="([^"]+\.pdf)"',t,re.I):
+   if '2026' in x and 'bericht' in x.lower():yield urljoin(u,x),'Sitzungsbericht'
+def catalog(rows):
+ result={};errors=Counter();texts={}
+ for i,r in enumerate(rows):
+  u=page(r[5])
+  try:
+   if u and u not in texts:texts[u]=fetch.read(u,False)
+   for link,label in items(r,texts.get(u,'')):
+    if urlsplit(link).hostname!=urlsplit(u or r[5]).hostname or not link.startswith('https://'):continue
+    result.setdefault(link,[label,set()])[1].add(i)
+  except (OSError,ValueError,TypeError,KeyError,UnicodeError):errors[r[0]]+=1
+ if errors:print('Unlesbare Quellseiten (Einträge)',errors,flush=True)
+ return result
