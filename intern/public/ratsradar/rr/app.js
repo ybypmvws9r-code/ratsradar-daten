@@ -11,7 +11,7 @@ const fmt=n=>n.toLocaleString('de-DE'),years=index.years;
   totals.get(r[0])[years.indexOf(r[4])]++
  }
  const range=years[0]+'–'+years.at(-1),ordered=[...totals.keys()].sort((a,b)=>a.localeCompare(b,'de'));
- document.querySelector('nav small').textContent='Version 0.9 · Intern · Datenstand '+date(index.date);
+ document.querySelector('nav small').textContent='Version 0.9.1 · Intern · Datenstand '+date(index.date);
  document.querySelector('.intro small').textContent=index.comparison[0]+'–'+index.comparison.at(-1)+' · '+stats[1].length+' KOMMUNEN';
  el('sampleCount').textContent=de(stats[0].reduce((a,b)=>a+b,0));
  document.querySelector('header small').textContent=totals.size+' KOMMUNEN · '+de(standard.length)+' EINTRÄGE · '+range;
@@ -378,10 +378,12 @@ function factionRadar(data,authors,cities,years){
  </style>
  <div class="intro"><svg class="towns" viewBox="0 0 500 170" role="img" aria-label="Sitzplätze im Gemeinderat"><ellipse cx="255" cy="174" rx="244" ry="172" fill="#1e665c"/>${seats}<path d="M197 170V145Q255 113 313 145V170" fill="#f3cb85"/><path d="M209 170V152Q255 127 301 152V170" fill="#31786a"/></svg>
  <div class="caption"><small>FRAKTIONSRADAR</small><h1>Wer stellt Anträge?</h1>Fraktionen und Gruppen im Gemeinderat</div></div>
- <div class="filters"><label>Kommune<select id="frCity"></select></label><label>Zeitraum<select id="frYear"><option value="">Alle Jahre</option></select></label><label>Antragsart<select id="frKind"><option value="">Alle Anträge</option><option>Haushaltsanträge</option><option>Sachanträge</option></select></label></div>
+ <div class="note" style="margin-bottom:12px">PDF-Pilot 2026 · Aichwald, Filderstadt, Frickenhausen und Plochingen. Die Abdeckung unterscheidet sich je Kommune.</div><div class="filters"><label>Kommune<select id="frCity"></select></label><label>Vorlagenjahr<select id="frYear"><option value="">Alle Jahre</option></select></label><label>Antragsart<select id="frKind"><option value="">Alle Anträge</option><option>Haushaltsanträge</option><option>Sachanträge</option></select></label></div>
+ <div id="frPilot" hidden style="background:#e2f1e9;padding:16px;border-radius:14px;margin-top:14px"><label><input id="frSource" type="checkbox" checked style="width:auto;accent-color:#10665c"> Anträge aus geprüften PDF-Sammelvorlagen einbeziehen</label>
+ <div id="frNote" class="note"></div><div id="frQueue" class="note"></div></div>
  <div class="panel"><div id="frTitle" class="note" aria-live="polite"></div><div class="split"><div class="ring" id="frRing"></div><div id="frLegend"></div></div>
  <div id="frRate"></div><details class="note"><summary>Welche Anträge zählen?</summary>
- <p>Die Auswertung schätzt die Zahl der Anträge anhand der Dokumenttypen und Titel im RatsRadar. Auch reine Tagesordnungstitel mit Antragshinweis zählen. Anfragen, erkennbar reine Antworten, Sammelvorgänge, Verwaltung und Jugendgemeinderat bleiben außen vor. Sachanträge umfassen hier alle übrigen Anträge ohne erkennbaren Haushaltsbezug.</p>
+ <p>In Aichwald, Filderstadt, Frickenhausen und Plochingen ergänzen vier geprüfte Sammelvorlagen die Metadaten. Die PDF-Kurztitel sind redaktionell gekürzt. Nummerierte Teilanträge zählen separat, Verwaltungsantworten und reine Anregungen nicht. Prüfbitten in förmlichen Anträgen sind teilweise markiert. Offene Hinweise werden nicht zugerechnet. Maßgeblich ist das Vorlagenjahr.</p><p>Die Auswertung schätzt die Zahl der Anträge anhand der Dokumenttypen und Titel im RatsRadar. Auch reine Tagesordnungstitel mit Antragshinweis zählen. Anfragen, erkennbar reine Antworten, Sammelvorgänge, Verwaltung und Jugendgemeinderat bleiben außen vor. Sachanträge umfassen hier alle übrigen Anträge ohne erkennbaren Haushaltsbezug.</p>
  <p>Ohne Esslinger Aktenzeichen werden gleiche Titel im selben Ort und Jahr zusammengefasst. In Esslingen werden auch HA- und HH-Nummern samt Ergänzungen abgeglichen. FA-Vorlagen werden bei eindeutigem Titelabgleich mit AT-Anträgen im selben Jahr zusammengeführt. Gemeinsame Anträge zählen einmal. Fraktionsgemeinschaften wie FDP/Volt behalten ihren Namen. Fehlende oder widersprüchliche Angaben bleiben grau. Die Quote umfasst auch abgeleitete Zuordnungen.</p>
  <p>Die Quellen sind lückenhaft. Verschiedene Titel können zum selben Antrag gehören, gleiche Titel zu verschiedenen Anträgen. Jahreswerte beziehen sich auf das erfasste Jahr. Unterschiede belegen keine höhere oder niedrigere politische Aktivität.</p></details></div>
  <div class="panel"><h2>Jahresvergleich</h2><p class="note" id="frCompare"></p><div id="frYears"></div></div>
@@ -423,7 +425,90 @@ function factionRadar(data,authors,cities,years){
   const budget=rows.some(x=>/haushalts?antr|haushaltsplan|zum haushalt|hh[ -]*antrag|^H[HA]\//i.test(x.slice(1,4).join(' '))||/^H[HA]\//.test(x[2]))
   return {rows,c:r[0],y:r[4],name,kind:budget?'Haushaltsanträge':'Sachanträge',derived:name!==unknown&&aa.some(a=>a.ref),joint:name==='Gemeinsam'}
  })
- const color=n=>palette[n]||(/^FDP\//.test(n)?palette.FDP:/Grüne/.test(n)?palette.Grüne:/^Die Linke/.test(n)?palette['Die Linke']:/^(FWV?|Freie Wähler)/.test(n)?palette['Freie Wähler']:'#956440')
+ const citiesWithPDF=['Aichwald','Plochingen','Filderstadt','Frickenhausen']
+ const initial=items.slice()
+ const panel=$('frPilot'), control=$('frSource')
+ const pilot=new Map()
+ let loaded=false
+ const review=[]
+ function importSource(source){
+  const {city:c,year:y,url,rows}=source
+  if(!citiesWithPDF.includes(c)||!safeLink(url)||!cities.includes(c)||pilot.has(c)||y!==2026)return
+  const motions=new Map()
+  for(const [party,no,page,title] of rows){
+   const joint=c==='Filderstadt'&&['1','2'].includes(no)&&['CDU','Freie Wähler'].includes(party)
+   const key=(joint?'Gemeinsam':party)+'|'+no
+   const ref=[c,'Haushaltsantrag',party+' · Nr. '+no+' · PDF S. '+page,title,y,url.split('#')[0]+'#page='+page]
+   if(motions.has(key)){
+    if(joint)motions.get(key).rows.push(ref)
+    continue
+   }
+   const name=joint?'Gemeinsam':party
+   const check=(c==='Aichwald'&&['2.2','2.4','4.2'].includes(no))||
+    (c==='Frickenhausen'&&['4','5'].includes(no))||
+    (c==='Plochingen'&&((party==='CDU-Wahlgemeinschaft'&&no==='6')||(party==='OGL'&&no==='5')))||
+    (c==='Filderstadt'&&party==='FDP'&&['1','2','3'].includes(no))
+   motions.set(key,{name,c,y,kind:'Haushaltsanträge',rows:[ref],joint,pdf:true,no,check,
+    filed:source.filed,budget:source.budget,parties:joint?'Freie Wähler, CDU und FDP':party})
+  }
+  pilot.set(c,{source,motions:[...motions.values()]})
+ }
+ function combine(){
+  items.splice(0,items.length,...initial)
+  if(!control.checked)return
+  for(const {motions} of pilot.values())for(const x of motions){
+   const title=norm(x.rows[0][3])
+   const match=initial.filter(v=>v.c===x.c&&v.y===x.y&&v.name===x.name&&v.kind===x.kind&&v.rows.some(r=>
+    (title.length>=18&&norm(r[3]).includes(title))||
+    (x.c==='Frickenhausen'&&x.no==='4'&&/personalkosten strategisch/i.test(r[3]))))
+   if(match.length===1&&items.includes(match[0])){
+    items.splice(items.indexOf(match[0]),1,{...x,merged:true,rows:x.rows.concat(match[0].rows)})
+   }else items.push(x)
+  }
+ }
+ control.onchange=()=>{combine();render()}
+ async function loadPilot(){
+  try{
+   const status=await (await request('./ft/status.json')).json()
+   for(const source of status.pilot?.sources||[])importSource(source)
+   for(const candidate of status.pilot?.review||[])if(safeLink(candidate.url))review.push(candidate)
+  }catch{console.warn('Pilotdaten fehlen')}
+  loaded=true;combine();if(!root.hidden)render()
+ }
+ loadPilot()
+ function showPilot(){
+  const c=city.value,entry=pilot.get(c)
+  panel.hidden=!citiesWithPDF.includes(c)
+  if(panel.hidden)return
+  const note=$('frNote')
+  control.disabled=!entry
+  note.textContent=!loaded?'Quellen werden geprüft …':!entry?'Keine geprüfte Sammelvorlage im Index. Nur die Metadaten werden gezählt.':!control.checked?'Nur Metadaten. Die PDF-Positionen sind ausgeblendet.':
+    (year.value&&year.value!=='2026')||kind.value==='Sachanträge'?'Die Pilotquellen betreffen ausschließlich Haushaltsanträge mit Vorlagenjahr 2026.':
+    entry.source.rows.length+' nummerierte Positionen · '+entry.motions.length+' nach Zusammenführung · '+current.filter(x=>x.merged).length+' davon auch im bisherigen Radar. '+({
+     'Filderstadt':'Eingebracht im Dezember 2025 zum Doppelhaushalt 2026/27. Zwei gemeinsame Anträge zählen je einmal. SPD-Unterpunkte werden einzeln gezählt.',
+     'Frickenhausen':'Vorlage vom 19.05.2026. Das Einbringungsjahr ist offen. Thematisch gleiche Anträge verschiedener Gruppen bleiben separat.',
+     'Aichwald':'Einbringung am 26.01.2026. Die Vorlage 2026/59 GR enthält Anträge aller vier Fraktionen.',
+     'Plochingen':'Doppelhaushalt 2026/27. OGL 2a und 2b zählen separat. Das Einbringungsjahr ist offen.'
+    })[c]
+  const queue=$('frQueue');queue.replaceChildren()
+  const pending=review.filter(x=>x.city===c)
+  if(pending.length){
+   const details=document.createElement('details'),summary=document.createElement('summary')
+   summary.textContent=pending.length+' weitere PDF-Hinweise zur Prüfung · nicht mitgezählt';details.append(summary)
+   pending.forEach((v,i)=>{const a=document.createElement('a');a.textContent='PDF '+(i+1)+' · '+v.markers.length+' mögliche Positionen ↗';a.href=v.url;a.target='_blank';a.rel='noreferrer';details.append(a)
+    const list=document.createElement('div')
+    for(const [party,num,page] of v.markers){
+     const link=document.createElement('a')
+     link.textContent=party+' '+num+' · S. '+page+' ↗'
+     link.style.cssText='display:inline-block;margin:4px 12px 4px 0;font-size:13px'
+     link.href=v.url.split('#')[0]+'#page='+page;link.target='_blank';link.rel='noreferrer';list.append(link)
+    }
+    details.append(list)
+   })
+   queue.append(details)
+  }
+ }
+ const color=n=>palette[n]||({'CDU-Wahlgemeinschaft':palette.CDU,'ULP':'#6b5244','OGL':'#a47855','Bürgerliste Plochingen':'#bc916c'}[n])||(/^FDP\//.test(n)?palette.FDP:/Grüne/.test(n)?palette.Grüne:/^Die Linke/.test(n)?palette['Die Linke']:/^(FWV?|Freie Wähler)/.test(n)?palette['Freie Wähler']:'#956440')
  const pct=(v,n)=>(100*v/n).toLocaleString('de-DE',{maximumFractionDigits:1})+' %'
  const parts=rows=>{
   const m=new Map()
@@ -443,6 +528,12 @@ function factionRadar(data,authors,cities,years){
    info.textContent=[x.y,x.name,x.kind,x.derived?'abgeleitet':x.joint?'gemeinsamer Antrag':x.name===unknown?'Zuordnung offen':'Titel oder Dokumenttyp'].join(' · ')
    const title=document.createElement('div');title.textContent=x.rows[0][3]
    card.append(info,title)
+   if(x.pdf){
+    info.textContent=x.parties+' · PDF-Zuordnung · '+(x.joint?'gemeinsam · ':'')+(x.merged?'mit Einzeleintrag abgeglichen · ':'')+(x.check?'Prüfbitte im Antrag':'Haushaltsantrag')
+    const dates=document.createElement('div');dates.className='note'
+    dates.textContent='Einbringung '+(x.filed||'offen')+' · Haushalt '+x.budget+' · Vorlage '+x.y
+    card.append(dates)
+   }
    for(const r of x.rows){
     const link=document.createElement('a');link.textContent=(r[2]||r[1])+' ↗';link.title=r[3];link.href=r[5];link.target='_blank';link.rel='noopener noreferrer';card.append(link)
    }
@@ -470,13 +561,14 @@ function factionRadar(data,authors,cities,years){
  function render(){
   active='';$('frList').hidden=true
   current=filtered().filter(x=>!year.value||x.y===+year.value).sort((a,b)=>b.y-a.y)
+  showPilot()
   const n=current.length,legend=$('frLegend'),ring=$('frRing'),rate=$('frRate')
   const known=current.filter(x=>x.name!==unknown).length
   legend.replaceChildren();ring.replaceChildren();rate.replaceChildren()
   $('frTitle').textContent=city.value+' · '+(year.value||years[0]+'–'+years.at(-1))+' · '+(n?'Segment oder Zeile für die Anträge auswählen.':'Keine passenden Anträge im Datenbestand. Das bedeutet nicht, dass keine gestellt wurden.')
   compare()
   if(!n)return
-  ring.innerHTML='<svg viewBox="0 0 240 240" role="group" aria-label="Anteile der erfassten Anträge"><text x="120" y="122" font-family="Georgia" font-size="38" fill="#104c49" text-anchor="middle">'+n+'</text><text x="120" y="142" text-anchor="middle" fill="#41665f" font-size="13">'+(n===1?'Antrag':'Anträge')+'</text></svg>'
+  ring.innerHTML='<svg viewBox="0 0 240 240" role="group" aria-label="Anteile der erfassten Anträge"><text x="120" y="122" font-family="Georgia" font-size="38" fill="#104c49" text-anchor="middle">'+n+'</text><text x="120" y="142" text-anchor="middle" fill="#41665f" font-size="13">'+(current.some(x=>x.pdf)?'Positionen':n===1?'Antrag':'Anträge')+'</text></svg>'
   const pos=(r,a)=>[120+r*Math.sin(a),120-r*Math.cos(a)].join(' ')
   let offset=0
   for(const [name,v] of parts(current)){
