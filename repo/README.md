@@ -1,0 +1,19 @@
+# RatsRadar – öffentliche Daten für den Landkreis Esslingen
+
+Python 3.12 und curl genügen. Im Projektordner erzeugt `python publish.py` aus source und status.json die Dateien in public. `python update.py` aktualisiert vorher alle unterstützten Quellen. Für einen Einzeltest etwa `python update.py Altbach` ausführen. Der Abruf verändert Quelldateien. Vorher Änderungen sichern.
+
+## GitHub Pages
+
+Den Inhalt dieses Ordners einschließlich .github/workflows/pages.yml in den Hauptbranch eines eigenen Repositorys übernehmen. Unter Settings → Pages → Source die Option GitHub Actions wählen. Der Workflow benötigt Schreibrecht auf den Hauptbranch sowie die Berechtigung, Pages zu veröffentlichen. Keine persönlichen Schlüssel hinterlegen. Unter Actions → RatsRadar → Run workflow zunächst ohne Abruf starten. Unter der ausgegebenen Pages-Adresse index.json aufrufen. Das Stammverzeichnis selbst enthält keine Webseite.
+
+Täglich um 04:27 UTC ist ein Abruf geplant. GitHub kann Starts verzögern und Zeitpläne öffentlicher Repositorys nach 60 Tagen ohne Aktivität deaktivieren. Bei einem Fehler das Actions-Protokoll prüfen. Einzelne fehlerhafte Quellen behalten ihren vorherigen Stand. Der Job meldet dann nach der Veröffentlichung einen Fehler. Scheitert die Gesamtprüfung, bleibt die vorige Veröffentlichung aktiv.
+
+## Abdeckung
+
+Die Ausgangsdaten enthalten öffentliche Metadaten von 33 Kommunen. 20 RIS-Portale und drei gremien.info-Quellen werden für Sitzungen bis einschließlich heute erneut geprüft, mindestens 45 Tage rückwirkend. Esslingen prüft die ersten drei Seiten der aktuellen Anträge und des Vorlagenregisters. Ältere Änderungen, Rücknahmen und Lücken können unentdeckt bleiben. Neun weitere Kommunen sind Archivbestände. Die Suchseite verlinkt weitere Portale. Es gibt keinen PDF-Download durch den Job.
+
+Die Suche übernimmt neue Jahre sofort. Für Trends werden nur Kommunen mit Standardtreffern in allen Vergleichsjahren berücksichtigt. Ein neues Jahr wird erst bei mindestens zwei durchgehend vertretenen Kommunen einbezogen. Die Gruppengröße kann sich ändern.
+
+## Format
+
+Jede Zeile in source enthält Kommune, Typ, Kennung, Titel, Jahr, HTTPS-Quelle, zwei leere reservierte Felder und gegebenenfalls das Sitzungsdatum. index.json verweist auf Dateien mit Inhaltsprüfsummen. Die Analyse verwendet Zeilennummern in der Reihenfolge des Index. Bei Formatänderungen auch die Ghost-Anwendung prüfen.
