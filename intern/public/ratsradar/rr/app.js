@@ -33,7 +33,7 @@ const fmt=n=>n.toLocaleString('de-DE'),years=index.years;
   totals.get(r[0])[years.indexOf(r[4])]++
  }
  const range=years[0]+'–'+years.at(-1),ordered=[...totals.keys()].sort((a,b)=>a.localeCompare(b,'de'));
- document.querySelector('nav small').textContent='Version 0.9.2 · Intern · Datenstand '+date(index.date);
+ document.querySelector('nav small').textContent='Version 0.9.3 · Intern · Datenstand '+date(index.date);
  document.querySelector('.intro small').textContent=index.comparison[0]+'–'+index.comparison.at(-1)+' · '+stats[1].length+' KOMMUNEN';
  el('sampleCount').textContent=de(stats[0].reduce((a,b)=>a+b,0));
  document.querySelector('header small').textContent=totals.size+' KOMMUNEN · '+de(standard.length)+' EINTRÄGE · '+range;
@@ -206,10 +206,11 @@ function attribution(a){
 const ft=fullText(data,el,update)
 function render(){
 const words=q.value.trim().toLowerCase().split(/\s+/).filter(Boolean)
+const plan=rrPlan(q.value)
 let rows=data.filter(r=>{const [c,t,n,h,y,s,x,pdf,d]=r;return accepts(authorMap.get(r))&&
 (t!=='Nur Tagesordnungstitel'||el('agenda').checked)&&(!city.value||city.value===c)&&
 (!kind.value||(kind.value==='antrag'?/^(Fraktionsantrag|Haushaltsantrag|Änderungsantrag|Antrag )/.test(t):kind.value==='Fraktionsantrag'?t.startsWith(kind.value):t===kind.value))&&
-ft.matches(r,words.every(w=>[c,t,n,h,y,d?.split('-').reverse().join('.')].join(' ').toLowerCase().includes(w)))})
+ft.matches(r,rrMetadata(plan,q.value,[c,t,n,h,y,d?.split('-').reverse().join('.')].join(' ')))})
 rows=analyze(rows)
 const score=r=>words.filter(w=>r[3].toLowerCase().includes(w)).length
 rows.sort((a,b)=>score(b)-score(a))
@@ -223,7 +224,7 @@ if(groups.size>1){
  for(let i=0;mix.length<rows.length;i++)for(const g of groups.values())if(g[i])mix.push(g[i])
  rows=mix
 }
-el('count').textContent=rows.length.toLocaleString('de-DE')+' Treffer in '+groups.size+(groups.size===1?' Kommune':' Kommunen')+ft.tally(rows)
+el('count').textContent=ft.waiting()&&!rows.length?'PDF-Ergebnis ausstehend oder nicht verfügbar':rows.length.toLocaleString('de-DE')+' Treffer in '+groups.size+(groups.size===1?' Kommune':' Kommunen')+ft.tally(rows)
 const summary=el('summary')
 summary.replaceChildren()
 for(const [name,items] of [...groups].sort((a,b)=>b[1].length-a[1].length)){

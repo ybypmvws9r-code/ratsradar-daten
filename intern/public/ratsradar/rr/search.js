@@ -1,4 +1,36 @@
 'use strict'
+const rrStops=new Set('der die das den dem des ein eine einer einem einen eines und oder in im an am zu zur zum mit für von vom aus über auf bei durch ohne'.split(' '))
+const rrGroups=[
+ ['grabstein','grabsteine','grabsteinen','grabmal','grabmale','grabmalen','grabmäler','grabmälern'],
+ ['kreisumlage','kreisumlagen'],['haushaltsantrag','haushaltsanträge','haushaltsanträgen'],
+ ['antrag','anträge','anträgen'],['kindergarten','kindergärten'],['schule','schulen'],
+ ['radweg','radwege','radwegen'],['spielplatz','spielplätze','spielplätzen'],
+ ['kita','kitas','kindertagesstätte','kindertagesstätten'],['strasse','strassen'],
+ ['wohnraum','wohnräume'],['bürgerbus','bürgerbusse'],['gebühr','gebühren'],
+ ['hebesatz','hebesätze','hebesätzen'],['feuerwehr','feuerwehren'],['baum','bäume','bäumen']
+]
+const rrNorm=s=>s.normalize('NFKC').toLowerCase().replace(/ß/g,'ss')
+function rrPlan(s){
+ const original=[...new Set(rrNorm(s).match(/[a-zäöü0-9]+/g)||[])]
+ const expand=document.getElementById('rrExpand').checked
+ let words=expand?original.filter(t=>!rrStops.has(t)):original
+ if(!words.length)words=original
+ const sets=words.map(t=>{
+  const group=expand&&rrGroups.find(g=>g.includes(t))
+  return group||[t]
+ })
+ const ignored=original.filter(t=>!words.includes(t))
+ const notes=[]
+ if(ignored.length)notes.push('Ausgelassen: '+ignored.join(', ')+'.')
+ if(sets.some(a=>a.length>1))notes.push('Wortvarianten berücksichtigt.')
+ return {words,sets,notes}
+}
+function rrMetadata(plan,raw,text){
+ const v=rrNorm(text)
+ if(!plan.words.length||/[0-9]/.test(raw))return rrNorm(raw).trim().split(/\s+/).every(t=>v.includes(t))
+ return plan.sets.every(g=>g.some(t=>v.includes(t)))
+}
+
 function fullText(data,el,rerender){
  const msg=el('ftState'),mode=el('where'),coverage=el('ftCoverage'),cache=new Map()
  const format=n=>n.toLocaleString('de-DE')
@@ -23,6 +55,7 @@ function fullText(data,el,rerender){
  function report(){
   const stamp=new Date(meta.stamp).toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short',timeZone:'Europe/Berlin'})
   el('ftSummary').textContent=format(meta.docs)+' PDFs · '+format(meta.pages)+' Seiten · Stand '+stamp+' Uhr'
+  if(meta.terms)coverage.textContent+=' '+format(meta.terms)+' unterschiedliche Wörter. '+format(meta.excluded||0)+' PDF-Links vorsorglich von der Indexierung ausgenommen.'
   const table=el('ftTable')
   table.replaceChildren()
   function line(vals){
@@ -65,21 +98,26 @@ function fullText(data,el,rerender){
   return 'Weitere Unterlagen'
  }
  function right(id){return !el('ftType').value||typeOf(docs[id][1])===el('ftType').value}
- async function find(terms,g){
+ async function find(terms,g,plan){
   dictionary??=await file(meta.vocabulary)
   if(g!==generation)return
-  const blocks=new Map(),found=terms.map(()=>new Map())
+  const seen=new Set(),blocks=new Map(),found=terms.map(()=>new Map())
   let b=0
   for(let i=0;i<dictionary.length;i++){
    if(i>=meta.bounds[b])b++
    const word=dictionary[i]
    for(let j=0;j<terms.length;j++){
     const t=terms[j]
-    if(t.length===2?word===t:word.includes(t)){
+    if(plan.sets[j].some(v=>v.length===2?word===v:word.includes(v))){
+     seen.add(j)
      if(!blocks.has(b))blocks.set(b,[])
      blocks.get(b).push([j,i-(meta.bounds[b-1]||0),word])
     }
    }
+  }
+  if(seen.size!==terms.length){
+   plan.notes.push('Im gefilterten PDF-Index nicht enthalten: '+terms.filter((t,j)=>!seen.has(j)).join(', ')+'. Das schließt Fundstellen im Original nicht aus.')
+   return
   }
   const queue=[...blocks]
   async function worker(){
@@ -113,21 +151,22 @@ function fullText(data,el,rerender){
   clearTimeout(timer);const g=++generation
   query=el('q').value.trim();hits=new Map();error=false;pending=false
   if(!docs){rerender();return}
-  msg.textContent=''
+  const plan=rrPlan(query)
+  msg.textContent=plan.notes.join(' ')
   if(mode.value==='meta'||!query){
    rerender();return
   }
-  const terms=[...new Set(tokens(query))]
-  if(!terms.length||terms.some(t=>t.length<2)){
-   msg.textContent='PDF-Suche ab zwei Zeichen pro Wort. Für Kürzel mit zwei Zeichen gilt der genaue Wortlaut.'
+  const terms=plan.words
+  if(!terms.length||terms.some(t=>t.length<2||/[0-9]/.test(t))){
+   msg.textContent='PDF-Suche nur mit Wörtern ab zwei Buchstaben. Zahlen und Aktenzeichen bitte in den Metadaten suchen.'
    rerender();return
   }
-  pending=true;msg.textContent='PDF-Fundstellen werden gesucht …';rerender()
+  pending=true;msg.textContent=dictionary?'PDF-Fundstellen werden gesucht …':'PDF-Index wird geöffnet. Der erste Abruf kann etwas dauern …';rerender()
   timer=setTimeout(async()=>{
-   try{await find(terms,g)}catch(e){if(g===generation){console.error(e);error=true}}
+   try{await find(terms,g,plan)}catch(e){if(g===generation){console.error(e);error=true}}
    if(g!==generation)return
    pending=false
-   msg.textContent=error?'Teile des PDF-Index fehlen. Bitte neu laden.':''
+   msg.textContent=error?'PDF-Index nicht verfügbar. Metadaten bleiben durchsuchbar. Suche ändern oder Seite neu laden.':plan.notes.join(' ')
    rerender()
   },300)
  }
@@ -201,7 +240,8 @@ function fullText(data,el,rerender){
   }
   card.lastChild.before(box)
  }
- function reset(){mode.value='all';el('ftType').value='';run()}
+ function reset(){el('rrExpand').checked=true;mode.value='all';el('ftType').value='';run()}
+ el('rrExpand').onchange=run
  el('ftType').onchange=()=>{if(el('ftType').value)mode.value='pdf';run()}
  mode.onchange=()=>{if(mode.value!=='pdf')el('ftType').value='';run()}
  function tally(rows){

@@ -3,9 +3,9 @@ import gzip,json,os,sys,re,secrets
 from pathlib import Path
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 import base64
-from indexer import normalize,allowed,fetch
+import fetch,privacy
 aes=AESGCM(base64.b64decode(os.environ.pop("RATSRADAR_KEY").strip(),validate=True))
-aad=b"RR081-filtered-v1"+bytes.fromhex(fetch.digest(Path(__file__).with_name('begriffe.txt').read_bytes()))
+aad=b"RR093-filtered-v1"+bytes.fromhex(fetch.digest(Path(__file__).with_name('privacy.py').read_bytes()))
 path=Path(os.environ['RUNNER_TEMP'])/'rr-filtered.enc'
 if sys.argv[1]=='restore':
  if not path.exists():sys.exit()
@@ -21,12 +21,15 @@ else:
  records=[]
  for p in fetch.cache.glob('*.text.gz'):
   sha,txt,*extra=json.loads(gzip.decompress(p.read_bytes()))
-  if not re.search('[a-zA-ZäöüÄÖÜß]{3}',txt):continue
-  pages=[]
-  for t in txt.rstrip('\f').split('\f'):
-   words=set(re.findall('[a-zäöüß0-9]+',normalize(t).lower().replace('ß','ss')))
-   pages.append(' '.join(sorted(words&allowed)) or 'rrplaceholder')
-  records.append([p.name,p.stat().st_mtime,[sha,'\f'.join(pages)+'\f',*(['OCR'] if extra else [])]])
+  if 'FILTER093' in extra or 'SKIP093' in extra:
+   out=[sha,txt,*extra]
+  elif privacy.excluded(txt):
+   out=[sha,'rrplaceholder','SKIP093']
+  else:
+   if not re.search('[a-zA-ZäöüÄÖÜß]{3}',txt):continue
+   pages=[' '.join(sorted(privacy.tokens(t))) or 'rrplaceholder' for t in txt.rstrip('\f').split('\f')]
+   out=[sha,'\f'.join(pages)+'\f','FILTER093',*(['OCR'] if 'OCR' in extra else [])]
+  records.append([p.name,p.stat().st_mtime,out])
  nonce=secrets.token_bytes(12)
  path.write_bytes(nonce+aes.encrypt(nonce,gzip.compress(json.dumps(records).encode(),3),aad))
  print(len(records),'gefilterte Cache-Einträge')

@@ -7,7 +7,27 @@ if not app.exists():app=Path(__file__).parent.parent/'public/ratsradar'
 ft=Path(sys.argv[3])
 info=json.loads((ft/'status.json').read_text())
 m=json.loads((src/'index.json').read_text())
-files=[src/'index.json',src/m['analysis']['file'],*(src/x['file'] for x in m['files']),ft/'status.json',ft/info['records'],ft/info['vocabulary'],*(ft/n for n in info['blocks'])]
+files=[src/'index.json',src/m['analysis']['file'],*(src/x['file'] for x in m['files']),ft/'status.json',ft/info['records']]
+extra=ft/'external.json'
+if extra.exists():
+ files.append(extra)
+elif '--web' in sys.argv:
+ import secrets,hashlib
+ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+ # One request per session. No term-dependent network requests.
+ dest=Path(sys.argv[sys.argv.index('--web')+1])
+ index={};raw=bytearray()
+ for n in [info['vocabulary'],*info['blocks']]:
+  start=len(raw);raw.extend((ft/n).read_bytes());index[n]=[start,len(raw)]
+ key=secrets.token_bytes(32);iv=secrets.token_bytes(12)
+ body=iv+AESGCM(key).encrypt(iv,bytes(raw),b'RatsRadar093')
+ digest=hashlib.sha256(body).hexdigest()
+ (dest/('suche-'+digest+'.bin')).write_bytes(body)
+ descriptor=out.with_name('external.json')
+ descriptor.write_text(json.dumps(dict(digest=digest,size=len(body),key=base64.b64encode(key).decode(),offsets=index)))
+ files.append(descriptor)
+else:
+ files.extend(ft/n for n in [info['vocabulary'],*info['blocks']])
 docs=json.loads(gzip.decompress((ft/info['records']).read_bytes()))[1]
 assert all(not d[-1] for d in docs)
 s=(app/'index.html').read_text().replace('<link rel="stylesheet" href="./rr/app.css">','<style>'+(app/'rr/app.css').read_text()+'</style>')
@@ -16,9 +36,27 @@ for f in ['authors','search','app','load']:
  code=(app/('rr/'+f+'.js')).read_text().replace('Version 0.8 · Datenstand','Version 0.8 · Lokal · Datenstand')
  if f=='load':
   code=code[:code.index('const baseURL=')]+'''const baseURL=new URL("https://offline.invalid/");
+let externalData
+async function getIndex(){
+ const m=await (await request('external.json')).json()
+ if(!/^[a-f0-9]{64}$/.test(m.digest))throw Error('Indexkennung')
+ const response=await fetch('./suche-'+m.digest+'.bin',{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(90000)})
+ if(!response.ok)throw Error('Download')
+ const buf=new Uint8Array(await response.arrayBuffer())
+ if(buf.length!==m.size)throw Error('Unvollständig')
+ const key=await crypto.subtle.importKey('raw',Uint8Array.from(atob(m.key),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt'])
+ const bytes=await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.subarray(0,12),additionalData:new TextEncoder().encode('RatsRadar093')},key,buf.subarray(12))
+ return {bytes,offsets:m.offsets}
+}
 async function request(url){
  const name=String(url).split('/').pop()
  const node=packed[name]
+ if(!node&&packed['external.json']&&name.endsWith('.bin')){
+  externalData??=getIndex().catch(e=>{externalData=null;throw e})
+  const {bytes,offsets}=await externalData
+  if(!offsets[name])throw Error('Indexdatei fehlt')
+  return new Response(bytes.slice(...offsets[name]))
+ }
  if(!node)throw Error('Datei fehlt')
  const bytes=Uint8Array.from(atob(bundle.slice(node[0],node[1])),c=>c.charCodeAt(0))
  return name.endsWith('.bin')?new Response(bytes):new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')))

@@ -6,7 +6,7 @@ from collections import defaultdict,Counter
 from catalog import catalog,rows_of
 import fetch
 
-allowed=set(Path(__file__).with_name("begriffe.txt").read_text().lower().replace("ß","ss").split())
+import privacy
 def category(label):
  for pattern,name in [("anlage|gutachten|anhang","Anlage"),("vorlage|antrag","Vorlage oder Antrag"),("beschluss|niederschrift|protokoll","Beschluss oder Protokoll")]:
   if re.search(pattern,label,re.I):return name
@@ -1594,25 +1594,30 @@ def build(source,out,private=False):
   if not fetch.path(u).exists():
    sc['missing']+=1;continue
   sha,text,*extra=json.loads(fetch.read(u))
+  cached='FILTER093' in extra
   if sha in banned:continue
+  if 'SKIP093' in extra or (not cached and privacy.excluded(text)):
+   sc['excluded']+=1
+   continue
   if sha in ids:
    i=ids[sha]
    if i is None:sc['empty']+=1;continue
    entries[i][0].update(refs);groups[c].add(i);sc['duplicates']+=1;continue
   i=len(entries)
-  parts=[normalize(t) for t in text.rstrip('\f').split('\f')]
+  raw=text.rstrip('\f').split('\f')
+  parts=[normalize(t) for t in raw]
   if not any(re.search('[a-zA-ZäöüÄÖÜß]{3}',s) for s in parts):
    ids[sha]=None;sc['empty']+=1;continue
-  if extra:ocr_count+=1
+  if 'OCR' in extra:ocr_count+=1
   ids[sha]=i;groups[c].add(i)
   snippet=''
-  entries.append([set(refs),category(label)+(" · OCR" if extra else ""),u,len(parts),snippet])
+  entries.append([set(refs),category(label)+(" · OCR" if "OCR" in extra else ""),u,len(parts),snippet])
   county_scan(c,sha,u,text,len(parts),pilot)
   pages+=len(parts)
   for n,s in enumerate(parts):
    if len(s)<50:void+=1
-   for word in set(re.findall('[a-zäöüß0-9]+',s.lower().replace('ß','ss'))):
-    if word in allowed:inv[word].append((i<<16)+n+1)
+   terms=(set(s.split())-{'rrplaceholder'}) if cached else privacy.tokens(raw[n])
+   for word in terms:inv[word].append((i<<16)+n+1)
  if not entries:raise RuntimeError('Kein lesbares Dokument')
  # Group by frequency so related rare terms require few requests. Only the files for matching word forms are fetched.
  blocks=[];buf=[];words=[];size=0;bounds=[]
@@ -1632,6 +1637,8 @@ def build(source,out,private=False):
  pilot['coverage']={c:sc.get('docs',0) for c,sc in status.items()}
  pilot['bulletins']=gazettes(banned)
  info['pilot']=pilot
+ info['terms']=len(words)
+ info['excluded']=sum(s['excluded'] for s in status.values())
  print('Pilotquellen',len(pilot['sources']),'Prüfkandidaten',len(pilot['review']))
  tmp=out/'status.tmp';tmp.write_bytes(encode(info));tmp.replace(out/'status.json')
  print({k:v for k,v in info.items() if isinstance(v,int)},len(words),'Wörter',len(blocks),'Blöcke',flush=True)
