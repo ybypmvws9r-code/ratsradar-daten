@@ -1,0 +1,64 @@
+name: RatsRadar
+on:
+  schedule:
+    - cron: '27 4 * * *'
+  workflow_dispatch:
+    inputs:
+      refresh:
+        description: Ã–ffentliche Quellen abrufen
+        type: boolean
+        default: false
+permissions: {}
+concurrency:
+  group: ratsradar
+  cancel-in-progress: false
+jobs:
+  build:
+    defaults:
+      run:
+        working-directory: repo
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      refresh: ${{ steps.refresh.outcome }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - id: refresh
+        if: github.event_name == 'schedule' || inputs.refresh
+        continue-on-error: true
+        run: python update.py
+      - run: python publish.py
+      - if: steps.refresh.outcome != 'skipped'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add source status.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Ã–ffentliche Ratsdaten aktualisiert"
+            git push
+          fi
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: repo/public
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@v4
+      - if: needs.build.outputs.refresh == 'failure'
+        run: |
+          echo "::error::Abruf unvollstÃ¤ndig. Letzten verfÃ¼gbaren Stand verÃ¶ffentlicht. Siehe Protokoll."
+          exit 1
