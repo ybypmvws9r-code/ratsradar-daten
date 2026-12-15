@@ -4,8 +4,12 @@ on:
     - cron: '27 4 * * *'
   workflow_dispatch:
     inputs:
+      check_key:
+        description: Nur Schlüssel testen (kein Deployment)
+        type: boolean
+        default: false
       refresh:
-        description: Ã–ffentliche Quellen abrufen
+        description: Öffentliche Quellen abrufen
         type: boolean
         default: false
 permissions: {}
@@ -13,7 +17,24 @@ concurrency:
   group: ratsradar
   cancel-in-progress: false
 jobs:
+  keytest:
+    if: inputs.check_key && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python3 -m pip install cryptography
+      - run: python3 intern/lock.py --check
+        env:
+          RATSRADAR_KEY: ${{ secrets.RATSRADAR_KEY }}
   build:
+    if: "!inputs.check_key && github.ref == 'refs/heads/main'"
     defaults:
       run:
         working-directory: repo
@@ -40,9 +61,50 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add source status.json
           if ! git diff --cached --quiet; then
-            git commit -m "Ã–ffentliche Ratsdaten aktualisiert"
+            git commit -m "Öffentliche Ratsdaten aktualisiert"
             git push
           fi
+      - name: PDF-Werkzeuge vorbereiten
+        if: vars.RATSRADAR_INTERN == '1'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y poppler-utils tesseract-ocr tesseract-ocr-deu
+          python -m pip install cryptography
+      - uses: actions/cache/restore@v4
+        if: vars.RATSRADAR_INTERN == '1'
+        with:
+          path: ${{ runner.temp }}/rr-filtered.enc
+          key: rr081-filter-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: rr081-filter-v1-
+      - name: Schlüssel prüfen und Sachwortcache laden
+        if: vars.RATSRADAR_INTERN == '1'
+        env:
+          RATSRADAR_KEY: ${{ secrets.RATSRADAR_KEY }}
+          RR_CACHE: ${{ runner.temp }}/rrcache
+        run: |
+          python ../intern/lock.py --check
+          python ../intern/cache.py restore
+      - name: PDF-Suche 2026 außerhalb von Pages bauen
+        if: vars.RATSRADAR_INTERN == '1'
+        env:
+          RR_CACHE: ${{ runner.temp }}/rrcache
+          RR_OCR: '1'
+        run: |
+          python ../intern/refresh.py
+          python ../intern/offline.py public "$RUNNER_TEMP/app.html" "$RUNNER_TEMP/ft"
+      - name: Testversion und Sachwortcache verschlüsseln
+        if: vars.RATSRADAR_INTERN == '1'
+        env:
+          RATSRADAR_KEY: ${{ secrets.RATSRADAR_KEY }}
+          RR_CACHE: ${{ runner.temp }}/rrcache
+        run: |
+          python ../intern/cache.py save
+          python ../intern/lock.py "$RUNNER_TEMP/app.html" public/ratsradar-intern.html
+      - uses: actions/cache/save@v4
+        if: vars.RATSRADAR_INTERN == '1'
+        with:
+          path: ${{ runner.temp }}/rr-filtered.enc
+          key: rr081-filter-v1-${{ github.run_id }}-${{ github.run_attempt }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: repo/public
@@ -60,5 +122,5 @@ jobs:
         uses: actions/deploy-pages@v4
       - if: needs.build.outputs.refresh == 'failure'
         run: |
-          echo "::error::Abruf unvollstÃ¤ndig. Letzten verfÃ¼gbaren Stand verÃ¶ffentlicht. Siehe Protokoll."
+          echo "::error::Abruf unvollständig. Letzten verfügbaren Stand veröffentlicht. Siehe Protokoll."
           exit 1
