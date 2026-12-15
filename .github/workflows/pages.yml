@@ -4,8 +4,12 @@ on:
     - cron: '27 4 * * *'
   workflow_dispatch:
     inputs:
+      ui_only:
+        description: Nur Oberfläche aktualisieren (ohne PDF-Jobs)
+        type: boolean
+        default: false
       check_key:
-        description: Nur Schlüssel testen (kein Deployment)
+        description: Zugang testen (ohne Veröffentlichung)
         type: boolean
         default: false
       refresh:
@@ -51,12 +55,17 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Auswahl prüfen
+        if: inputs.ui_only && (inputs.refresh || vars.RATSRADAR_INTERN != '1')
+        run: |
+          echo "::error::Nur Oberfläche einzeln wählen und RATSRADAR_INTERN auf 1 setzen."
+          exit 1
       - id: refresh
-        if: github.event_name == 'schedule' || inputs.refresh
+        if: github.event_name == 'schedule' || (inputs.refresh && !inputs.ui_only)
         continue-on-error: true
         run: python update.py
       - run: python publish.py
-      - if: steps.refresh.outcome != 'skipped'
+      - if: "!inputs.ui_only && steps.refresh.outcome != 'skipped'"
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
@@ -66,19 +75,19 @@ jobs:
             git push
           fi
       - name: PDF-Werkzeuge vorbereiten
-        if: vars.RATSRADAR_INTERN == '1'
+        if: vars.RATSRADAR_INTERN == '1' && !inputs.ui_only
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y poppler-utils tesseract-ocr tesseract-ocr-deu
           python -m pip install cryptography
       - uses: actions/cache/restore@v4
-        if: vars.RATSRADAR_INTERN == '1'
+        if: vars.RATSRADAR_INTERN == '1' && !inputs.ui_only
         with:
           path: ${{ runner.temp }}/rr-filtered.enc
           key: rr081-filter-v1-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: rr081-filter-v1-
       - name: Schlüssel prüfen und Sachwortcache laden
-        if: vars.RATSRADAR_INTERN == '1'
+        if: vars.RATSRADAR_INTERN == '1' && !inputs.ui_only
         env:
           RATSRADAR_KEY: ${{ secrets.RATSRADAR_KEY }}
           RATSRADAR_PASSWORD: ${{ secrets.RATSRADAR_PASSWORD }}
@@ -87,7 +96,7 @@ jobs:
           python ../intern/lock.py --check
           env -u RATSRADAR_PASSWORD python ../intern/cache.py restore
       - name: PDF-Suche 2026 außerhalb von Pages bauen
-        if: vars.RATSRADAR_INTERN == '1'
+        if: vars.RATSRADAR_INTERN == '1' && !inputs.ui_only
         env:
           RR_CACHE: ${{ runner.temp }}/rrcache
           RR_OCR: '1'
@@ -95,7 +104,7 @@ jobs:
           python ../intern/refresh.py
           python ../intern/offline.py public "$RUNNER_TEMP/app.html" "$RUNNER_TEMP/ft"
       - name: Testversion und Sachwortcache verschlüsseln
-        if: vars.RATSRADAR_INTERN == '1'
+        if: vars.RATSRADAR_INTERN == '1' && !inputs.ui_only
         env:
           RATSRADAR_KEY: ${{ secrets.RATSRADAR_KEY }}
           RATSRADAR_PASSWORD: ${{ secrets.RATSRADAR_PASSWORD }}
@@ -104,10 +113,75 @@ jobs:
           env -u RATSRADAR_PASSWORD python ../intern/cache.py save
           python ../intern/lock.py "$RUNNER_TEMP/app.html" public/ratsradar-intern.html
       - uses: actions/cache/save@v4
-        if: vars.RATSRADAR_INTERN == '1'
+        if: vars.RATSRADAR_INTERN == '1' && !inputs.ui_only
         with:
           path: ${{ runner.temp }}/rr-filtered.enc
           key: rr081-filter-v1-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Verschlüsselte Ausgabe von GitHub Pages abrufen
+        if: inputs.ui_only
+        run: |
+          python -m pip install cryptography
+          curl --fail --silent --show-error --retry 3 --max-time 90 --max-filesize 50000000 \
+            "https://ybypmvws9r-code.github.io/ratsradar-daten/ratsradar-intern.html?run=$GITHUB_RUN_ID" \
+            -o "$RUNNER_TEMP/previous.html"
+      - name: Oberfläche erneuern und identischen Datenstand prüfen
+        if: inputs.ui_only
+        env:
+          RATSRADAR_KEY: ${{ secrets.RATSRADAR_KEY }}
+          RATSRADAR_PASSWORD: ${{ secrets.RATSRADAR_PASSWORD }}
+        run: |
+          python - <<'PYTHON'
+          import os, re, json, gzip, hashlib, subprocess, sys
+          from pathlib import Path
+          from base64 import b64decode
+          from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+          from cryptography.exceptions import InvalidTag
+
+          tmp = Path(os.environ["RUNNER_TEMP"])
+          page = (tmp / "previous.html").read_bytes()
+          payload = re.search(rb'id=box>([A-Za-z0-9+/=]+)</script>', page)
+          if not payload:
+              sys.exit("Keine verschlüsselte Ausgabe gefunden. Normalen Lauf starten.")
+          blob = b64decode(payload[1], validate=True)
+          salt = re.search(rb"salt:bytes\('([A-Za-z0-9+/=]+)'\)", page)
+          password = os.environ.pop("RATSRADAR_PASSWORD", "").strip().encode()
+          key = b64decode(os.environ.pop("RATSRADAR_KEY").strip(), validate=True)
+          if salt:
+              key = hashlib.pbkdf2_hmac("sha256", password, b64decode(salt[1]), 1000000, 32)
+          try:
+              html = AESGCM(key).decrypt(blob[:12], blob[12:], None)
+          except InvalidTag:
+              sys.exit("Vorherige Ausgabe nicht entschlüsselbar. Secrets prüfen oder normalen Lauf starten.")
+
+          def unpack(content):
+              data = re.search(rb'id="payload">([^<]+)</script>', content)[1]
+              offsets = json.loads(re.search(rb',packed=(\{[^<]+\});</script>', content)[1])
+              files = {}
+              for name, (start, end) in offsets.items():
+                  if not re.fullmatch(r'[a-z0-9-]+[.](json|bin)', name):
+                      sys.exit("Ungültiger Dateiname im Index")
+                  raw = b64decode(data[start:end], validate=True)
+                  files[name] = gzip.decompress(raw) if name.endswith('.json') else raw
+              return files
+
+          files = unpack(html)
+          meta = json.loads(files["index.json"])
+          info = json.loads(files["status.json"])
+          refs = [x["file"] for x in [meta["analysis"], *meta["files"]]]
+          refs += [info["records"], info["vocabulary"], *info["blocks"]]
+          if not set(refs) <= files.keys():
+              sys.exit("Unvollständiger Datenstand")
+          folder = tmp / "snapshot"
+          folder.mkdir(mode=0o700)
+          for name, data in files.items():
+              (folder / name).write_bytes(data)
+          app = tmp / "app.html"
+          subprocess.run([sys.executable, "../intern/offline.py", folder, app, folder], check=True)
+          if unpack(app.read_bytes()) != files:
+              sys.exit("Datenvergleich fehlgeschlagen")
+          print("Unverändert übernommen", meta["date"], info["docs"], "PDFs,", info["pages"], "Seiten")
+          PYTHON
+          python ../intern/lock.py "$RUNNER_TEMP/app.html" public/ratsradar-intern.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: repo/public
