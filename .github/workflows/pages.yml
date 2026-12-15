@@ -84,8 +84,8 @@ jobs:
         if: vars.RATSRADAR_INTERN == '1' && !inputs.ui_only
         with:
           path: ${{ runner.temp }}/rr-filtered.enc
-          key: rr081-filter-v1-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: rr081-filter-v1-
+          key: rr093-${{ hashFiles('intern/privacy.py', 'intern/cache.py') }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: rr093-${{ hashFiles('intern/privacy.py', 'intern/cache.py') }}-
       - name: Schlüssel prüfen und Sachwortcache laden
         if: vars.RATSRADAR_INTERN == '1' && !inputs.ui_only
         env:
@@ -102,7 +102,7 @@ jobs:
           RR_OCR: '1'
         run: |
           python ../intern/refresh.py
-          python ../intern/offline.py public "$RUNNER_TEMP/app.html" "$RUNNER_TEMP/ft"
+          python ../intern/offline.py public "$RUNNER_TEMP/app.html" "$RUNNER_TEMP/ft" --web public
       - name: Testversion und Sachwortcache verschlüsseln
         if: vars.RATSRADAR_INTERN == '1' && !inputs.ui_only
         env:
@@ -116,7 +116,7 @@ jobs:
         if: vars.RATSRADAR_INTERN == '1' && !inputs.ui_only
         with:
           path: ${{ runner.temp }}/rr-filtered.enc
-          key: rr081-filter-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          key: rr093-${{ hashFiles('intern/privacy.py', 'intern/cache.py') }}-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Verschlüsselte Ausgabe von GitHub Pages abrufen
         if: inputs.ui_only
         run: |
@@ -167,8 +167,24 @@ jobs:
           files = unpack(html)
           meta = json.loads(files["index.json"])
           info = json.loads(files["status.json"])
+          if not info.get("terms"):
+              sys.exit("Für den Wechsel auf 0.9.3 zuerst einen normalen Lauf starten.")
           refs = [x["file"] for x in [meta["analysis"], *meta["files"]]]
-          refs += [info["records"], info["vocabulary"], *info["blocks"]]
+          refs.append(info["records"])
+          if 'external.json' in files:
+              descriptor = json.loads(files['external.json'])
+              digest = descriptor['digest']
+              if not re.fullmatch('[a-f0-9]{64}', digest):
+                  sys.exit('Ungültiger Index')
+              name = 'suche-' + digest + '.bin'
+              path = Path('public') / name
+              subprocess.run(['curl', '-fsS', '--max-time', '120', '--retry', '2',
+                              'https://ybypmvws9r-code.github.io/ratsradar-daten/' + name,
+                              '-o', str(path)], check=True)
+              if hashlib.sha256(path.read_bytes()).hexdigest() != digest:
+                  sys.exit('Index wurde verändert')
+          else:
+              refs += [info["vocabulary"], *info["blocks"]]
           if not set(refs) <= files.keys():
               sys.exit("Unvollständiger Datenstand")
           folder = tmp / "snapshot"
