@@ -142,7 +142,7 @@ function fullText(data,el,rerender){
    for(const n of docs[id][0]){
     const r=records[n];if(!r)continue
     if(!results.has(r))results.set(r,[])
-    results.get(r).push([id,list])
+    results.get(r).push([id,list,shared.length,found.length])
    }
   }
   hits=results
@@ -184,17 +184,18 @@ function fullText(data,el,rerender){
   const label=document.createElement('div')
   label.textContent=query?'Im Volltext · '+list.length+(list.length===1?' PDF':' PDFs'):list.length+(list.length===1?' lesbares PDF':' lesbare PDFs')
   box.append(label)
-  function show(parent,[id,pages]){
+  function show(parent,[id,pages,common,terms]){
    const [,name,url,total,chunk]=docs[id]
    const row=document.createElement('div');row.className='pdfRow'
-   const a=document.createElement('a');a.textContent=(name||'Original-PDF')+' ↗';a.href=url+(pages.length?'#page='+pages[0]:'');a.target='_blank';a.rel='noopener noreferrer'
+   const a=document.createElement('a');a.textContent=(name||'Original-PDF')+' ↗';a.href=pages.length?url.split('#')[0]+'#page='+pages[0]:url;a.target='_blank';a.rel='noopener noreferrer'
    row.append(a)
    const spans=document.createElement('span');spans.className='pageLinks'
    if(pages.length){
-    spans.append('Seite ')
+    spans.append(terms>1?(common?'Alle Suchbegriffe auf grün markierten Seiten · ':'Suchbegriffe auf getrennten Seiten · '):'Direkt zu Seite ')
+
     function morePages(first){
      for(const n of pages.slice(first,first+8)){
-      const l=document.createElement('a');l.href=url+'#page='+n;l.target='_blank';l.rel='noopener noreferrer';l.textContent=String(n);l.title='Seite '+n+' im Original öffnen';spans.append(l)
+      const l=document.createElement('a');l.href=url.split('#')[0]+'#page='+n;l.target='_blank';l.rel='noopener noreferrer';l.textContent=String(n);l.title='Seite '+n+' im Original öffnen';if(terms>1&&pages.indexOf(n)<common){l.style.background='#105d55';l.style.color='white';l.title+=' · alle Suchbegriffe'}spans.append(l)
      }
      if(pages.length>first+8){
       const expand=document.createElement('button');expand.textContent='+'+(pages.length-first-8)
@@ -238,7 +239,7 @@ function fullText(data,el,rerender){
    for(const item of list.slice(1))show(more,item)
    box.append(more)
   }
-  card.lastChild.before(box)
+  if(query)card.querySelector('h2').after(box);else card.lastChild.before(box)
  }
  function reset(){el('rrExpand').checked=true;mode.value='all';el('ftType').value='';run()}
  el('rrExpand').onchange=run
@@ -250,5 +251,9 @@ function fullText(data,el,rerender){
   for(const row of rows)for(const [id] of hits.get(row)||[])unique.add(id)
   return unique.size?' · '+format(unique.size)+' PDF'+(unique.size===1?'':'s')+' mit Fundstellen':''
  }
- return {start,run,matches,decorate,reset,tally,waiting:()=>pending||error}
+ function pdfCount(rows){
+ if(mode.value==='meta'||!query||pending||error||!docs)return '–'
+ return new Set(rows.flatMap(r=>(hits.get(r)||[]).map(h=>h[0]))).size
+ }
+ return {pdfCount,start,run,matches,decorate,reset,tally,waiting:()=>pending||error}
 }

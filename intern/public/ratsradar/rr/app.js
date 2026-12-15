@@ -33,7 +33,7 @@ const fmt=n=>n.toLocaleString('de-DE'),years=index.years;
   totals.get(r[0])[years.indexOf(r[4])]++
  }
  const range=years[0]+'–'+years.at(-1),ordered=[...totals.keys()].sort((a,b)=>a.localeCompare(b,'de'));
- document.querySelector('nav small').textContent='Version 0.9.3 · Intern · Datenstand '+date(index.date);
+ document.querySelector('nav small').textContent='Version 0.9.4 · Intern · Datenstand '+date(index.date);
  document.querySelector('.intro small').textContent=index.comparison[0]+'–'+index.comparison.at(-1)+' · '+stats[1].length+' KOMMUNEN';
  el('sampleCount').textContent=de(stats[0].reduce((a,b)=>a+b,0));
  document.querySelector('header small').textContent=totals.size+' KOMMUNEN · '+de(standard.length)+' EINTRÄGE · '+range;
@@ -204,6 +204,75 @@ function attribution(a){
  return box
 }
 const ft=fullText(data,el,update)
+const geo094={"Aichwald": [48.7503, 9.387], "Altbach": [48.7227, 9.3808], "Altdorf": [48.5942, 9.2716], "Altenriet": [48.5914, 9.2219], "Bempflingen": [48.5718, 9.2683], "Beuren": [48.5693, 9.4041], "Bissingen an der Teck": [48.5991, 9.4915], "Denkendorf": [48.6955, 9.3167], "Dettingen u.T.": [48.6167, 9.45], "Erkenbrechtsweiler": [48.5566, 9.4321], "Esslingen am Neckar": [48.7394, 9.3061], "Filderstadt": [48.657, 9.2205], "Frickenhausen": [48.5935, 9.3601], "Gro\u00dfbettlingen": [48.5905, 9.3078], "Hochdorf": [48.6928, 9.4649], "Holzmaden": [48.6333, 9.5167], "Kohlberg": [48.5584, 9.3358], "Leinfelden-Echterdingen": [48.6941, 9.1681], "Lenningen": [48.5581, 9.4663], "Lichtenwald": [48.75, 9.4833], "Neckartailfingen": [48.6117, 9.2637], "Neckartenzlingen": [48.5898, 9.2348], "Neidlingen": [48.5787, 9.5645], "Neuffen": [48.5546, 9.3755], "Neuhausen a.d.F.": [48.6833, 9.2833], "N\u00fcrtingen": [48.6256, 9.342], "Oberboihingen": [48.65, 9.3667], "Ohmden": [48.646, 9.527], "Owen": [48.5874, 9.4498], "Plochingen": [48.7107, 9.4195], "Schlaitdorf": [48.6043, 9.2227], "Weilheim a. d. Teck": [48.6157, 9.5375], "Wernau (Neckar)": [48.6931, 9.4153]}
+const comparison=el('spread')
+const shareFields=[q,city,year,kind,...filters,el('where'),el('ftType'),el('agenda'),el('rrExpand')]
+function compareTopics(groups,rows){
+ const box=el('summary')
+ box.replaceChildren()
+ comparison.hidden=!rows.length||(!q.value.trim()&&groups.size<2)
+ if(comparison.hidden)return
+ comparison.querySelector('summary').textContent=(q.value.trim()?'Themenvergleich':'Treffer nach Kommune')+' · '+groups.size+' '+(groups.size===1?'Ort':'Orte')
+ const sorted=[...groups].sort(([a,x],[b,y])=>y.length-x.length||a.localeCompare(b,'de'))
+ const node=(p,t,v)=>{const a=document.createElement(t);if(v!=null)a.textContent=v;p.append(a);return a}
+ const action=(p,v,fn)=>{const b=node(p,'button',v);b.onclick=fn;return b}
+ const select=c=>{city.value=c;update();comparison.scrollIntoView({block:'start'})}
+ const tools=node(box,'div');tools.className='line'
+ if(city.value)action(tools,'Alle Kommunen',()=>select(''))
+ if(q.value.trim()&&!active){
+ action(tools,'Suchlink anzeigen',()=>{
+  const params=new URLSearchParams()
+  for(const f of shareFields)params.set(f.id,f.type==='checkbox'?Number(f.checked):f.value)
+  const field=el('rrLink')||node(tools,'input')
+  field.id='rrLink';field.readOnly=true;field.setAttribute('aria-label','Direktlink mit Suchtext und Filtern, ohne Kennwort')
+  field.value='https://ybypmvws9r-code.github.io/ratsradar-daten/ratsradar-intern.html#'+params
+  field.focus();field.select()
+  if(!tools.querySelector('small'))node(tools,'small','Link kopieren und intern teilen. Er enthält Suchtext und Filter. Das Kennwort bleibt erforderlich.')
+ })
+ }
+ node(box,'p','Treffer je Kommune und letztes erfasstes Datum. Mehrere Einträge können denselben Vorgang betreffen. PDF-Inhalte sind nur für 2026 erfasst. Eine Erwähnung belegt keinen Beschluss.')
+ const counts=new Map(),parties=new Map()
+ for(const r of rows){
+  counts.set(r[4],(counts.get(r[4])||0)+1)
+  const a=authorMap.get(r)
+  if(a?.related)for(const n of new Set(a.names))parties.set(n,(parties.get(n)||0)+1)
+ }
+ const chips=node(box,'div');chips.className='line'
+ for(const [y,n] of [...counts].sort())action(chips,y+' · '+n,()=>{year.value=year.value===String(y)?'':String(y);update()})
+ if(year.value)action(chips,'Alle Jahre',()=>{year.value='';update()})
+ if(parties.size){
+ node(box,'p','Zugeordnete Antragsteller · einschließlich abgeleiteter Zuordnungen und Mehrfachnennungen')
+ const names=node(box,'div');names.className='line'
+ for(const [name,n] of [...parties].sort((a,b)=>b[1]-a[1]))action(names,name+' · '+n,()=>{actor.value=actor.value===name?'':name;update()})
+ }
+ if(groups.size>1){
+ const details=node(box,'details');node(details,'summary','Orte auf der Karte')
+ const hint=node(details,'p','Punkt auswählen, um nach Kommune zu filtern.')
+ const wrap=node(details,'div');wrap.style.overflow='auto'
+ const map=node(wrap,'div');map.style.cssText='position:relative;min-width:720px;aspect-ratio:1.42;background:radial-gradient(#bedacf 1px,transparent 1px) 0 0/18px 18px,#edf6f1'
+ for(const [c,items] of sorted){
+ if(!geo094[c])continue
+ const [lat,lon]=geo094[c],title=c+' · '+items.length
+ const dot=action(map,items.length,()=>select(c));dot.title=title;dot.setAttribute('aria-label',title)
+ dot.onfocus=dot.onmouseenter=()=>hint.textContent=title
+ dot.style.cssText='position:absolute;transform:translate(-50%,-50%);border-radius:50%;padding:0;min-width:0;width:26px;height:26px;font-size:12px;color:white;background:#105d55;left:'+((lon-9.14)/.45*100)+'%;top:'+((48.77-lat)/.24*100)+'%'
+ }
+ const credit=node(details,'small','Treffer je Ort · ungefähre Koordinaten von ')
+ node(credit,'a','GeoNames').href='https://www.geonames.org/'
+ node(credit,'a',' (CC BY 4.0)').href='https://creativecommons.org/licenses/by/4.0/'
+ }
+ const table=node(box,'div');table.className='rrGrid'
+ for(const h of ['Kommune','Treffer','PDFs','Zuletzt'])node(table,'strong',h)
+ for(const [name,items] of sorted){
+ const b=action(table,name,()=>select(name))
+ b.style.background='linear-gradient(to right,#c7e9dd '+100*items.length/sorted[0][1].length+'%,transparent 0)'
+ node(table,'b',items.length)
+ node(table,'span',ft.pdfCount(items))
+ const latest=items.map(r=>r[8]).filter(d=>/^\d{4}-\d\d-\d\d$/.test(d)).sort().pop()
+ node(table,'span',latest?date(latest):'–')
+ }
+}
+
 function render(){
 const words=q.value.trim().toLowerCase().split(/\s+/).filter(Boolean)
 const plan=rrPlan(q.value)
@@ -225,15 +294,7 @@ if(groups.size>1){
  rows=mix
 }
 el('count').textContent=ft.waiting()&&!rows.length?'PDF-Ergebnis ausstehend oder nicht verfügbar':rows.length.toLocaleString('de-DE')+' Treffer in '+groups.size+(groups.size===1?' Kommune':' Kommunen')+ft.tally(rows)
-const summary=el('summary')
-summary.replaceChildren()
-for(const [name,items] of [...groups].sort((a,b)=>b[1].length-a[1].length)){
- const btn=document.createElement('button')
- btn.textContent=name+' · '+items.length
- btn.onclick=()=>{city.value=name;el('spread').open=false;update()}
- summary.append(btn)
-}
-el('spread').hidden=groups.size<2
+compareTopics(groups,rows)
 const list=el('list');list.replaceChildren()
 if(!rows.length && city.value && year.value && !year.value.startsWith("d") && !data.some(r=>r[0]===city.value&&r[4]==year.value&&(el('agenda').checked||r[1]!=='Nur Tagesordnungstitel')))list.textContent='Keine Vorgänge in dieser Auswahl. Prüfe auch die reinen Tagesordnungstitel oder ein anderes Jahr.'
 else if(!rows.length && ft.waiting())list.textContent=el('ftState').textContent
@@ -355,6 +416,15 @@ filter.oninput=refresh
 tabs.forEach((btn,i)=>btn.onclick=()=>{view=i;refresh()})
 el('nextTrends').onclick=()=>{limit+=10;draw()}
 draw()
+const params=new URLSearchParams(location.hash.slice(1))
+if(params.has('q')){
+ for(const f of shareFields){
+ const v=params.get(f.id);if(v===null)continue
+ if(f.type==='checkbox')f.checked=v==='1'
+ else if(f===q||Array.from(f.options).some(o=>o.value===v))f.value=v.slice(0,500)
+ }
+ el('searchTab').click();comparison.open=true;ft.run()
+}
 })()
 
 }
