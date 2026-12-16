@@ -27,7 +27,13 @@
   "a": {},
   "note": "Aktuelle Mitgliedschaft laut Gremium. Eine frühere FDP-Zugehörigkeit wird bei FW gezählt.",
   "stamp": "16.12.2026",
-  "kind": "Standbild"
+  "kind": "Standbild",
+  "wahl": {
+   "CDU": 7,
+   "SPD": 3,
+   "Bündnis 90/Die Grünen": 2,
+   "Sonstige Wählervereinigungen": 6
+  }
  },
  "Altbach": {
   "url": "https://altbach.ris-portal.de/gremien",
@@ -67,7 +73,12 @@
   },
   "note": "",
   "stamp": "16.12.2026",
-  "kind": "ris"
+  "kind": "ris",
+  "wahl": {
+   "CDU": 6,
+   "SPD": 5,
+   "Sonstige Wählervereinigungen": 7
+  }
  },
  "Altdorf": {
   "url": "https://gemeinde-altdorf.ris-portal.de/gremien",
@@ -80,7 +91,10 @@
   "a": {},
   "note": "",
   "stamp": "16.12.2026",
-  "kind": "ris"
+  "kind": "ris",
+  "wahl": {
+   "Sonstige Wählervereinigungen": 10
+  }
  },
  "Altenriet": {
   "url": "https://www.altenriet.de/rathaus-service/gemeinderat/das-gremium",
@@ -96,7 +110,11 @@
   "a": {},
   "note": "",
   "stamp": "16.12.2026",
-  "kind": "Standbild"
+  "kind": "Standbild",
+  "wahl": {
+   "SPD und Wählervereinigungen": 1,
+   "Sonstige Wählervereinigungen": 9
+  }
  },
  "Bempflingen": {
   "url": "https://bempflingen.ris-portal.de/gremien",
@@ -133,7 +151,10 @@
   },
   "note": "",
   "stamp": "16.12.2026",
-  "kind": "ris"
+  "kind": "ris",
+  "wahl": {
+   "Sonstige Wählervereinigungen": 14
+  }
  },
  "Beuren": {
   "url": "https://beuren.ris-portal.de/web/ratsinformation/gremien",
@@ -154,7 +175,12 @@
   "a": {},
   "note": "",
   "stamp": "16.12.2026",
-  "kind": "ris"
+  "kind": "ris",
+  "wahl": {
+   "CDU": 5,
+   "SPD": 1,
+   "Sonstige Wählervereinigungen": 8
+  }
  },
  "Bissingen an der Teck": {
   "url": "https://bissingen-teck.ris-portal.de/gremien",
@@ -173,7 +199,10 @@
   "a": {},
   "note": "",
   "stamp": "16.12.2026",
-  "kind": "ris"
+  "kind": "ris",
+  "wahl": {
+   "Sonstige Wählervereinigungen": 14
+  }
  },
  "Denkendorf": {
   "url": "https://denkendorf.ris-portal.de/gremien",
@@ -198,7 +227,13 @@
   },
   "note": "",
   "stamp": "16.12.2026",
-  "kind": "ris"
+  "kind": "ris",
+  "wahl": {
+   "CDU": 6,
+   "SPD": 2,
+   "Bündnis 90/Die Grünen": 2,
+   "Sonstige Wählervereinigungen": 8
+  }
  },
  "Erkenbrechtsweiler": {
   "url": "https://erkenbrechtsweiler.ris-portal.de/gremien",
@@ -219,7 +254,11 @@
   "a": {},
   "note": "",
   "stamp": "16.12.2026",
-  "kind": "ris"
+  "kind": "ris",
+  "wahl": {
+   "Bündnis 90/Die Grünen": 1,
+   "Sonstige Wählervereinigungen": 9
+  }
  },
  "Esslingen am Neckar": {
   "url": "https://ris.esslingen.de/gremien",
@@ -305,7 +344,17 @@
   },
   "note": "",
   "stamp": "16.12.2026",
-  "kind": "Standbild"
+  "kind": "Standbild",
+  "wahl": {
+   "CDU": 8,
+   "SPD": 6,
+   "Bündnis 90/Die Grünen": 8,
+   "AfD": 3,
+   "FDP": 3,
+   "Die Linke": 2,
+   "Volt und ÖDP": 1,
+   "Sonstige Wählervereinigungen": 9
+  }
  },
  "Filderstadt": {
   "url": "https://filderstadt.gremien.info/body?id=FISTA",
@@ -349,7 +398,14 @@
   "a": {},
   "note": "Gruppengrößen laut Organisationsübersicht. Die Zuordnung zum Gemeinderat ist nicht einzeln geprüft.",
   "stamp": "16.12.2026",
-  "kind": "Standbild"
+  "kind": "Standbild",
+  "wahl": {
+   "CDU": 8,
+   "SPD": 4,
+   "Bündnis 90/Die Grünen": 6,
+   "FDP": 3,
+   "Sonstige Wählervereinigungen": 11
+  }
  },
  "Frickenhausen": {
   "url": "https://frickenhausen.ris-portal.de/gremien",
@@ -377,7 +433,12 @@
   },
   "note": "",
   "stamp": "16.12.2026",
-  "kind": "ris"
+  "kind": "ris",
+  "wahl": {
+   "CDU": 7,
+   "SPD": 5,
+   "Sonstige Wählervereinigungen": 8
+  }
  },
  "Großbettlingen": {
   "url": "https://grossbettlingen.ris-portal.de/gremien",
@@ -404,7 +465,13 @@
   "a": {},
   "note": "",
   "stamp": "16.12.2026",
-  "kind": "ris"
+  "kind": "ris",
+  "wahl": {
+   "CDU": 3,
+   "SPD": 1,
+   "Sonstige Wählervereinigungen": 8,
+   "Grüne Listen": 2
+  }
  },
  "Holzmaden": {
   "url": "https://holzmaden.ris-portal.de/gremien",
@@ -423,7 +490,10 @@
   "a": {},
   "note": "",
   "stamp": "16.12.2026",
-  "kind": "ris"
+  "kind": "ris",
+  "wahl": {
+   "Sonstige Wählervereinigungen": 10
+  }
  },
  "Kohlberg": {
   "url": "https://www.kohlberg.de/rathaus-service/gemeinderat/ausschuesse",
@@ -444,7 +514,10 @@
   "a": {},
   "note": "",
   "stamp": "16.12.2026",
-  "kind": "Standbild"
+  "kind": "Standbild",
+  "wahl": {
+   "Sonstige Wählervereinigungen": 12
+  }
  },
  "Lenningen": {
   "url": "https://meeting-mobile.de/mm/lenningen/ris_web.nsf/documentinfo_doc.xsp?documentId=BBC9420A3CFBC31FC1257F6F00567DB3&action=openDocument&foo=bar",
@@ -462,7 +535,11 @@
   "a": {},
   "note": "",
   "stamp": "16.12.2026",
-  "kind": "Standbild"
+  "kind": "Standbild",
+  "wahl": {
+   "Bündnis 90/Die Grünen": 2,
+   "Sonstige Wählervereinigungen": 17
+  }
  },
  "Neckartailfingen": {
   "url": "https://neckartailfingen.ris-portal.de/gremien",
@@ -483,7 +560,12 @@
   "a": {},
   "note": "",
   "stamp": "16.12.2026",
-  "kind": "ris"
+  "kind": "ris",
+  "wahl": {
+   "CDU und Wählervereinigungen": 5,
+   "SPD und Wählervereinigungen": 2,
+   "Sonstige Wählervereinigungen": 7
+  }
  },
  "Neckartenzlingen": {
   "url": "https://neckartenzlingen.ris-portal.de/gremien",
@@ -514,7 +596,12 @@
   "a": {},
   "note": "",
   "stamp": "16.12.2026",
-  "kind": "ris"
+  "kind": "ris",
+  "wahl": {
+   "SPD": 2,
+   "Sonstige Wählervereinigungen": 14,
+   "Grüne Listen": 2
+  }
  },
  "Neidlingen": {
   "url": "https://neidlingen.ris-portal.de/gremien",
@@ -530,7 +617,10 @@
   "a": {},
   "note": "",
   "stamp": "16.12.2026",
-  "kind": "ris"
+  "kind": "ris",
+  "wahl": {
+   "Sonstige Wählervereinigungen": 10
+  }
  },
  "Neuffen": {
   "url": "https://neuffen.ris-portal.de/gremien",
@@ -559,7 +649,13 @@
   },
   "note": "",
   "stamp": "16.12.2026",
-  "kind": "ris"
+  "kind": "ris",
+  "wahl": {
+   "CDU": 7,
+   "SPD": 3,
+   "Bündnis 90/Die Grünen": 2,
+   "Sonstige Wählervereinigungen": 8
+  }
  },
  "Neuhausen a.d.F.": {
   "url": "https://neuhausen-fildern.ris-portal.de/gremien",
@@ -587,7 +683,14 @@
   },
   "note": "Die vollständige Besetzung ist nicht eindeutig zuordenbar. Angezeigt werden die gemeldeten Gruppengrößen.",
   "stamp": "16.12.2026",
-  "kind": "ris"
+  "kind": "ris",
+  "wahl": {
+   "CDU": 6,
+   "SPD": 3,
+   "FDP": 1,
+   "Sonstige Wählervereinigungen": 8,
+   "Grüne Listen": 4
+  }
  },
  "Nürtingen": {
   "url": "https://nuertingen.gremien.info/body?id=N%C3%9CR",
@@ -612,7 +715,14 @@
   "a": {},
   "note": "Gruppengrößen laut Organisationsübersicht. Die Zuordnung zum Gemeinderat ist nicht einzeln geprüft.",
   "stamp": "16.12.2026",
-  "kind": "Standbild"
+  "kind": "Standbild",
+  "wahl": {
+   "CDU": 9,
+   "SPD": 4,
+   "FDP": 2,
+   "GRÜNE und Wählervereinigungen": 6,
+   "Sonstige Wählervereinigungen": 11
+  }
  },
  "Oberboihingen": {
   "url": "https://oberboihingen.ris-portal.de/gremien",
@@ -631,7 +741,10 @@
   "a": {},
   "note": "",
   "stamp": "16.12.2026",
-  "kind": "ris"
+  "kind": "ris",
+  "wahl": {
+   "Sonstige Wählervereinigungen": 14
+  }
  },
  "Ohmden": {
   "url": "https://gemeinde-ohmden.ris-portal.de/gremien",
@@ -651,7 +764,10 @@
   "a": {},
   "note": "",
   "stamp": "16.12.2026",
-  "kind": "ris"
+  "kind": "ris",
+  "wahl": {
+   "Sonstige Wählervereinigungen": 10
+  }
  },
  "Owen": {
   "url": "https://owen.ris-portal.de/gremien",
@@ -664,7 +780,10 @@
   "a": {},
   "note": "",
   "stamp": "16.12.2026",
-  "kind": "ris"
+  "kind": "ris",
+  "wahl": {
+   "Sonstige Wählervereinigungen": 14
+  }
  },
  "Plochingen": {
   "url": "https://plochingen.gremien.info/body?id=1",
@@ -689,7 +808,13 @@
   "a": {},
   "note": "Gruppengrößen laut Organisationsübersicht. Die Zuordnung zum Gemeinderat ist nicht einzeln geprüft.",
   "stamp": "16.12.2026",
-  "kind": "Standbild"
+  "kind": "Standbild",
+  "wahl": {
+   "CDU": 8,
+   "SPD": 5,
+   "Sonstige Wählervereinigungen": 6,
+   "Grüne Listen": 3
+  }
  },
  "Schlaitdorf": {
   "url": "https://www.schlaitdorf.de/rathaus-und-service/Gemeindeorgane/Politische-Gruppierungen-und-Parteien",
@@ -705,7 +830,11 @@
   "a": {},
   "note": "",
   "stamp": "16.12.2026",
-  "kind": "Standbild"
+  "kind": "Standbild",
+  "wahl": {
+   "CDU": 2,
+   "Sonstige Wählervereinigungen": 8
+  }
  },
  "Weilheim a. d. Teck": {
   "url": "https://weilheim-teck.ris-portal.de/gremien",
@@ -738,7 +867,10 @@
   },
   "note": "",
   "stamp": "16.12.2026",
-  "kind": "ris"
+  "kind": "ris",
+  "wahl": {
+   "Sonstige Wählervereinigungen": 19
+  }
  },
  "Wernau (Neckar)": {
   "url": "https://wernau.ris-portal.de/gremien",
@@ -809,6 +941,236 @@
   },
   "note": "",
   "stamp": "16.12.2026",
-  "kind": "ris"
+  "kind": "ris",
+  "wahl": {
+   "CDU": 4,
+   "SPD": 3,
+   "Sonstige Wählervereinigungen": 15
+  }
+ },
+ "Baltmannsweiler": {
+  "f": {},
+  "g": {},
+  "s": {},
+  "a": {},
+  "note": "",
+  "url": null,
+  "fr": null,
+  "wahl": {
+   "CDU": 4,
+   "SPD": 1,
+   "Bündnis 90/Die Grünen": 2,
+   "Sonstige Wählervereinigungen": 7
+  }
+ },
+ "Deizisau": {
+  "f": {},
+  "g": {},
+  "s": {},
+  "a": {},
+  "note": "",
+  "url": null,
+  "fr": null,
+  "wahl": {
+   "CDU und Wählervereinigungen": 7,
+   "Sonstige Wählervereinigungen": 11
+  }
+ },
+ "Dettingen u.T.": {
+  "f": {},
+  "g": {},
+  "s": {},
+  "a": {},
+  "note": "",
+  "url": null,
+  "fr": null,
+  "wahl": {
+   "Bündnis 90/Die Grünen": 3,
+   "CDU und Wählervereinigungen": 6,
+   "Sonstige Wählervereinigungen": 5
+  }
+ },
+ "Hochdorf": {
+  "f": {},
+  "g": {},
+  "s": {},
+  "a": {},
+  "note": "",
+  "url": null,
+  "fr": null,
+  "wahl": {
+   "CDU": 3,
+   "SPD": 3,
+   "Bündnis 90/Die Grünen": 2,
+   "Sonstige Wählervereinigungen": 6
+  }
+ },
+ "Kirchheim u.T.": {
+  "f": {},
+  "g": {},
+  "s": {},
+  "a": {},
+  "note": "",
+  "url": null,
+  "fr": null,
+  "wahl": {
+   "CDU": 7,
+   "SPD": 6,
+   "Bündnis 90/Die Grünen": 7,
+   "AfD": 3,
+   "FDP und Wählervereinigungen": 2,
+   "Sonstige Wählervereinigungen": 12
+  }
+ },
+ "Köngen": {
+  "f": {},
+  "g": {},
+  "s": {},
+  "a": {},
+  "note": "",
+  "url": null,
+  "fr": null,
+  "wahl": {
+   "CDU": 6,
+   "SPD": 3,
+   "Bündnis 90/Die Grünen": 2,
+   "Sonstige Wählervereinigungen": 7
+  }
+ },
+ "Lichtenwald": {
+  "f": {},
+  "g": {},
+  "s": {},
+  "a": {},
+  "note": "",
+  "url": null,
+  "fr": null,
+  "wahl": {
+   "CDU": 4,
+   "Bündnis 90/Die Grünen": 1,
+   "Sonstige Wählervereinigungen": 7
+  }
+ },
+ "Notzingen": {
+  "f": {},
+  "g": {},
+  "s": {},
+  "a": {},
+  "note": "",
+  "url": null,
+  "fr": null,
+  "wahl": {
+   "CDU": 6,
+   "Sonstige Wählervereinigungen": 8
+  }
+ },
+ "Reichenbach a.d.F.": {
+  "f": {},
+  "g": {},
+  "s": {},
+  "a": {},
+  "note": "",
+  "url": null,
+  "fr": null,
+  "wahl": {
+   "CDU": 5,
+   "SPD": 3,
+   "Bündnis 90/Die Grünen": 1,
+   "Sonstige Wählervereinigungen": 9
+  }
+ },
+ "Unterensingen": {
+  "f": {},
+  "g": {},
+  "s": {},
+  "a": {},
+  "note": "",
+  "url": null,
+  "fr": null,
+  "wahl": {
+   "SPD": 2,
+   "CDU und Wählervereinigungen": 3,
+   "Sonstige Wählervereinigungen": 9
+  }
+ },
+ "Wendlingen a.N.": {
+  "f": {},
+  "g": {},
+  "s": {},
+  "a": {},
+  "note": "",
+  "url": null,
+  "fr": null,
+  "wahl": {
+   "CDU": 8,
+   "SPD": 4,
+   "Bündnis 90/Die Grünen": 4,
+   "Sonstige Wählervereinigungen": 6
+  }
+ },
+ "Wolfschlugen": {
+  "f": {},
+  "g": {},
+  "s": {},
+  "a": {},
+  "note": "",
+  "url": null,
+  "fr": null,
+  "wahl": {
+   "CDU": 4,
+   "SPD": 2,
+   "Sonstige Wählervereinigungen": 6,
+   "Grüne Listen": 2
+  }
+ },
+ "Leinfelden-Echterdingen": {
+  "f": {},
+  "g": {},
+  "s": {},
+  "a": {},
+  "note": "",
+  "url": null,
+  "fr": null,
+  "wahl": {
+   "CDU": 6,
+   "SPD": 3,
+   "Bündnis 90/Die Grünen": 6,
+   "FDP": 2,
+   "DEMOKRATIE IN BEWEGUNG (DiB)": 1,
+   "Sonstige Wählervereinigungen": 8
+  }
+ },
+ "Ostfildern": {
+  "f": {},
+  "g": {},
+  "s": {},
+  "a": {},
+  "note": "",
+  "url": null,
+  "fr": null,
+  "wahl": {
+   "CDU": 7,
+   "SPD": 3,
+   "Bündnis 90/Die Grünen": 5,
+   "FDP": 1,
+   "Die Linke": 1,
+   "Sonstige Wählervereinigungen": 9
+  }
+ },
+ "Aichtal": {
+  "f": {},
+  "g": {},
+  "s": {},
+  "a": {},
+  "note": "",
+  "url": null,
+  "fr": null,
+  "wahl": {
+   "Bündnis 90/Die Grünen": 3,
+   "CDU und Wählervereinigungen": 4,
+   "FDP und Wählervereinigungen": 3,
+   "SPD und Wählervereinigungen": 3,
+   "Sonstige Wählervereinigungen": 5
+  }
  }
 }
