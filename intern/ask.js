@@ -164,5 +164,6 @@ function startAsk({rows,date},data,authors,snapshot,county,ready,ft,councils,bud
  const order=['sessionTab','searchTab','askTab','trendTab','hhTab','frTab','mdTab','extraTab']
  el('searchTab').textContent='Suche & Anträge'
  el('tabs').append(...order.map(el))
- el('sessionTab').click()
+ // Activate once the base app has initialized its search view.
+ queueMicrotask(()=>el('sessionTab').click())
 }
