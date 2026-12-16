@@ -7,40 +7,69 @@ ROOT=Path(__file__).resolve().parent
 TODAY=datetime.date.today().strftime('%d.%m.%Y')
 def require(test,reason):
  if not test:raise ValueError(reason)
-def budget(d,txt):
- ps=txt.split('\f')
- s=ps[d['page']-1]
- m=re.search(r'Gesamtbetrag der ordentlichen Aufwendungen von\s*-?\s*([\d.]+)',s,re.I)
- require(m and '2026' in s,'Satzung')
- total=int(m[1].replace('.',''))
- require(0.65*d['total']<total<1.35*d['total'],'Gesamtsumme')
- values={}
- for n,(old,_,i,_) in d['values'].items():
-  x=ps[i-1]
-  require(re.search(r'\b'+n+r'\b',x[:550]),n+' Produkt')
-  if (d['id'],n) in [(15,'3650'),(15,'5530'),(15,'2810'),(15,'4241'),(28,'5530')] and 'Nettoressourcenbedarf' not in x and 'Anteilige ordentliche Erträge' not in ps[i]:x+='\n'+ps[i]
-  order=['2026','2025','2024'] if d['column']==0 else ['2025','2026','2027'] if d['column']==1 else ['2024','2025','2026']
-  require(re.search(r'\s+'.join(order),x),n+' Spalten')
-  def val(label):
-   if d['id']==16:
-    label={'Anteilige ordentliche Aufwendungen':'19 = Anteilige','Anteiliges veranschlagtes ordentliches':'20 = Anteiliges','Nettoressourcenbedarf':'29 = Veranschlagter'}.get(label,label)
-    lines=[' '.join(l.split()) for l in x.splitlines() if label.lower() in ' '.join(l.split()).lower()]
-   else:
-    lines=[l for l in x.splitlines() if label.lower() in l.lower()]
-   require(len(lines)==1,n+' '+label)
-   nums=re.findall(r'-?[0-9][0-9.]*(?:,\d+)?-?',lines[0])[1:]
-   require(len(nums)==d['cols'],n+' '+label+' Spaltenzahl')
+def read_plan(d,txt):
+ ps=txt.split('\f');j=d['id'];dotted=j in (10,18,27,33,40)
+ require(j not in {0,5,9,11,17,19,30,34,37,41,43},'Quelle ausgeschlossen')
+ for p,x in enumerate(ps[:65],1):
+  m=re.search(r'Gesamtbetrag der ordentlichen Auf(?:w|,ru)endungen von\s*-?\s*([\d.]+)',x,re.I)
+  if m and '2026' in x:
+   total=int(m[1].replace('.',''));break
+ else:raise ValueError('Satzung')
+ prev=d.get('total',total)
+ require(0.65*prev<total<1.35*prev,'Gesamtsumme')
+ found=collections.defaultdict(list)
+ for i,x in enumerate(ps):
+  h=x[:520]
+  if dotted:
+   if 'Teilergebnishaushalt' not in h:continue
+   m=re.search(r'\b(\d{2})\.(\d{2})\.(\d{4})\b',h)
+   if not m:continue
+   n=m[1]+m[2]
+   if m[3]!='0000' or 'Kostenstelle' in h:found[n].append(None);continue
+  elif j in (7,31):
+   m=re.search(r'Teilergebnishaushalt\s+Produktgruppe\s+(\d{4})\b',h)
+   if not m:continue
+   n=m[1]
+  else:
+   m=re.search(r'(?m)^\s*((?!202[0-9])\d{4})\s+[A-Za-zÄÖÜ]',h[:430])
+   if not m or re.search(r'(?m)^\s*\d{5,}',h[:450]) or 'Kostenstellen' in h:continue
+   n=m[1]
+  if not n.startswith(('11','12','21','25','26','27','28','29','31','36','41','42','51','52','53','54','55','56','57','61')):continue
+  if 'Nettoressourcenbedarf' not in x and i+1<len(ps):
+   y=ps[i+1]
+   if 'Anteilige ordentliche Erträge' not in y and 'Summe ordentliche Erträge' not in y and 'Nettoressourcenbedarf' in y and not re.search(r'(?m)^\s*\d{4}\s+[A-Za-z]',y[:400]):x+='\n'+y
+  years=['2026','2025','2024'] if d['column']==0 else ['2025','2026','2027'] if d['column']==1 else ['2024','2025','2026']
+  if not re.search(r'\s+'.join(years),x):continue
+  def val(code):
+   lines=[l for l in x.splitlines() if re.match(r'^\s*'+str(code)+r'\s+'+(r'' if j==7 else '='),l)]
+   require(len(lines)==1,'Zeile')
+   l=lines[0].strip()[len(str(code)):] if j==7 else lines[0].split('=',1)[1]
+   if dotted:l=re.sub(r'-\s+(?=\d)','-',l)
+   nums=re.findall(r'(?<!\S)-?\d[\d.]*(?:,\d+)?-?(?=\s|$)',l)
+   if dotted:nums=nums[-d['cols']:]
+   require(len(nums)==d['cols'],'Spalten')
    a=nums[d['column']]
-   require(re.fullmatch(r'-?(?:\d{1,3}(?:\.\d{3})*|\d+)(?:,00)?-?',a),n+' Format')
-   return int(a.strip('-').replace('.','').split(',')[0])*(-1 if '-' in a else 1)*(-1 if d['id']==7 else 1)
-  e=val('Anteilige ordentliche Erträge');a=-val('Anteilige ordentliche Aufwendungen');r=val('Anteiliges veranschlagtes ordentliches')
-  b=-val('Nettoressourcenbedarf')
-  require(abs(e-a-r)<=1 and 0<=a<=total and 0<=e<=total,n+' Saldo')
-  values[n]=[a,e,i,b]
- return dict(d,values=values,total=total,stamp=TODAY)
+   require(re.fullmatch(r'-?(?:\d{1,3}(?:\.\d{3})*|\d+)(?:,00)?-?',a),'Format')
+   return int(a.strip('-').replace('.','').split(',')[0])*(-1 if '-' in a else 1)
+  try:
+   e,a,r,b=map(val,[100,180,190,340] if j==31 else [110,190,200,250] if j==7 else [11,19,20,29 if j==16 else 25])
+   if j in (7,31):e,r=-e,-r
+   elif dotted:b=-b
+   else:a,b=-a,-b
+   require(abs(e-a-r)<=1 and 0<=a<=total and 0<=e,'Saldo')
+   found[n].append([a,e,i+1,b])
+  except ValueError:continue
+ values={n:vv[0] for n,vv in found.items() if len(vv)==1 and vv[0] and n[2:]!='00'}
+ return dict(d,values=values,total=total,page=p,stamp=TODAY)
 
+def budget(d,txt):
+ new=read_plan(d,txt)
+ require(set(d['values'])<=set(new['values']),'Produktabdeckung')
+ topics=json.loads((ROOT/'budget.js').read_text().split(' const topics=',1)[1].splitlines()[0])
+ require(set(new['values'])<=set(topics),'Neue Produktgruppe')
+ return new
 def fetch(u,pdf=False):
- args=['curl','-fsSL','--proto','=https','--max-redirs','4','--max-time','65' if pdf else '18','--max-filesize','90000000' if pdf else '4000000',u]
+ args=['curl','-fsSL','--retry','1','--retry-delay','2','--proto','=https','--max-redirs','4','--max-time','65' if pdf else '18','--max-filesize','90000000' if pdf else '4000000',u]
  raw=subprocess.check_output(args,stderr=subprocess.DEVNULL)
  if not pdf:return html.fromstring(raw.decode('utf8','replace'))
  require(raw.startswith(b'%PDF'),'PDF')
