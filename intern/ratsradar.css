@@ -1,0 +1,113 @@
+/* Shared by the login and every view inside the RatsRadar document. */
+:root {
+  --rr-font: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --rr-ink: #163d39;
+  --rr-teal: #104c49;
+  --rr-pale: #e5efeb;
+  --rr-edge: #afc8be;
+  --rr-radius: 9px;
+  --rr-control: 44px;
+  --rr-title: clamp(26px, 4vw, 38px);
+}
+html body, body :is(#md97,#hh100,#fr) {
+  font: 400 16px/1.5 var(--rr-font);
+  color: var(--rr-ink);
+}
+body :is(h1,h2,h3,h4,label,button,input,select,summary,small,strong,b) {
+  font-family: var(--rr-font) !important;
+}
+body :is(h2,h3,h4) {
+  font-size: 20px !important;
+  line-height: 1.3 !important;
+  font-weight: 700 !important;
+  letter-spacing: -.015em;
+}
+body :is(h3,h4) { font-size: 18px !important; }
+body :is(header,.intro,#hh100 .heroH,#md97 .mast) {
+  background: linear-gradient(112deg,var(--rr-teal),#176b60);
+  border-radius: 18px;
+  color: white;
+  font: 500 15px/1.45 var(--rr-font);
+}
+body :is(header,.intro .caption,#md97 .mast,#hh100 .heroH) :is(h1,h2),
+body > article > h1 {
+  font: 700 var(--rr-title)/1.15 var(--rr-font) !important;
+  letter-spacing: -.025em;
+  margin: 7px 0 10px;
+}
+body :is(header>small,.caption>small,#md97 .mast small,#hh100 .heroH b) {
+  color: #d2ede4 !important;
+  font: 700 12px/1.4 var(--rr-font) !important;
+  letter-spacing: .07em !important;
+}
+body :is(#fr,#md97,#hh100,main,article) label {
+  font: 600 14px/1.45 var(--rr-font);
+}
+body :is(select,input:not([type]),input:is([type=text],[type=search],[type=password],[type=number])) {
+  box-sizing: border-box;
+  background: white !important;
+  color: var(--rr-ink) !important;
+  border: 1px solid var(--rr-edge) !important;
+  border-radius: var(--rr-radius) !important;
+  height: var(--rr-control) !important;
+  max-width: 100%;
+  padding: 0 12px !important;
+  font: 400 16px/1.35 var(--rr-font) !important;
+}
+body select:not([multiple]) {
+  appearance: none;
+  padding-right: 34px !important;
+  background-image: linear-gradient(45deg,transparent 50%,var(--rr-teal) 50%),linear-gradient(135deg,var(--rr-teal) 50%,transparent 50%) !important;
+  background-position: right 17px center,right 12px center !important;
+  background-repeat: no-repeat !important;
+  background-size: 5px 5px !important;
+}
+body input::placeholder { color: #59736e; opacity: 1; }
+body :is(input,select,button,summary,a):focus-visible {
+  outline: 3px solid #228778 !important;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px white;
+}
+body :is(#tabs button,#views button,#hhCompare,#hhProfile,#md97 .controls button,#openRR,#kClear,#reset,#hhAll) {
+  font: 600 15px/1.35 var(--rr-font) !important;
+  min-height: var(--rr-control);
+  padding: 9px 13px !important;
+  border-radius: var(--rr-radius) !important;
+  border: 0;
+  color: var(--rr-teal);
+  background: var(--rr-pale);
+}
+body #tabs button { background: transparent; }
+body :is(#tabs,#views,#md97 .controls) { gap: 6px; }
+body :is(#tabs,#views,#md97 .controls) button:hover,
+body :is(#hhCompare,#hhProfile,#kClear,#reset,#hhAll):hover { background: #d2e6df; }
+body :is(#tabs,#views,#md97 .controls) button[aria-pressed=true],
+body :is(#hhCompare,#hhProfile)[aria-pressed=true],body #openRR {
+  background: var(--rr-teal) !important;
+  color: white !important;
+}
+body #md97 #mdPeriod { background: transparent; padding: 0; }
+body #fr .yr {
+  grid-template-columns: max-content minmax(0,1fr) minmax(5ch,max-content);
+  gap: 10px;
+  min-height: var(--rr-control);
+}
+body #fr .yr b {
+  font: 600 14px/1.4 var(--rr-font);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  padding: 4px 8px;
+}
+@media (max-width: 600px) {
+  body :is(#tabs,#views,#md97 .controls) button,
+  body :is(#hhCompare,#hhProfile) { padding-inline: 10px !important; font-size: 14px !important; }
+  body #fr .yr { gap: 6px; padding-inline: 0; }
+}
+@media (forced-colors: active) {
+  body select:not([multiple]) { appearance: auto; background-image: none !important; }
+}
+@media (max-width: 720px) {
+  body #tabs { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  body #tabs button { padding-inline: 5px !important; }
+}

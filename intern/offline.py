@@ -81,6 +81,9 @@ async function request(url){
 '''+code[code.index('async function checked'):]
  assert '</script' not in code.lower()
  s=s.replace('<script src="./rr/'+f+'.js"></script>','<script>'+code+'</script>')
+css=Path(__file__).with_name('ratsradar.css').read_text(encoding='utf-8')
+s=s.replace('<nav>', '<style id="rr-theme">'+css+'</style><nav>',1)
+assert 'id="rr-theme"' in s
 before,after=s.split('__PACK__')
 with out.open('w') as stream:
  stream.write(before)

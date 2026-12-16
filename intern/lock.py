@@ -46,6 +46,8 @@ import re
 version=re.search(rb'<title>RatsRadar ([0-9]+(?:[.][0-9]+)+) ',src.read_bytes())
 label=' · '+version[1].decode('ascii') if version else ''
 shell=shell.replace(' · VERSIONHERE',label)
+css=Path(__file__).with_name('ratsradar.css').read_text(encoding='utf-8')
+shell=shell.replace('</style>',css+'</style>',1)
 result=shell.replace('SALTHERE',base64.b64encode(salt).decode()).replace('DATAHERE',payload).encode()
 assert secret not in result and password not in result
 out.write_bytes(result)
