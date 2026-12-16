@@ -29,8 +29,8 @@ function startAsk({rows,date},data,authors,snapshot,county,ready,ft,councils,bud
  <path d="M180 33C180 18 204 19 202 33C201 41 190 40 190 48M190 58V58.2" fill="none" stroke="#10544e" stroke-width="6" stroke-linecap="round"/>
  <path fill="#0b4140" d="M218 77H257Q268 77 268 88V98Q268 110 257 110V121L242 110H218Q207 110 207 98V88Q207 77 218 77Z"/>
  <g fill="#ffd37e"><circle cx="224" cy="94" r="3.5"/><circle cx="237" cy="94" r="3.5"/><circle cx="250" cy="94" r="3.5"/></g></svg></div>
- <form><label for="askQ">Was möchtest du wissen?</label><div><input id="askQ" type="search" autocomplete="off" placeholder="Was wurde zur Stadtbücherei beantragt?"><button>Fragen</button></div></form></header>
- <div id="askExamples"></div>
+ <form><label for="askQ">Was möchtest du wissen?</label><div><input id="askQ" type="search" autocomplete="off" placeholder="Was wurde zur Stadtbücherei beantragt?"><button type="submit">Fragen</button></div></form></header>
+ <div id="askDirect" aria-live="polite"></div><div id="askExamples"></div>
  <details id="planPick"><summary>Haushaltsvergleich · ${Object.keys(labels).length} Produktgruppen</summary><div class="askFilters"><label>Aufgabenbereich<select id="pickGroup"></select></label><label>Kennzahl<select id="pickMetric"><option>Aufwand</option><option>Aufwand je Einwohner</option><option>Erträge</option><option>Deckungslücke</option><option>Kostendeckung</option><option>Nettoressourcenbedarf</option></select></label><button id="pickGo">Vergleichen</button></div></details><div class="askFilters"><label>Kommune<select id="askTown"><option value="">Alle Kommunen</option></select></label><label>Antragsteller<select id="askParty"><option value="">Alle Gruppen</option></select></label><label>Ergebnis<select id="askState"><option value="">Alle Ergebnisse</option></select></label><button id="askReset">Zurücksetzen</button></div>
  <div id="askFacts" aria-live="polite"></div><p class="askNote">Lokale Suche ohne externe KI. Haushaltspläne und Anträge sind keine Belege für tatsächliche Ausgaben. Stand ${date.split("-").reverse().join(".")}. Die Auswertung ist unvollständig. Fehlende Treffer sind kein Nachweis, dass es keine Anträge gab.</p>
  <details><summary>Abdeckung und Quellen</summary><p>Erfasst werden mögliche Anträge aus RIS-Titeln und Haushaltslisten. Mehrfachberatungen können mehrere Fundstellen erzeugen. Ausschussempfehlungen und Verweisungen belegen keine endgültige Annahme. Der Filter „Abgelehnt“ umfasst auch Teilablehnungen.</p><div id="askCoverage"></div></details><p class="askNote">Für ${rows.filter(r=>r.extracted).length} Fundstellen wurden zusätzliche Angaben automatisch aus öffentlichen Dokumenten gelesen. Bitte vor der Verwendung die verlinkten Originale prüfen.</p><div id="askSources"></div><div id="askMotions"><h3>Anträge und Beratungen</h3><div id="askSummary" role="status"></div><div id="askList"></div></div>`
@@ -68,11 +68,18 @@ function startAsk({rows,date},data,authors,snapshot,county,ready,ft,councils,bud
   const patterns=['grunen?','cdu','spd','freie wahler','fdp|volt','linken?','afd','wir . sportplatze erhalten']
   const filter=groups.find((g,i)=>new RegExp('\\b('+patterns[i]+')\\b').test(text))
   if(filter)text=text.replace(/\b(grunen?|cdu|spd|freie wahler|fdp|volt|linken?|afd|wir . sportplatze erhalten)\b/g,' ')
+  const motionQuestion=/antrag/.test(text)
+  const countQuestion=motionQuestion&&/wie *viele?|anzahl/.test(text)
+  if(motionQuestion)text=text.replace(/\b(abgegeben|eingereicht|eingebracht|gestellt|beantragt|anzahl|wieviele|insgesamt|antragen|antrage|fraktionsantrage)\b/g,' ')
   const words=text.replace(/\b(?:ha|hh)\s*\/?\s*\d+(?:\/2026)?/g,'').match(/[a-z0-9]+/g)||[]
   const keys=words.filter(w=>!stop.has(w)&&w!=='2026'&&(w.length>2||w==='ki'||/^\d+$/.test(w))).map(w=>alias[w]||w.replace(/kosten$/,'')).filter(Boolean)
   const askedYears=q.value.match(/\b20\d{2}\b/g)||[]
   const reject=/abgelehnt|zuruckgewiesen/.test(text),accept=/angenommen|erfolgreich/.test(text)
   if(shown===25)showSources({text,raw:q.value,places,place:town.value,keys,party:party.value||filter,state:state.value,data,authors,snapshot,county,ready,ft,councils,budgets,labels,norm,esc,stop})
+  const direct=el('askDirect'),summary=el('askSummary')
+  const prominent=motionQuestion&&!/sitzverteilung/.test(text)
+  if(prominent)direct.append(summary)
+  else el('askList').before(summary)
   const list=[]
   for(const r of rows){
    if((town.value&&town.value!==r.city)||(places.length&&!places.includes(r.city)))continue
@@ -87,15 +94,23 @@ function startAsk({rows,date},data,authors,snapshot,county,ready,ft,councils,bud
   list.sort((a,b)=>b[1]-a[1])
   const counts={}
   for(const [r] of list)counts[r.state]=(counts[r.state]||0)+1
-  el('askMotions').hidden=!list.length&&!party.value&&!state.value
+  el('askMotions').hidden=!list.length&&(!party.value&&!state.value||prominent)
   const placesCount=new Set(list.map(([r])=>r.city)).size
   el('askSummary').textContent=list.length?list.length+(list.length===1?' Fundstelle':' Fundstellen')+' in '+placesCount+(placesCount===1?' Kommune':' Kommunen')+' · '+Object.entries(counts).map(([k,v])=>k+' '+v).join(' · '):'Keine passende Fundstelle im Pilotbestand. Versuche ein Stichwort wie „Bücherei“ oder eine Vorlagennummer. Das schließt weitere Anträge nicht aus.'
-  if(list.length>1&&list.length<=5&&q.value){
+  if(countQuestion&&list.length){
+   const answer=document.createElement('p')
+   const group=filter||party.value
+   const tally=new Map()
+   for(const [r] of list)tally.set(r.party,(tally.get(r.party)||0)+1)
+   answer.textContent='2026 · '+list.length+(list.length===1?' erfasste Antragsfundstelle':' erfasste Antragsfundstellen')+' in '+placesCount+(placesCount===1?' Kommune.':' Kommunen.')
+   if(group)answer.textContent+=' '+[...tally].sort((a,b)=>b[1]-a[1]).map(([k,v])=>v+' × '+k).join(' · ')
+   summary.replaceChildren(answer,document.createTextNode('Gezählt werden Fundstellen im erfassten Bestand. Mehrfachberatungen sind möglich.'))
+  }else if(list.length>1&&list.length<=5&&q.value){
    const answer=document.createElement('p')
    answer.textContent=list.map(([r])=>r.city+' · '+r.title+' ('+r.state+')').join(' • ')
    el('askSummary').prepend(answer)
   }
-  if(list.length===1){
+  if(list.length===1&&!countQuestion){
    const r=list[0][0]
    const conclusion={'Abgelehnt':'Der Gemeinderat lehnte den Antrag ab.','Angenommen':'Der Gemeinderat nahm den Antrag an.','Mit Änderungen angenommen':'Der Gemeinderat nahm den Antrag mit Änderungen oder Auflagen an.','Verwaltungsauftrag':'Der Gemeinderat beauftragte die Verwaltung mit der weiteren Bearbeitung.','Verwiesen':'Belegt ist eine Verweisung zur weiteren Beratung.','Kenntnisnahme':'Der Gemeinderat nahm den Bericht zur Kenntnis.','Teilweise abgelehnt':'Der Rat lehnte Teile ab und erteilte einen Berichtsauftrag.'}
    const answer=document.createElement('p')
@@ -121,7 +136,10 @@ function startAsk({rows,date},data,authors,snapshot,county,ready,ft,councils,bud
   }
  }
  root.querySelector('form').onsubmit=e=>{e.preventDefault();draw()}
- q.onsearch=draw;town.onchange=party.onchange=state.onchange=draw
+ q.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&!e.isComposing){e.preventDefault();draw()}
+ })
+ q.onsearch=()=>{if(!q.value)draw()};town.onchange=party.onchange=state.onchange=draw
  function reset(s,t=""){town.value=t;q.value=s;party.value=state.value='';draw()}
  el('askReset').onclick=()=>reset('')
  for(const s of ['Wie hoch sind die Kinderbetreuungskosten in Frickenhausen?','Wer gibt je Einwohner am meisten für Kinderbetreuung aus?','Wie viele Sitze haben die Grünen in Esslingen?','Personalkosten in Frickenhausen','Grundsteuer in Plochingen','Welche Anträge der Grünen wurden abgelehnt?','Gab es einen Antrag zur Verpackungssteuer?']){
