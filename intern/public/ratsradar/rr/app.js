@@ -33,7 +33,7 @@ const fmt=n=>n.toLocaleString('de-DE'),years=index.years;
   totals.get(r[0])[years.indexOf(r[4])]++
  }
  const range=years[0]+'–'+years.at(-1),ordered=[...totals.keys()].sort((a,b)=>a.localeCompare(b,'de'));
- document.querySelector('nav small').textContent='Version 0.9.4 · Intern · Datenstand '+date(index.date);
+ document.querySelector('nav small').textContent='Version 0.9.5 · Intern · Datenstand '+date(index.date);
  document.querySelector('.intro small').textContent=index.comparison[0]+'–'+index.comparison.at(-1)+' · '+stats[1].length+' KOMMUNEN';
  el('sampleCount').textContent=de(stats[0].reduce((a,b)=>a+b,0));
  document.querySelector('header small').textContent=totals.size+' KOMMUNEN · '+de(standard.length)+' EINTRÄGE · '+range;
@@ -344,16 +344,94 @@ el('extraTab').onclick=()=>{
  el('extraPage').hidden=false
  for(const id of ['trendTab','searchTab','extraTab'])el(id).setAttribute('aria-pressed',id==='extraTab')
 }
-el('extraQ').oninput=()=>{
- const q=el('extraQ').value.toLowerCase().trim().split(/\s+/)
- let n=0
- for(const li of el('extraPage').querySelectorAll('li')){
- li.hidden=!q.every(t=>li.textContent.toLowerCase().includes(t))
- if(!li.hidden)n++
- }
- el('extraCount').textContent=n+' von 15 Einträgen'
+const kSelect=el('kSelect'),kRoot=el('kRoot'),kQ=el('extraQ')
+let county=null,kTimer
+const put=(p,t,v)=>{const a=document.createElement(t);if(v!=null)a.textContent=v;p.append(a);return a}
+function kreisLink(p,u,t){
+ const a=put(p,'a',t+' ↗')
+ a.href='https://eslra-sitzungsdienst.komm.one/bi/'+u;a.target='_blank';a.rel='noopener noreferrer'
+ return a
 }
-el('extraQ').oninput()
+function showCounty(){
+ const raw=kQ.value.trim(),filter=kSelect.value,plan=rrPlan(raw)
+ const matches=t=>rrMetadata(plan,raw,t)
+ let count=0,topics=0,meetings=0
+ kRoot.replaceChildren()
+ const fallback=!county?.sessions.some(s=>s.id.endsWith('=409')&&s.items.length)
+ for(const [id,visible] of [['kBackup',fallback&&(!filter||filter==='Kreistag')],['kRegion',!filter||filter==='region']]){
+  let n=0
+  for(const li of el(id).querySelectorAll('li')){
+   li.hidden=!visible||!matches(li.textContent);if(!li.hidden)n++
+  }
+  el(id).hidden=!n;count+=n
+ }
+ if(!county){el('extraCount').textContent=count+' Einträge';return}
+ const hits=new Map()
+ if(raw&&filter!=='region'&&plan.words.length&&plan.words.every(w=>w.length>=2&&!/\d/.test(w))){
+  for(const [u,pages] of Object.entries(county.pages||{})){
+   const groups=plan.sets.map(variants=>pages.flatMap((page,i)=>page.some(w=>variants.some(v=>w.includes(v)))?[i+1]:[]))
+   if(groups.every(g=>g.length))hits.set(u,[...new Set(groups.flat())].sort((a,b)=>a-b))
+  }
+ }
+ const unique=new Set()
+ for(const s of county.sessions){
+  if(filter&&!s.groups.includes(filter))continue
+  const heading=s.title+' '+date(s.date)
+  const all=!raw||matches(heading+' '+s.groups.join(' '))
+  const docsFit=o=>Object.entries(o).some(([u,v])=>hits.has(u)||matches(v))
+  const items=s.items.filter(i=>all||matches([i.top,i.title,...Object.values(i.vo)].join(' '))||docsFit(i.docs))
+  if(!all&&!items.length&&!docsFit(s.docs))continue
+  meetings++;topics+=items.length
+  const box=put(kRoot,'details')
+  box.open=!!raw||!!filter&&meetings===1
+  put(box,'summary',date(s.date)+' · '+s.title+' · '+(items.length?items.length+' TOP':s.items.length?'Sitzungsdokument':'ohne Einzelpunkte'))
+  kreisLink(box,s.id,'Zur Sitzung')
+  if(!s.stamp)put(box,'small',' · Tagesordnung nicht eingelesen')
+  else if(s.stamp!==county.date||s.groups.some(g=>county.failed.includes(g)))put(box,'small',' · Stand '+date(s.stamp))
+  function docs(p,o){
+   for(const [u,label] of Object.entries(o)){
+    const row=put(p,'div'),pages=hits.get(u)
+    kreisLink(row,u,label||'PDF')
+    if(pages){
+     unique.add(u);row.append(' · Fundstellen auf Seite ')
+     const links=pages.length>8?put(row,'details'):row
+     if(links!==row)put(links,'summary',pages.length+' Seiten')
+     for(const n of pages)kreisLink(links,u+'#page='+n,String(n))
+    }
+   }
+  }
+  docs(box,s.docs)
+  for(const i of items){
+   const item=put(box,'div');item.className='kItem'
+   put(item,'b',i.top+' · '+i.title)
+   const names=identify(['Landkreis Esslingen','','',i.title]).names
+   if(names.length)put(item,'div','Antragsteller laut Titel · '+names.join(', '))
+   for(const [u,v] of Object.entries(i.vo))kreisLink(item,u,v)
+   docs(item,i.docs)
+  }
+ }
+ el('extraCount').textContent=meetings+(meetings===1?' Kreissitzung':' Kreissitzungen')+' · '+topics+(topics===1?' Einzelpunkt':' Einzelpunkte')+(count?' · '+count+' ergänzende Einträge':'')+(raw?' · '+unique.size+' Kreis-PDFs mit Fundstellen':'')
+ if(!count&&!meetings)put(kRoot,'p','Keine Treffer im erfassten Bestand. Fehlende Unterlagen sind im Kreisportal möglicherweise verfügbar.')
+}
+kQ.oninput=()=>{clearTimeout(kTimer);kTimer=setTimeout(showCounty,240)}
+kSelect.onchange=showCounty
+el('kClear').onclick=()=>{kSelect.value=kQ.value='';showCounty()}
+showCounty()
+request('kreis.json').then(r=>r.json()).then(data=>{
+ county=data
+ const docs=new Set()
+ for(const s of data.sessions)for(const item of [s,...s.items])for(const u of Object.keys(item.docs))docs.add(u)
+ for(const [url,g] of Object.entries(data.lists)){
+  const n=data.sessions.filter(s=>s.groups.includes(g)).length
+  kSelect.add(new Option(g+' ('+n+')',g))
+  const line=put(el('kLists'),'div')
+  kreisLink(line,url,g)
+  line.append(' · '+n+(data.failed.includes(g)?' · Abruf fehlgeschlagen':''))
+ }
+ el('kInfo').textContent='Kreis 2026 · '+data.sessions.length+' Termine · '+data.sessions.filter(s=>s.items.length).length+' mit Einzelpunkten · '+Object.keys(data.pages||{}).length+' von '+docs.size+' Dokumentlinks mit PDF-Suche. '+(data.failed.length?data.failed.length+' Listen nicht aktualisiert. ':'')+'Letzter Abrufversuch '+date(data.date)+'.'
+ showCounty()
+}).catch(()=>{el('kInfo').textContent='Kreisdaten fehlen. Die bisherige Auswahl bleibt verfügbar.'})
+
 page(false)
 years.forEach((y,i)=>{if(i<years.length-1)f.add(new Option(y,i));if(i)u.add(new Option(y,i))})
 f.value=Math.max(0,years.length-3);u.value=years.length-1

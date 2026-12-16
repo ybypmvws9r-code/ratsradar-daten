@@ -1,0 +1,1834 @@
+{
+ "lists": {
+  "si0046.asp?smccont=85&__cselect=65536&__cfid=65536&__canz=12&__cmonat=1&__osidat=d&__ksigrnr=1": "Kreistag",
+  "si0046.asp?smccont=85&__cselect=65536&__cfid=65536&__canz=12&__cmonat=1&__osidat=d&__ksigrnr=6": "Ältestenrat",
+  "si0046.asp?smccont=85&__cselect=65536&__cfid=65536&__canz=12&__cmonat=1&__osidat=d&__ksigrnr=4": "Kultur- und Schulausschuss",
+  "si0046.asp?smccont=85&__cselect=65536&__cfid=65536&__canz=12&__cmonat=1&__osidat=d&__ksigrnr=2": "Ausschuss für Technik und Umwelt - gleichzeitig Betriebsausschuss",
+  "si0046.asp?smccont=85&__cselect=65536&__cfid=65536&__canz=12&__cmonat=1&__osidat=d&__ksigrnr=3": "Verwaltungs- und Finanzausschuss",
+  "si0046.asp?smccont=85&__cselect=65536&__cfid=65536&__canz=12&__cmonat=1&__osidat=d&__ksigrnr=5": "Sozialausschuss",
+  "si0046.asp?smccont=85&__cselect=65536&__cfid=65536&__canz=12&__cmonat=1&__osidat=d&__ksigrnr=7": "Jugendhilfeausschuss",
+  "si0046.asp?smccont=85&__cselect=65536&__cfid=65536&__canz=12&__cmonat=1&__osidat=d&__ksigrnr=9": "Aufsichtsrat Kompostwerk Kirchheim u. T. GmbH",
+  "si0046.asp?smccont=85&__cselect=65536&__cfid=65536&__canz=12&__cmonat=1&__osidat=d&__ksigrnr=19": "Aufsichtsrat der medius Kliniken gGmbH",
+  "si0046.asp?smccont=85&__cselect=65536&__cfid=65536&__canz=12&__cmonat=1&__osidat=d&__ksigrnr=21": "Aufsichtsrats der Vitalcenter GmbH an der medius KLINIK"
+ },
+ "failed": [],
+ "sessions": [
+  {
+   "id": "si0056.asp?__ksinr=409",
+   "date": "2026-12-10",
+   "groups": [
+    "Kreistag"
+   ],
+   "title": "Sitzung des Kreistags",
+   "docs": {
+    "getfile.asp?id=21631&type=do": "Einladung öffentlich"
+   },
+   "items": [
+    {
+     "top": "Ö 1",
+     "title": "Haushaltsplan 2027 - Änderungsverzeichnis zum Haushaltsplan 2027- Beschluss der Haushaltssatzung 2027 sowie des Wirtschaftsplans des AWB",
+     "vo": {
+      "vo0050.asp?__kvonr=2004": "134/2026"
+     },
+     "docs": {
+      "getfile.asp?id=21625&type=do": "Vorlage",
+      "getfile.asp?id=21645&type=do": "1. Änderungsverzeichnis KU-Hebesatz 35,6 v.H.",
+      "getfile.asp?id=21646&type=do": "2. Haushaltssatzung 2027",
+      "getfile.asp?id=21647&type=do": "3. Entwicklung der Gesamtverschuldung 2026-2030",
+      "getfile.asp?id=21648&type=do": "4. Entwicklung der Liquidität",
+      "getfile.asp?id=21649&type=do": "5. Fortschreibung Finanzplanung 2028-2030",
+      "getfile.asp?id=21650&type=do": "6. Fortschreibung Verpflichtungsermächtigungen 2028-2030",
+      "getfile.asp?id=21659&type=do": "7. Titelblatt Wirtschaftsplan 2027 des Abfallwirtschaftsbetriebs"
+     }
+    },
+    {
+     "top": "Ö 2",
+     "title": "Allgemeine Vorschrift des Verbands Region Stuttgart- Anpassung zum 01.01.2027",
+     "vo": {
+      "vo0050.asp?__kvonr=1993": "124/2026"
+     },
+     "docs": {
+      "getfile.asp?id=21392&type=do": "Vorlage",
+      "getfile.asp?id=21296&type=do": "Anlage 1 - Synopse Anpassung AV VRS zum 01.01.2027"
+     }
+    },
+    {
+     "top": "Ö 3",
+     "title": "Allgemeine Vorschrift des Landkreises Esslingen über die Festsetzung des Deutschlandtickets als Höchsttarif 2027",
+     "vo": {
+      "vo0050.asp?__kvonr=1996": "127/2026"
+     },
+     "docs": {
+      "getfile.asp?id=21318&type=do": "Vorlage",
+      "getfile.asp?id=21332&type=do": "Anlage 1 - Allgemeine Vorschrift des Landkreises Esslingen über die Festsetzung des Deutschlandtickets als Höchsttarif"
+     }
+    },
+    {
+     "top": "Ö 4",
+     "title": "Schlussbericht zum Jahresabschluss 2025 des Landkreises Esslingen",
+     "vo": {
+      "vo0050.asp?__kvonr=1976": "107/2026"
+     },
+     "docs": {
+      "getfile.asp?id=21193&type=do": "Vorlage",
+      "getfile.asp?id=21502&type=do": "Schlussbericht Örtliche Prüfung des Jahresabschlusses 2025 des Landkreises Esslingen"
+     }
+    },
+    {
+     "top": "Ö 5",
+     "title": "Feststellung des Jahresabschlusses 2025 des Landkreises Esslingen",
+     "vo": {
+      "vo0050.asp?__kvonr=1992": "123/2026"
+     },
+     "docs": {
+      "getfile.asp?id=21290&type=do": "Vorlage",
+      "getfile.asp?id=21427&type=do": "Jahresrechnung"
+     }
+    },
+    {
+     "top": "Ö 6",
+     "title": "Bericht über die örtliche Prüfung des Jahresabschlusses 2025 des Eigenbetriebs Abfallwirtschaftsbetrieb des Landkreises Esslingen (AWB ES)",
+     "vo": {
+      "vo0050.asp?__kvonr=1967": "098/2026"
+     },
+     "docs": {
+      "getfile.asp?id=21097&type=do": "Vorlage nur ATU",
+      "getfile.asp?id=21157&type=do": "Prüfungsbericht AWB JA 2025"
+     }
+    },
+    {
+     "top": "Ö 7",
+     "title": "Feststellung des Jahresabschlusses 2025 des AWB",
+     "vo": {
+      "vo0050.asp?__kvonr=1966": "097/2026"
+     },
+     "docs": {
+      "getfile.asp?id=21091&type=do": "Vorlage AWB",
+      "getfile.asp?id=21103&type=do": "Geschäftsbericht 2025"
+     }
+    },
+    {
+     "top": "Ö 8",
+     "title": "Bürgschaftsübernahme des Landkreises für die medius KLINIKEN gGmbH",
+     "vo": {
+      "vo0050.asp?__kvonr=2002": "132/2026"
+     },
+     "docs": {
+      "getfile.asp?id=21431&type=do": "Vorlage"
+     }
+    },
+    {
+     "top": "Ö 9",
+     "title": "Umbesetzung von Ausschüssen",
+     "vo": {
+      "vo0050.asp?__kvonr=1965": "096/2026"
+     },
+     "docs": {
+      "getfile.asp?id=21085&type=do": "Vorlage"
+     }
+    },
+    {
+     "top": "Ö 10",
+     "title": "Verschiedenes - Worte zum Jahresende",
+     "vo": {},
+     "docs": {}
+    }
+   ],
+   "stamp": "2026-12-15"
+  },
+  {
+   "id": "si0056.asp?__ksinr=408",
+   "date": "2026-12-03",
+   "groups": [
+    "Verwaltungs- und Finanzausschuss"
+   ],
+   "title": "Sitzung des Verwaltungs- und Finanzausschusses",
+   "docs": {
+    "getfile.asp?id=21505&type=do": "Einladung öffentlich",
+    "getfile.asp?id=21685&type=do": "Kurzprotokoll öffentlich"
+   },
+   "items": [
+    {
+     "top": "Ö 1",
+     "title": "Bekanntgabe von Beschlüssen aus nichtöffentlicher Sitzung",
+     "vo": {},
+     "docs": {}
+    },
+    {
+     "top": "Ö 2",
+     "title": "Wettbewerbliche Vergabeverfahren im ÖPNV - Veröffentlichung der Ausschreibung für das Linienbündel ES03 (Schurwald)",
+     "vo": {
+      "vo0050.asp?__kvonr=1988": "119/2026"
+     },
+     "docs": {
+      "getfile.asp?id=21254&type=do": "Vorlage",
+      "getfile.asp?id=21259&type=do": "Anlage 1 - Darstellung der Zubestellungen",
+      "getfile.asp?id=21260&type=do": "Anlage 2 - Umsetzungsdokumentation Beteiligungsverfahren Linienbündel ES03"
+     }
+    },
+    {
+     "top": "Ö 3",
+     "title": "Wettbewerbliche Vergabeverfahren im ÖPNV - Veröffentlichung der Vorabbekanntmachung im Linienbündel ES07 (Kirchheim u.T.)",
+     "vo": {
+      "vo0050.asp?__kvonr=1989": "120/2026"
+     },
+     "docs": {
+      "getfile.asp?id=21407&type=do": "Vorlage"
+     }
+    },
+    {
+     "top": "Ö 4",
+     "title": "Deutschlandticket im Landkreis Esslingen- Prüfung zur Einführung einer Sozialkomponente",
+     "vo": {
+      "vo0050.asp?__kvonr=2000": "131/2026"
+     },
+     "docs": {
+      "getfile.asp?id=21394&type=do": "Vorlage"
+     }
+    },
+    {
+     "top": "Ö 5",
+     "title": "Finanzzwischenbericht zum 31. Oktober 2026",
+     "vo": {
+      "vo0050.asp?__kvonr=1983": "114/2026"
+     },
+     "docs": {
+      "getfile.asp?id=21231&type=do": "Vorlage",
+      "getfile.asp?id=21504&type=do": "Finanzzwischenbericht des Landkreises Esslingen zum 31. Oktober 2026"
+     }
+    },
+    {
+     "top": "Ö 6",
+     "title": "Annahme von Spenden",
+     "vo": {
+      "vo0050.asp?__kvonr=1994": "125/2026"
+     },
+     "docs": {
+      "getfile.asp?id=21303&type=do": "Vorlage"
+     }
+    },
+    {
+     "top": "Ö 7",
+     "title": "Haushaltsdebatte 2027 - Anträge der Fraktionen und Stellungnahmen der Verwaltung",
+     "vo": {
+      "vo0050.asp?__kvonr=1975": "106/2026"
+     },
+     "docs": {
+      "getfile.asp?id=21174&type=do": "Vorlage"
+     }
+    },
+    {
+     "top": "Ö 8",
+     "title": "Stellenplan",
+     "vo": {},
+     "docs": {}
+    },
+    {
+     "top": "Ö 8.1",
+     "title": "Weitergehende Erläuterungen zum Stellenplan 2027",
+     "vo": {
+      "vo0050.asp?__kvonr=2003": "133/2026"
+     },
+     "docs": {
+      "getfile.asp?id=21501&type=do": "Vorlage"
+     }
+    },
+    {
+     "top": "Ö 8.2",
+     "title": "Stellenplan 2027",
+     "vo": {
+      "vo0050.asp?__kvonr=1960": "086/2026"
+     },
+     "docs": {
+      "getfile.asp?id=20951&type=do": "Vorlage"
+     }
+    },
+    {
+     "top": "Ö 9",
+     "title": "Verschiedenes",
+     "vo": {},
+     "docs": {}
+    },
+    {
+     "top": "Ö 9.1",
+     "title": "Wettbewerbliche Vergabeverfahren im ÖPNV – Information zur Zuschlagserteilung beim Linienbündel ES04 (Filder Ost)",
+     "vo": {},
+     "docs": {}
+    },
+    {
+     "top": "Ö 9.2",
+     "title": "Wettbewerbliche Vergabeverfahren im ÖPNV – Information zur Vorabbekanntmachung beim Linienbündel ES02 (Stadtverkehr Esslingen)",
+     "vo": {},
+     "docs": {}
+    }
+   ],
+   "stamp": "2026-12-15"
+  },
+  {
+   "id": "si0056.asp?__ksinr=404",
+   "date": "2026-11-26",
+   "groups": [
+    "Kultur- und Schulausschuss"
+   ],
+   "title": "Sitzung des Kultur- und Schulausschusses",
+   "docs": {
+    "getfile.asp?id=21430&type=do": "Einladung öffentlich",
+    "getfile.asp?id=21576&type=do": "Kurzprotokoll öffentlich"
+   },
+   "items": [
+    {
+     "top": "Ö 1",
+     "title": "Bekanntgabe von Beschlüssen aus nichtöffentlicher Sitzung",
+     "vo": {},
+     "docs": {}
+    },
+    {
+     "top": "Ö 2",
+     "title": "Freilichtmuseum Beuren - Bericht",
+     "vo": {
+      "vo0050.asp?__kvonr=1999": "130/2026"
+     },
+     "docs": {
+      "getfile.asp?id=21383&type=do": "Vorlage",
+      "getfile.asp?id=21405&type=do": "Tätigkeitsbericht 2026"
+     }
+    },
+    {
+     "top": "Ö 3",
+     "title": "Sachstandsbericht zur Ausbildungsförderung dual (AVdual) und zum Regionalen Übergangsmanagement (RÜM)",
+     "vo": {
+      "vo0050.asp?__kvonr=1982": "113/2026"
+     },
+     "docs": {
+      "getfile.asp?id=21224&type=do": "Vorlage",
+      "getfile.asp?id=21229&type=do": "1. Monitoringbericht RÜM 2026",
+      "getfile.asp?id=21266&type=do": "2. Stellungnahme RPS, Frau Feest vom 27.10.2026"
+     }
+    },
+    {
+     "top": "Ö 4",
+     "title": "Entwicklung der Sachkostenbeiträge der Schulen in der Trägerschaft des Landkreises Esslingen",
+     "vo": {
+      "vo0050.asp?__kvonr=1969": "100/2026"
+     },
+     "docs": {
+      "getfile.asp?id=21133&type=do": "Vorlage"
+     }
+    },
+    {
+     "top": "Ö 5",
+     "title": "Haushaltsdebatte 2027 - Anträge der Fraktionen und Stellungnahmen der Verwaltung",
+     "vo": {
+      "vo0050.asp?__kvonr=1972": "103/2026"
+     },
+     "docs": {
+      "getfile.asp?id=21141&type=do": "Vorlage"
+     }
+    }
+   ],
+   "stamp": "2026-12-15"
+  },
+  {
+   "id": "si0056.asp?__ksinr=405",
+   "date": "2026-11-26",
+   "groups": [
+    "Ausschuss für Technik und Umwelt - gleichzeitig Betriebsausschuss"
+   ],
+   "title": "Sitzung des Ausschusses für Technik und Umwelt - gleichzeitig Betriebsausschuss",
+   "docs": {
+    "getfile.asp?id=21439&type=do": "Einladung öffentlich",
+    "getfile.asp?id=21574&type=do": "Kurzprotokoll öffentlich"
+   },
+   "items": [
+    {
+     "top": "Ö 1",
+     "title": "Radschnellverbindungen im Landkreis - Sachstand",
+     "vo": {
+      "vo0050.asp?__kvonr=1990": "121/2026"
+     },
+     "docs": {
+      "getfile.asp?id=21269&type=do": "Vorlage nur ATU",
+      "getfile.asp?id=21393&type=do": "Präsentation Radschnellverbindungen im LK ES"
+     }
+    },
+    {
+     "top": "Ö 2",
+     "title": "Haushaltsdebatte 2027 - Anträge der Fraktionen und Stellungnahmen der Verwaltung",
+     "vo": {
+      "vo0050.asp?__kvonr=1974": "105/2026"
+     },
+     "docs": {
+      "getfile.asp?id=21154&type=do": "Vorlage nur ATU"
+     }
+    },
+    {
+     "top": "Ö 3",
+     "title": "Verschiedenes",
+     "vo": {},
+     "docs": {}
+    },
+    {
+     "top": "Ö 3.1",
+     "title": "Errichtung von Solemischanlagen",
+     "vo": {},
+     "docs": {}
+    },
+    {
+     "top": "Ö 4",
+     "title": "Bekanntgabe von Beschlüssen aus nichtöffentlicher Sitzung",
+     "vo": {},
+     "docs": {}
+    },
+    {
+     "top": "Ö 5",
+     "title": "Bericht zur Restabfallanalyse im Landkreis Esslingen 2026",
+     "vo": {
+      "vo0050.asp?__kvonr=1986": "117/2026"
+     },
+     "docs": {
+      "getfile.asp?id=21242&type=do": "Vorlage AWB"
+     }
+    },
+    {
+     "top": "Ö 6",
+     "title": "Einführung eines Identifikationssystems zur behältergestützten Abfallerfassung (Identsystem)",
+     "vo": {
+      "vo0050.asp?__kvonr=1985": "116/2026"
+     },
+     "docs": {
+      "getfile.asp?id=21236&type=do": "Vorlage AWB"
+     }
+    },
+    {
+     "top": "Ö 7",
+     "title": "Bericht zur Konzeptumsetzung Reinhaltung der Containerstandorte und Antrag Fraktion Freie Wähler - Darstellung der Möglichkeiten des Videoschutzes",
+     "vo": {
+      "vo0050.asp?__kvonr=1991": "122/2026"
+     },
+     "docs": {
+      "getfile.asp?id=21279&type=do": "Vorlage AWB",
+      "getfile.asp?id=21301&type=do": "Auswertung Sauberkeit Containerstandorte nach Gemeinde"
+     }
+    },
+    {
+     "top": "Ö 8",
+     "title": "Neubau Betriebsgebäude Katzenbühl",
+     "vo": {
+      "vo0050.asp?__kvonr=1973": "104/2026"
+     },
+     "docs": {
+      "getfile.asp?id=21146&type=do": "Vorlage AWB",
+      "getfile.asp?id=21152&type=do": "Kostenschätzung Betriebsgebäude"
+     }
+    },
+    {
+     "top": "Ö 9",
+     "title": "Haushaltsdebatte 2027 - Anträge der Fraktionen und Stellungnahme der Verwaltung zum Wirtschaftsplan AWB",
+     "vo": {
+      "vo0050.asp?__kvonr=1997": "128/2026"
+     },
+     "docs": {
+      "getfile.asp?id=21376&type=do": "Vorlage nur ATU"
+     }
+    }
+   ],
+   "stamp": "2026-12-15"
+  },
+  {
+   "id": "si0056.asp?__ksinr=403",
+   "date": "2026-11-19",
+   "groups": [
+    "Sozialausschuss"
+   ],
+   "title": "Sitzung des Sozialausschusses",
+   "docs": {
+    "getfile.asp?id=21391&type=do": "Einladung öffentlich",
+    "getfile.asp?id=21499&type=do": "Kurzprotokoll öffentlich"
+   },
+   "items": [
+    {
+     "top": "Ö 1",
+     "title": "Förderung und Stärkung des Ehrenamts im Landkreis Esslingen - Strategie, Maßnahmen und Projektstände",
+     "vo": {
+      "vo0050.asp?__kvonr=1968": "099/2026"
+     },
+     "docs": {
+      "getfile.asp?id=21128&type=do": "Vorlage SOA"
+     }
+    },
+    {
+     "top": "Ö 2",
+     "title": "Kinder- und Jugendgesundheitsbericht 2026 \"Gesund aufwachsen im Landkreis Esslingen\"",
+     "vo": {
+      "vo0050.asp?__kvonr=1987": "118/2026"
+     },
+     "docs": {
+      "getfile.asp?id=21413&type=do": "Präsentation - Gesund aufwachsen im Landkreis Esslingen",
+      "getfile.asp?id=21248&type=do": "Vorlage SOA",
+      "getfile.asp?id=21278&type=do": "Kinder- und Jugendgesundheitsbericht 2026"
+     }
+    },
+    {
+     "top": "Ö 3",
+     "title": "Kommunale Integrierte Sozialplanung (KIS) - Soziale Daseinsvorsorge unter den Bedingungen angespannter öffentlicher Haushalte: Strategische Ausrichtung und weiteres Vorgehen ab 2027",
+     "vo": {
+      "vo0050.asp?__kvonr=1961": "092/2026"
+     },
+     "docs": {
+      "getfile.asp?id=21021&type=do": "Vorlage SOA"
+     }
+    },
+    {
+     "top": "Ö 4",
+     "title": "Bericht zum Umsetzungsstand des Gewalthilfegesetzes (GewHG) in Baden-Württemberg sowie freiwillige Bezuschussung der Beratung in Gewalt- und Krisensituationen durch die Vereine Frauen helfen Frauen e.V.",
+     "vo": {
+      "vo0050.asp?__kvonr=1956": "091/2026"
+     },
+     "docs": {
+      "getfile.asp?id=20883&type=do": "Vorlage SOA",
+      "getfile.asp?id=20969&type=do": "Ermittlung der jeweiligen Zuschüsse auf Basis der Einwohnerzahlen im Landkreis Esslingen"
+     }
+    },
+    {
+     "top": "Ö 5",
+     "title": "Beratung des Haushaltsplanentwurfs 2027 - Erläuterungen der Verwaltung zum Sozialhaushalt",
+     "vo": {
+      "vo0050.asp?__kvonr=1916": "061/2026"
+     },
+     "docs": {
+      "getfile.asp?id=20771&type=do": "Vorlage JHA",
+      "getfile.asp?id=20881&type=do": "Anlage 1 - Erläuterungen der Verwaltung",
+      "getfile.asp?id=20885&type=do": "Anlage 2 - Übersicht Sozialer Leistungsbereich"
+     }
+    },
+    {
+     "top": "Ö 6",
+     "title": "Haushaltsdebatte 2027 - Anträge der Fraktionen und Stellungnahmen der Verwaltung",
+     "vo": {
+      "vo0050.asp?__kvonr=1971": "102/2026"
+     },
+     "docs": {
+      "getfile.asp?id=21140&type=do": "Vorlage SOA"
+     }
+    },
+    {
+     "top": "Ö 7",
+     "title": "Verschiedenes",
+     "vo": {},
+     "docs": {}
+    },
+    {
+     "top": "Ö 7.1",
+     "title": "Sozialer Fachdialog \"Integration bewegt: Rückblick, Einblick, Ausblick - Zehn Jahre Integrationsarbeit im Landkreis Esslingen\"",
+     "vo": {},
+     "docs": {}
+    }
+   ],
+   "stamp": "2026-12-15"
+  },
+  {
+   "id": "si0056.asp?__ksinr=402",
+   "date": "2026-11-19",
+   "groups": [
+    "Jugendhilfeausschuss"
+   ],
+   "title": "Sitzung des Jugendhilfeausschusses",
+   "docs": {
+    "getfile.asp?id=21390&type=do": "Einladung öffentlich",
+    "getfile.asp?id=21472&type=do": "Kurzprotokoll öffentlich",
+    "getfile.asp?id=21512&type=do": "Anlage zum KP öffentlich Präsentation Jugendhilfe im Wandel"
+   },
+   "items": [
+    {
+     "top": "Ö 1",
+     "title": "Kommunale Integrierte Sozialplanung (KIS) - Soziale Daseinsvorsorge unter den Bedingungen angespannter öffentlicher Haushalte: Strategische Ausrichtung und weiteres Vorgehen 2027",
+     "vo": {
+      "vo0050.asp?__kvonr=1962": "093/2026"
+     },
+     "docs": {
+      "getfile.asp?id=21061&type=do": "Vorlage JHA"
+     }
+    },
+    {
+     "top": "Ö 2",
+     "title": "Jugendhilfe im Wandel - Auswirkungen der SGB VIII-Reform auf das Kreisjugendamt im Landkreis Esslingen",
+     "vo": {
+      "vo0050.asp?__kvonr=1964": "095/2026"
+     },
+     "docs": {
+      "getfile.asp?id=21080&type=do": "Vorlage JHA",
+      "getfile.asp?id=21138&type=do": "Übersicht Fallzahlen 2022-2026"
+     }
+    },
+    {
+     "top": "Ö 3",
+     "title": "Beratung des Haushaltsplanentwurfs 2027 - Erläuterungen der Verwaltung zum Sozialhaushalt",
+     "vo": {
+      "vo0050.asp?__kvonr=1916": "061/2026"
+     },
+     "docs": {
+      "getfile.asp?id=20771&type=do": "Vorlage JHA",
+      "getfile.asp?id=20881&type=do": "Anlage 1 - Erläuterungen der Verwaltung",
+      "getfile.asp?id=20885&type=do": "Anlage 2 - Übersicht Sozialer Leistungsbereich"
+     }
+    },
+    {
+     "top": "Ö 4",
+     "title": "Haushaltsdebatte 2027 - Anträge der Fraktionen und Stellungnahmen der Verwaltung",
+     "vo": {
+      "vo0050.asp?__kvonr=1970": "101/2026"
+     },
+     "docs": {
+      "getfile.asp?id=21139&type=do": "Vorlage JHA"
+     }
+    },
+    {
+     "top": "Ö 5",
+     "title": "Verschiedenes",
+     "vo": {},
+     "docs": {}
+    },
+    {
+     "top": "Ö 5.1",
+     "title": "Sozialer Fachdialog \"Integration bewegt: Rückblick, Einblick, Ausblick - Zehn Jahre Integrationsarbeit im Landkreis Esslingen\"",
+     "vo": {},
+     "docs": {}
+    },
+    {
+     "top": "Ö 5.2",
+     "title": "Sachstand zu den projektierten Einrichtungsplanungen - Elisabeth-Selbert-Haus - Frauen- und Kinderschutzhaus Nürtingen",
+     "vo": {},
+     "docs": {}
+    },
+    {
+     "top": "Ö 5.3",
+     "title": "Sachstand zu den projektierten Einrichtungsplanungen - Einrichtungsplanung Baltmannsweiler Status und Projektpartner",
+     "vo": {},
+     "docs": {}
+    }
+   ],
+   "stamp": "2026-12-15"
+  },
+  {
+   "id": "si0056.asp?__ksinr=399",
+   "date": "2026-11-05",
+   "groups": [
+    "Kreistag"
+   ],
+   "title": "Sitzung des Kreistags",
+   "docs": {
+    "getfile.asp?id=21104&type=do": "Einladung öffentlich",
+    "getfile.asp?id=21369&type=do": "Kurzprotokoll öffentlich"
+   },
+   "items": [
+    {
+     "top": "Ö 1",
+     "title": "Haushaltsdebatte 2027 - Anträge der Fraktionen",
+     "vo": {},
+     "docs": {}
+    },
+    {
+     "top": "Ö 2",
+     "title": "Aktion \"Deutschlandticket gegen Führerscheinrückgabe für Seniorinnen und Senioren\"- Einstellung",
+     "vo": {
+      "vo0050.asp?__kvonr=1957": "082a/2026"
+     },
+     "docs": {
+      "getfile.asp?id=20933&type=do": "Vorlage"
+     }
+    },
+    {
+     "top": "Ö 3",
+     "title": "Übernahme einer Bürgschaft zu Gunsten der Bioabfallverwertung GmbH Leonberg (BVL)",
+     "vo": {
+      "vo0050.asp?__kvonr=1955": "090/2026"
+     },
+     "docs": {
+      "getfile.asp?id=20870&type=do": "Vorlage AWB"
+     }
+    },
+    {
+     "top": "Ö 4",
+     "title": "Abfallgebührenkalkulation 2027und Änderung der Abfallwirtschaftssatzung",
+     "vo": {
+      "vo0050.asp?__kvonr=1926": "068/2026"
+     },
+     "docs": {
+      "getfile.asp?id=20522&type=do": "Vorlage AWB",
+      "getfile.asp?id=20570&type=do": "Anlage 1 - Abfallgebührenkalkulation 2027",
+      "getfile.asp?id=20569&type=do": "Anlage 2 - Satzung zur 5. Änderung der Abfallwirtschaftssatzung 2016"
+     }
+    }
+   ],
+   "stamp": "2026-12-15"
+  },
+  {
+   "id": "si0056.asp?__ksinr=396",
+   "date": "2026-10-08",
+   "groups": [
+    "Ausschuss für Technik und Umwelt - gleichzeitig Betriebsausschuss"
+   ],
+   "title": "Sitzung des Ausschusses für Technik und Umwelt - gleichzeitig Betriebsausschuss",
+   "docs": {
+    "getfile.asp?id=20935&type=do": "Einladung öffentlich",
+    "getfile.asp?id=21019&type=do": "Kurzprotokoll öffentlich"
+   },
+   "items": [
+    {
+     "top": "Ö 1",
+     "title": "K 1236, Ausbau Altenriet - B297, aktueller Sachstand",
+     "vo": {
+      "vo0050.asp?__kvonr=1928": "070/2026"
+     },
+     "docs": {
+      "getfile.asp?id=20546&type=do": "Vorlage nur ATU",
+      "getfile.asp?id=20558&type=do": "Datenblatt K1236, Altenriet - B297 (Neckartenzlingen)"
+     }
+    },
+    {
+     "top": "Ö 2",
+     "title": "K 1252, Ortsdurchfahrt Weilheim an der Teck, Sanierung Fahrbahn",
+     "vo": {
+      "vo0050.asp?__kvonr=1935": "074/2026"
+     },
+     "docs": {
+      "getfile.asp?id=20596&type=do": "Vorlage nur ATU",
+      "getfile.asp?id=20625&type=do": "Datenblatt K1252 OD Weilheim"
+     }
+    },
+    {
+     "top": "Ö 3",
+     "title": "Energiebericht 2025- Sachstand und PV-Ausbaustrategie",
+     "vo": {
+      "vo0050.asp?__kvonr=1950": "087/2026"
+     },
+     "docs": {
+      "getfile.asp?id=20737&type=do": "Vorlage nur ATU",
+      "getfile.asp?id=20745&type=do": "1. Energiebericht 2025",
+      "getfile.asp?id=20752&type=do": "2. Amortisationsberechnung der Klimaschutzagentur für PV-Anlagen auf Liegenschaften des Landkreises Esslingen",
+      "getfile.asp?id=20751&type=do": "3. Übersicht PV-Anlagen im Landkreis Esslingen",
+      "getfile.asp?id=20747&type=do": "4. Varianten Strombezug"
+     }
+    },
+    {
+     "top": "Ö 4",
+     "title": "Einführung eines Strombilanzkreismodells",
+     "vo": {
+      "vo0050.asp?__kvonr=1951": "078/2026"
+     },
+     "docs": {
+      "getfile.asp?id=20783&type=do": "Vorlage",
+      "getfile.asp?id=20781&type=do": "1) Präsentation der Klimaschutzagentur des Landkreises Esslingen",
+      "getfile.asp?id=20861&type=do": "2) Ergebnisse der Potentialanalyse zum Strombilanzkreismodell"
+     }
+    },
+    {
+     "top": "Ö 5",
+     "title": "Teilnahme am Programm Zukunftskommune",
+     "vo": {
+      "vo0050.asp?__kvonr=1936": "075/2026"
+     },
+     "docs": {
+      "getfile.asp?id=20626&type=do": "Vorlage nur ATU"
+     }
+    },
+    {
+     "top": "Ö 6",
+     "title": "Förderrichtlinie des Landkreises Esslingen für Projekte im Naturschutz - Einstellung der Förderung",
+     "vo": {
+      "vo0050.asp?__kvonr=1953": "089/2026"
+     },
+     "docs": {
+      "getfile.asp?id=20818&type=do": "Vorlage nur ATU",
+      "getfile.asp?id=20878&type=do": "Anlage 1 Förderrichtlinie LK ES - 26.10.2017",
+      "getfile.asp?id=20879&type=do": "Anlage 2 Beiratsbeschluss 07072026"
+     }
+    },
+    {
+     "top": "Ö 7",
+     "title": "Bekanntgabe von Beschlüssen aus nichtöffentlicher Sitzung",
+     "vo": {},
+     "docs": {}
+    },
+    {
+     "top": "Ö 8",
+     "title": "Bericht über den Recyclinghof24 und Ausweitung auf weitere Standorte",
+     "vo": {
+      "vo0050.asp?__kvonr=1917": "062/2026"
+     },
+     "docs": {
+      "getfile.asp?id=20445&type=do": "Vorlage AWB"
+     }
+    },
+    {
+     "top": "Ö 9",
+     "title": "Bericht über die Geldanlagen des AWB vom 01.01.2026 bis 30.06.2026",
+     "vo": {
+      "vo0050.asp?__kvonr=1927": "069/2026"
+     },
+     "docs": {
+      "getfile.asp?id=20530&type=do": "Vorlage AWB",
+      "getfile.asp?id=20536&type=do": "Verzeichnis der Geldanlagen"
+     }
+    },
+    {
+     "top": "Ö 10",
+     "title": "Verschiedenes",
+     "vo": {},
+     "docs": {}
+    },
+    {
+     "top": "Ö 10.1",
+     "title": "Blaue Tonne in Neidlingen und Kohlberg",
+     "vo": {},
+     "docs": {}
+    },
+    {
+     "top": "Ö 10.2",
+     "title": "Antrag FDP-Fraktion: Stärkung der Kreislaufwirtschaft – Kooperation und Sichtbarkeit von ehrenamtlichen Repair-Cafés an kommunalen Wertstoff-höfen und Elektroschrott-Annahmestellen erhöhen",
+     "vo": {},
+     "docs": {}
+    }
+   ],
+   "stamp": "2026-12-15"
+  },
+  {
+   "id": "si0056.asp?__ksinr=393",
+   "date": "2026-10-01",
+   "groups": [
+    "Kreistag"
+   ],
+   "title": "Sitzung des Kreistags",
+   "docs": {
+    "getfile.asp?id=20876&type=do": "Einladung öffentlich",
+    "getfile.asp?id=20968&type=do": "Kurzprotokoll öffentlich"
+   },
+   "items": [
+    {
+     "top": "Ö 1",
+     "title": "Einbringung des Haushalts 2027",
+     "vo": {},
+     "docs": {}
+    }
+   ],
+   "stamp": "2026-12-15"
+  },
+  {
+   "id": "si0056.asp?__ksinr=424",
+   "date": "2026-09-24",
+   "groups": [
+    "Verwaltungs- und Finanzausschuss"
+   ],
+   "title": "Sitzung des Verwaltungs- und Finanzausschusses",
+   "docs": {
+    "getfile.asp?id=20790&type=do": "Einladung öffentlich",
+    "getfile.asp?id=20928&type=do": "Kurzprotokoll öffentlich"
+   },
+   "items": [
+    {
+     "top": "Ö 1",
+     "title": "Bekanntgabe von Beschlüssen aus nichtöffentlicher Sitzung",
+     "vo": {},
+     "docs": {}
+    },
+    {
+     "top": "Ö 2",
+     "title": "Finanzzwischenbericht zum 31. Juli 2026",
+     "vo": {
+      "vo0050.asp?__kvonr=1922": "066/2026"
+     },
+     "docs": {
+      "getfile.asp?id=20498&type=do": "Vorlage",
+      "getfile.asp?id=20646&type=do": "Finanzzwischenbericht des Landkreises Esslingen zum 31. Juli 2026"
+     }
+    },
+    {
+     "top": "Ö 3",
+     "title": "Annahme von Spenden",
+     "vo": {
+      "vo0050.asp?__kvonr=1934": "073/2026"
+     },
+     "docs": {
+      "getfile.asp?id=20591&type=do": "Vorlage"
+     }
+    },
+    {
+     "top": "Ö 4",
+     "title": "Wettbewerbliche Vergabeverfahren- Vorabbekanntmachung Linienbündel 1",
+     "vo": {
+      "vo0050.asp?__kvonr=1944": "083/2026"
+     },
+     "docs": {
+      "getfile.asp?id=20676&type=do": "Vorlage",
+      "getfile.asp?id=20681&type=do": "Kostenkalkulation Zubestellungen"
+     }
+    },
+    {
+     "top": "Ö 5",
+     "title": "Einführung des Mobilitätspasses im Landkreis EsslingenPrüfung durch die Kreisverwaltung",
+     "vo": {
+      "vo0050.asp?__kvonr=1945": "084/2026"
+     },
+     "docs": {
+      "getfile.asp?id=20682&type=do": "Vorlage"
+     }
+    },
+    {
+     "top": "Ö 6",
+     "title": "Verschiedenes",
+     "vo": {},
+     "docs": {}
+    },
+    {
+     "top": "Ö 6.1",
+     "title": "Beteiligungsprozess Wohnungsbau Landkreis Esslingen Sachstand und weiteres Vorgehen",
+     "vo": {},
+     "docs": {}
+    }
+   ],
+   "stamp": "2026-12-15"
+  },
+  {
+   "id": "si0056.asp?__ksinr=429",
+   "date": "2026-09-24",
+   "groups": [
+    "Sozialausschuss",
+    "Verwaltungs- und Finanzausschuss"
+   ],
+   "title": "Gemeinsame Sitzung des Verwaltungs- und Finanzausschusses und des Sozialausschusses",
+   "docs": {
+    "getfile.asp?id=20772&type=do": "Einladung öffentlich",
+    "getfile.asp?id=20899&type=do": "Kurzprotokoll öffentlich"
+   },
+   "items": [
+    {
+     "top": "Ö 1",
+     "title": "Aktueller Stand der hausärztlichen Versorgung im Landkreis Esslingen",
+     "vo": {
+      "vo0050.asp?__kvonr=1918": "063/2026"
+     },
+     "docs": {
+      "getfile.asp?id=20451&type=do": "Vorlage SOA"
+     }
+    }
+   ],
+   "stamp": "2026-12-15"
+  },
+  {
+   "id": "si0056.asp?__ksinr=390",
+   "date": "2026-07-23",
+   "groups": [
+    "Kreistag"
+   ],
+   "title": "Sitzung des Kreistags",
+   "docs": {
+    "getfile.asp?id=20335&type=do": "Einladung öffentlich",
+    "getfile.asp?id=20423&type=do": "Kurzprotokoll öffentlich"
+   },
+   "items": [
+    {
+     "top": "Ö 1",
+     "title": "Bekanntgabe von Beschlüssen aus nichtöffentlicher Sitzung",
+     "vo": {},
+     "docs": {}
+    },
+    {
+     "top": "Ö 2",
+     "title": "Nachrücken in den Kreistag und Umbesetzung von Ausschüssen",
+     "vo": {
+      "vo0050.asp?__kvonr=1915": "031a/2026"
+     },
+     "docs": {
+      "getfile.asp?id=20340&type=do": "Vorlage"
+     }
+    },
+    {
+     "top": "Ö 3",
+     "title": "Feststellung des Jahresabschlusses 2025 der medius KLINIKEN gemeinnützige GmbH",
+     "vo": {
+      "vo0050.asp?__kvonr=1876": "030/2026"
+     },
+     "docs": {
+      "getfile.asp?id=19818&type=do": "Vorlage",
+      "getfile.asp?id=20186&type=do": "Anlage 1 - Sitzungsvorlage 15 2026 zur Aufsichtsratssitzung am 25.06.2026 der medius KLINIKEN gGmbH",
+      "getfile.asp?id=20185&type=do": "Anlage 2 - Bericht über die Tätigkeit des Aufsichtsrats der medius KLINIKEN gGmbH für das Jahr 2025"
+     }
+    },
+    {
+     "top": "Ö 4",
+     "title": "Entlastung des Aufsichtsrats der medius KLINIKEN gGmbH für das Jahr 2025",
+     "vo": {
+      "vo0050.asp?__kvonr=1875": "029/2026"
+     },
+     "docs": {
+      "getfile.asp?id=19817&type=do": "Vorlage"
+     }
+    },
+    {
+     "top": "Ö 5",
+     "title": "Grundsatzbeschluss zur stationären Krankenhausversorgung im südlichen Landkreis",
+     "vo": {
+      "vo0050.asp?__kvonr=1878": "032/2026"
+     },
+     "docs": {
+      "getfile.asp?id=19837&type=do": "Vorlage"
+     }
+    },
+    {
+     "top": "Ö 6",
+     "title": "Aktuelle Kostensituation im ÖPNV - Notvergaben zur Gewährung von Kostenhilfen (Notmaßnahmen/Dieselhilfen)",
+     "vo": {
+      "vo0050.asp?__kvonr=1910": "056/2026"
+     },
+     "docs": {
+      "getfile.asp?id=20174&type=do": "Vorlage"
+     }
+    },
+    {
+     "top": "Ö 7",
+     "title": "Erhöhung der Parkentgelte für die Parkplätze in der Trägerschaft des Landkreises Esslingen",
+     "vo": {
+      "vo0050.asp?__kvonr=1911": "057/2026"
+     },
+     "docs": {
+      "getfile.asp?id=20187&type=do": "Vorlage",
+      "getfile.asp?id=20296&type=do": "1) Parkentgelte Verwaltungsgebäude",
+      "getfile.asp?id=20198&type=do": "2) Parkentgelte Kreisschulen",
+      "getfile.asp?id=20199&type=do": "3) Übersicht Parkentgelte Nachbarlandkreise"
+     }
+    }
+   ],
+   "stamp": "2026-12-15"
+  },
+  {
+   "id": "si0056.asp?__ksinr=389",
+   "date": "2026-07-16",
+   "groups": [
+    "Verwaltungs- und Finanzausschuss"
+   ],
+   "title": "Sitzung des Verwaltungs- und Finanzausschusses",
+   "docs": {
+    "getfile.asp?id=20253&type=do": "Einladung öffentlich",
+    "getfile.asp?id=20395&type=do": "Kurzprotokoll öffentlich"
+   },
+   "items": [
+    {
+     "top": "Ö 1",
+     "title": "Bekanntgabe von Beschlüssen aus nichtöffentlicher Sitzung",
+     "vo": {},
+     "docs": {}
+    },
+    {
+     "top": "Ö 2",
+     "title": "Digitale Souveränität im Landratsamt Esslingen",
+     "vo": {
+      "vo0050.asp?__kvonr=1912": "058/2026"
+     },
+     "docs": {
+      "getfile.asp?id=20207&type=do": "Vorlage",
+      "getfile.asp?id=20217&type=do": "Antrag Die Linke - Digitale Souveränität im Landkreis Esslingen",
+      "getfile.asp?id=20342&type=do": "Digitale Souveränität VFA 16 07 2026"
+     }
+    },
+    {
+     "top": "Ö 3",
+     "title": "Bürokratieabbau und Einsatz von KI im Landratsamt Esslingen – Sachstandsbericht und Ausblick",
+     "vo": {
+      "vo0050.asp?__kvonr=1913": "059/2026"
+     },
+     "docs": {
+      "getfile.asp?id=20245&type=do": "Vorlage"
+     }
+    },
+    {
+     "top": "Ö 4",
+     "title": "Fremdfinanzierte Personalstellen: Aufwand und Wirkung",
+     "vo": {
+      "vo0050.asp?__kvonr=1914": "060/2026"
+     },
+     "docs": {
+      "getfile.asp?id=20212&type=do": "Vorlage",
+      "getfile.asp?id=20218&type=do": "Antrag 1 FW - HH26 Fremdfinanzierte Personalstellen"
+     }
+    },
+    {
+     "top": "Ö 5",
+     "title": "Jahresabschluss 2025 des Landkreises Esslingen",
+     "vo": {
+      "vo0050.asp?__kvonr=1909": "055/2026"
+     },
+     "docs": {
+      "getfile.asp?id=20169&type=do": "Vorlage",
+      "getfile.asp?id=20258&type=do": "1. Erhebliche Abweichungen der Jahresergebnisse von den Haushaltsansätzen sowie Haushaltsübertragungen nach 2026",
+      "getfile.asp?id=20259&type=do": "2. Jahresabschluss 2025",
+      "getfile.asp?id=20343&type=do": "JAB 2025 Präsentation"
+     }
+    },
+    {
+     "top": "Ö 6",
+     "title": "Finanzzwischenbericht zum 31. Mai 2026",
+     "vo": {
+      "vo0050.asp?__kvonr=1859": "014/2026"
+     },
+     "docs": {
+      "getfile.asp?id=19402&type=do": "Vorlage",
+      "getfile.asp?id=20265&type=do": "Finanzzwischenbericht des Landkreises Esslingen zum 31. Mai 2026"
+     }
+    },
+    {
+     "top": "Ö 7",
+     "title": "Verwendung der LuKIFG-Mittel (Sondervermögen) für in den Jahren 2025 und 2026 begonnene Investitionsmaßnahmen",
+     "vo": {
+      "vo0050.asp?__kvonr=1902": "049/2026"
+     },
+     "docs": {
+      "getfile.asp?id=20006&type=do": "Vorlage"
+     }
+    },
+    {
+     "top": "Ö 8",
+     "title": "Annahme von Spenden",
+     "vo": {
+      "vo0050.asp?__kvonr=1904": "051/2026"
+     },
+     "docs": {
+      "getfile.asp?id=20034&type=do": "Vorlage"
+     }
+    }
+   ],
+   "stamp": "2026-12-15"
+  },
+  {
+   "id": "si0056.asp?__ksinr=386",
+   "date": "2026-07-09",
+   "groups": [
+    "Ausschuss für Technik und Umwelt - gleichzeitig Betriebsausschuss"
+   ],
+   "title": "Sitzung des Ausschusses für Technik und Umwelt - gleichzeitig Betriebsausschuss",
+   "docs": {
+    "getfile.asp?id=20201&type=do": "Einladung öffentlich",
+    "getfile.asp?id=20309&type=do": "Kurzprotokoll öffentlich"
+   },
+   "items": [
+    {
+     "top": "Ö 1",
+     "title": "Weiterentwicklung der Kreiswirtschaftsförderung - Strategische Diskussion und Beteiligungsformat",
+     "vo": {
+      "vo0050.asp?__kvonr=1906": "053/2026"
+     },
+     "docs": {
+      "getfile.asp?id=20087&type=do": "Vorlage nur ATU",
+      "getfile.asp?id=20184&type=do": "Jahresbericht Wirtschafts- und Tourismusförderung 2026/2027"
+     }
+    },
+    {
+     "top": "Ö 2",
+     "title": "Sachstandsbericht Wasserstoff- Bericht des Wasserstoffkoordinators- Weiterentwicklung des Tätigkeitsprofils",
+     "vo": {
+      "vo0050.asp?__kvonr=1908": "054/2026"
+     },
+     "docs": {
+      "getfile.asp?id=20154&type=do": "Vorlage nur ATU",
+      "getfile.asp?id=20257&type=do": "Tätigkeitsbericht Wasserstoffkoordinator"
+     }
+    },
+    {
+     "top": "Ö 3",
+     "title": "K1261, Ortsdurchfahrt Frickenhausen-Linsenhofen, Sanierung Fahrbahn und Anlage Querungsstelle",
+     "vo": {
+      "vo0050.asp?__kvonr=1886": "038/2026"
+     },
+     "docs": {
+      "getfile.asp?id=19898&type=do": "Vorlage nur ATU",
+      "getfile.asp?id=19956&type=do": "Projektdatenblatt K1261 OD Frickenhausen-Linsenhofen"
+     }
+    },
+    {
+     "top": "Ö 4",
+     "title": "Tätigkeitsbericht der Stabsstelle Klimaschutz und des Sachgebiets Nachhaltige Mobilität 2025",
+     "vo": {
+      "vo0050.asp?__kvonr=1900": "047/2026"
+     },
+     "docs": {
+      "getfile.asp?id=19999&type=do": "Vorlage nur ATU",
+      "getfile.asp?id=20133&type=do": "Tätigkeitsbericht 2025"
+     }
+    },
+    {
+     "top": "Ö 5",
+     "title": "Bericht der Klimaschutzagentur",
+     "vo": {
+      "vo0050.asp?__kvonr=1901": "048/2026"
+     },
+     "docs": {
+      "getfile.asp?id=20005&type=do": "Vorlage nur ATU",
+      "getfile.asp?id=20095&type=do": "Jahresbericht 2025"
+     }
+    },
+    {
+     "top": "Ö 6",
+     "title": "Tätigkeitsbericht Landschaftserhaltungsverband 2025",
+     "vo": {
+      "vo0050.asp?__kvonr=1885": "037/2026"
+     },
+     "docs": {
+      "getfile.asp?id=19878&type=do": "Vorlage nur ATU",
+      "getfile.asp?id=19897&type=do": "Geschäftsbericht LEV 2025"
+     }
+    },
+    {
+     "top": "Ö 7",
+     "title": "Vorläufiger Geschäftsbericht des AWB 2025",
+     "vo": {
+      "vo0050.asp?__kvonr=1895": "042/2026"
+     },
+     "docs": {
+      "getfile.asp?id=19957&type=do": "Vorlage AWB",
+      "getfile.asp?id=20094&type=do": "Vorläufiger Geschäftsbericht des AWB 2025"
+     }
+    },
+    {
+     "top": "Ö 8",
+     "title": "Antrag Fraktion Grüne- Einführung einer Altfett-Sammlung",
+     "vo": {
+      "vo0050.asp?__kvonr=1884": "036/2026"
+     },
+     "docs": {
+      "getfile.asp?id=19871&type=do": "Vorlage AWB",
+      "getfile.asp?id=20108&type=do": "Antrag vom 10.02.2026"
+     }
+    },
+    {
+     "top": "Ö 9",
+     "title": "Antrag Fraktion Freie Wähler- Darstellung der Möglichkeiten des Videoschutzes",
+     "vo": {
+      "vo0050.asp?__kvonr=1879": "033/2026"
+     },
+     "docs": {
+      "getfile.asp?id=19845&type=do": "Vorlage AWB",
+      "getfile.asp?id=20109&type=do": "Antrag vom 26.02.2026"
+     }
+    },
+    {
+     "top": "Ö 10",
+     "title": "Abschluss der Benutzerverträge zwischen dem Landkreis Esslingen und der Kompostwerk Kirchheim u. T. GmbH (KWK) sowie dem Landkreis Esslingen und der Bioabfallverwertung GmbH Leonberg (BVL)",
+     "vo": {
+      "vo0050.asp?__kvonr=1905": "052/2026"
+     },
+     "docs": {
+      "getfile.asp?id=20076&type=do": "Vorlage AWB",
+      "getfile.asp?id=20150&type=do": "Entwurf Benutzervertrag LK ES - KWK",
+      "getfile.asp?id=20151&type=do": "Entwurf Benutzervertrag LK ES - BVL"
+     }
+    },
+    {
+     "top": "Ö 11",
+     "title": "Verschiedenes",
+     "vo": {},
+     "docs": {}
+    },
+    {
+     "top": "Ö 11.1",
+     "title": "Verzögerung bei der Auslieferung Gelber Tonnen - Anfrage AfD Fraktion",
+     "vo": {},
+     "docs": {}
+    },
+    {
+     "top": "Ö 11.2",
+     "title": "Regelungen Grünabfallentsorgung",
+     "vo": {},
+     "docs": {}
+    }
+   ],
+   "stamp": "2026-12-15"
+  },
+  {
+   "id": "si0056.asp?__ksinr=383",
+   "date": "2026-07-02",
+   "groups": [
+    "Kultur- und Schulausschuss"
+   ],
+   "title": "Sitzung des Kultur- und Schulausschusses",
+   "docs": {
+    "getfile.asp?id=20160&type=do": "Einladung öffentlich",
+    "getfile.asp?id=20237&type=do": "Kurzprotokoll öffentlich"
+   },
+   "items": [
+    {
+     "top": "Ö 1",
+     "title": "Umsetzung Ganztagsanspruch an den SBBZ",
+     "vo": {
+      "vo0050.asp?__kvonr=1903": "050/2026"
+     },
+     "docs": {
+      "getfile.asp?id=20016&type=do": "Vorlage",
+      "getfile.asp?id=20021&type=do": "1.) Überblick zum Rechtsanspruch",
+      "getfile.asp?id=20022&type=do": "2.) Präsentation 1. Elternumfrage",
+      "getfile.asp?id=20023&type=do": "3.) Umsetzung während der Schulzeiten",
+      "getfile.asp?id=20024&type=do": "4.) Umsetzung in den Ferien"
+     }
+    },
+    {
+     "top": "Ö 2",
+     "title": "SBBZ für Schülerinnen u. Schüler in längerer Krankenhausbehandlung - Anmietung von Räumlichkeiten des Klinikums Esslingen",
+     "vo": {
+      "vo0050.asp?__kvonr=1898": "045/2026"
+     },
+     "docs": {
+      "getfile.asp?id=19987&type=do": "Vorlage",
+      "getfile.asp?id=19992&type=do": "Mietflächen im Gästehaus des Klinikums Esslingen Auszug Grundkonzept Brandschutz"
+     }
+    },
+    {
+     "top": "Ö 3",
+     "title": "Verschiedenes",
+     "vo": {},
+     "docs": {}
+    },
+    {
+     "top": "Ö 3.1",
+     "title": "Durchführung einer Schulentwicklungsplanung für die beruflichen Schulen",
+     "vo": {},
+     "docs": {}
+    },
+    {
+     "top": "Ö 3.2",
+     "title": "Prüfung Landesmedienzentrum durch den Landesrechnungshof BW",
+     "vo": {},
+     "docs": {}
+    },
+    {
+     "top": "Ö 3.3",
+     "title": "Sommerlicher Hitzeschutz an Kreisschulen",
+     "vo": {},
+     "docs": {}
+    },
+    {
+     "top": "Ö 3.4",
+     "title": "Sporthalle PMH-Schule weiteres Vorgehen",
+     "vo": {},
+     "docs": {}
+    }
+   ],
+   "stamp": "2026-12-15"
+  },
+  {
+   "id": "si0056.asp?__ksinr=380",
+   "date": "2026-06-11",
+   "groups": [
+    "Sozialausschuss"
+   ],
+   "title": "Sitzung des Sozialausschusses",
+   "docs": {
+    "getfile.asp?id=19972&type=do": "Einladung öffentlich",
+    "getfile.asp?id=20071&type=do": "Kurzprotokoll öffentlich"
+   },
+   "items": [
+    {
+     "top": "Ö 1",
+     "title": "Kommunal Integrierte Sozialplanung (KIS) - Finanzielle Stabilität für die soziale Daseinsvorsorge im Landkreis - Zwischenbericht",
+     "vo": {
+      "vo0050.asp?__kvonr=1883": "034/2026"
+     },
+     "docs": {
+      "getfile.asp?id=20033&type=do": "Änderungsantrag SPD",
+      "getfile.asp?id=19864&type=do": "Vorlage SOA",
+      "getfile.asp?id=19971&type=do": "Anlage Befragungsergebnisse zu den SBGs"
+     }
+    },
+    {
+     "top": "Ö 2",
+     "title": "Bericht aus der Kommunalen Gesundheitskonferenz",
+     "vo": {
+      "vo0050.asp?__kvonr=1887": "035/2026"
+     },
+     "docs": {
+      "getfile.asp?id=19905&type=do": "Vorlage SOA"
+     }
+    }
+   ],
+   "stamp": "2026-12-15"
+  },
+  {
+   "id": "si0056.asp?__ksinr=379",
+   "date": "2026-06-11",
+   "groups": [
+    "Jugendhilfeausschuss"
+   ],
+   "title": "Sitzung des Jugendhilfeausschusses",
+   "docs": {
+    "getfile.asp?id=19963&type=do": "Einladung öffentlich",
+    "getfile.asp?id=20051&type=do": "Kurzprotokoll öffentlich"
+   },
+   "items": [
+    {
+     "top": "Ö 1",
+     "title": "Vertretungskonzept Kindertagespflege, Weiterentwicklung und Eckpunkte des überarbeiteten Konzepts",
+     "vo": {
+      "vo0050.asp?__kvonr=1874": "028/2026"
+     },
+     "docs": {
+      "getfile.asp?id=19734&type=do": "Vorlage JHA",
+      "getfile.asp?id=19842&type=do": "Entwurf Vertretungskonzept Kindertagespflege",
+      "getfile.asp?id=20074&type=do": "TOP 1 JHA 11.06.2026 PPP Vertretungskonzept in der Kindertagespflege"
+     }
+    },
+    {
+     "top": "Ö 2",
+     "title": "Entwicklungen in der Kinder- und Jugendpsychiatrie",
+     "vo": {
+      "vo0050.asp?__kvonr=1871": "026/2026"
+     },
+     "docs": {
+      "getfile.asp?id=19529&type=do": "Vorlage JHA",
+      "getfile.asp?id=19970&type=do": "Psychiatrieplan 2018-2027"
+     }
+    },
+    {
+     "top": "Ö 3",
+     "title": "Verschiedenes",
+     "vo": {},
+     "docs": {}
+    },
+    {
+     "top": "Ö 3.1",
+     "title": "Hinweis zur Vorlage Kommunal Integrierte Sozialplanung (KIS) - Finanzielle Stabilität für die soziale Daseinsvorsorge im Landkreis – Zwischenbericht im Sozialausschuss.",
+     "vo": {},
+     "docs": {}
+    }
+   ],
+   "stamp": "2026-12-15"
+  },
+  {
+   "id": "si0056.asp?__ksinr=376",
+   "date": "2026-03-26",
+   "groups": [
+    "Kreistag"
+   ],
+   "title": "Sitzung des Kreistags",
+   "docs": {
+    "getfile.asp?id=19638&type=do": "Einladung öffentlich",
+    "getfile.asp?id=19723&type=do": "Kurzprotokoll öffentlich"
+   },
+   "items": [
+    {
+     "top": "Ö 1",
+     "title": "Gedenken an verstorbene Kreisräte",
+     "vo": {},
+     "docs": {}
+    },
+    {
+     "top": "Ö 2",
+     "title": "Aufstellung eines Klimamobilitätsplans für den Landkreis Esslingen",
+     "vo": {
+      "vo0050.asp?__kvonr=1844": "007/2026"
+     },
+     "docs": {
+      "getfile.asp?id=19273&type=do": "007-2026 Aufstellung Klimamobilitätsplan",
+      "getfile.asp?id=19343&type=do": "Zeitplan für die Aufstellung eines Klimamobilitätsplans für den Landkreis Esslingen"
+     }
+    },
+    {
+     "top": "Ö 3",
+     "title": "Freilichtmuseum Beuren - Festsetzung neuer Preise",
+     "vo": {
+      "vo0050.asp?__kvonr=1865": "020/2026"
+     },
+     "docs": {
+      "getfile.asp?id=19429&type=do": "020-2026 FLM - Festsetzung neuer Preis"
+     }
+    },
+    {
+     "top": "Ö 4",
+     "title": "Verschiedenes",
+     "vo": {},
+     "docs": {}
+    },
+    {
+     "top": "Ö 4.1",
+     "title": "Deutsche Glasfaser Absage an Kommunen im Landkreis",
+     "vo": {},
+     "docs": {}
+    },
+    {
+     "top": "Ö 4.2",
+     "title": "Demokratiekonferenz",
+     "vo": {},
+     "docs": {}
+    }
+   ],
+   "stamp": "2026-12-15"
+  },
+  {
+   "id": "si0056.asp?__ksinr=375",
+   "date": "2026-03-19",
+   "groups": [
+    "Verwaltungs- und Finanzausschuss"
+   ],
+   "title": "Sitzung des Verwaltungs- und Finanzausschusses",
+   "docs": {
+    "getfile.asp?id=19508&type=do": "Einladung öffentlich",
+    "getfile.asp?id=19689&type=do": "Kurzprotokoll öffentlich"
+   },
+   "items": [
+    {
+     "top": "Ö 1",
+     "title": "Bekanntgabe von Beschlüssen aus nichtöffentlicher Sitzung",
+     "vo": {},
+     "docs": {}
+    },
+    {
+     "top": "Ö 2",
+     "title": "Wohnen im Landkreis Esslingen – Überblick, Handlungsansätze und weiteres Vorgehen",
+     "vo": {
+      "vo0050.asp?__kvonr=1870": "025/2026"
+     },
+     "docs": {
+      "getfile.asp?id=19547&type=do": "Vorlage"
+     }
+    },
+    {
+     "top": "Ö 3",
+     "title": "Anpassung des VVS-Gemeinschaftstarifs an die Kostenentwicklung zum 01.09.2026",
+     "vo": {
+      "vo0050.asp?__kvonr=1867": "022/2026"
+     },
+     "docs": {
+      "getfile.asp?id=19446&type=do": "022-2026 Anpassung VVS-Gemeinschaftstarif ab 01.09.2026",
+      "getfile.asp?id=19451&type=do": "Anlage 1 Zeitplan Tarifanpassung",
+      "getfile.asp?id=19452&type=do": "Anlage 2 Tarifanpassungen Verbünde",
+      "getfile.asp?id=19453&type=do": "Anlage 3 Tarifpositionen"
+     }
+    },
+    {
+     "top": "Ö 4",
+     "title": "Aufstellung eines Klimamobilitätsplans für den Landkreis Esslingen",
+     "vo": {
+      "vo0050.asp?__kvonr=1844": "007/2026"
+     },
+     "docs": {
+      "getfile.asp?id=19273&type=do": "007-2026 Aufstellung Klimamobilitätsplan",
+      "getfile.asp?id=19343&type=do": "Zeitplan für die Aufstellung eines Klimamobilitätsplans für den Landkreis Esslingen"
+     }
+    },
+    {
+     "top": "Ö 5",
+     "title": "Bericht über die Geldanlagen der Kreiskasse vom 01.01.2025 bis 31.12.2025",
+     "vo": {
+      "vo0050.asp?__kvonr=1861": "016/2026"
+     },
+     "docs": {
+      "getfile.asp?id=19423&type=do": "016-2026 Bericht über die Geldanlagen",
+      "getfile.asp?id=19472&type=do": "Verzeichnis der Geldanlagen"
+     }
+    },
+    {
+     "top": "Ö 6",
+     "title": "Annahme von Spenden",
+     "vo": {
+      "vo0050.asp?__kvonr=1862": "017/2026"
+     },
+     "docs": {
+      "getfile.asp?id=19515&type=do": "Vorlage"
+     }
+    },
+    {
+     "top": "Ö 7",
+     "title": "Verschiedenes",
+     "vo": {},
+     "docs": {}
+    },
+    {
+     "top": "Ö 7.1",
+     "title": "Haushaltserlass 2026",
+     "vo": {},
+     "docs": {}
+    },
+    {
+     "top": "Ö 7.2",
+     "title": "Information zum Antrag der Fraktion Die Linke: Digitale Souveränität im Landkreis Esslingen",
+     "vo": {},
+     "docs": {}
+    }
+   ],
+   "stamp": "2026-12-15"
+  },
+  {
+   "id": "si0056.asp?__ksinr=371",
+   "date": "2026-03-05",
+   "groups": [
+    "Kultur- und Schulausschuss"
+   ],
+   "title": "Sitzung des Kultur- und Schulausschusses",
+   "docs": {
+    "getfile.asp?id=19475&type=do": "Einladung öffentlich",
+    "getfile.asp?id=19585&type=do": "Kurzprotokoll öffentlich"
+   },
+   "items": [
+    {
+     "top": "Ö 1",
+     "title": "Stipendiatenförderung des Landkreises Esslingen - Auswahl der Stipendiaten 2026-2028",
+     "vo": {
+      "vo0050.asp?__kvonr=1864": "019/2026"
+     },
+     "docs": {
+      "getfile.asp?id=19430&type=do": "019-2026 Stipendiatenfördrung",
+      "getfile.asp?id=19440&type=do": "Anlage 1 - Liste der Stipendiaten 1992 - 2028",
+      "getfile.asp?id=19435&type=do": "Anlage 2 Portfolioauszüge der 12. Stipendiatengeneration"
+     }
+    },
+    {
+     "top": "Ö 2",
+     "title": "Bekräftigung der Partnerschaft mit dem Landkreis Pruszków in Polen",
+     "vo": {
+      "vo0050.asp?__kvonr=1863": "018/2026"
+     },
+     "docs": {
+      "getfile.asp?id=19431&type=do": "018-2026 Partnerschaft Polen",
+      "getfile.asp?id=19477&type=do": "Partnerschaftsvertrag 2026"
+     }
+    },
+    {
+     "top": "Ö 3",
+     "title": "Schülerzahlen in der Trägerschaft des Landkreises Esslingen 2025/2026",
+     "vo": {
+      "vo0050.asp?__kvonr=1854": "010/2026"
+     },
+     "docs": {
+      "getfile.asp?id=19360&type=do": "010-2026 Schülerzahlen",
+      "getfile.asp?id=19365&type=do": "Schulstatistik 25 26 Anlage 1",
+      "getfile.asp?id=19366&type=do": "Schulstatistik 25 26 Anlage 2",
+      "getfile.asp?id=19367&type=do": "Schulstatistik 25 26 Anlage 3"
+     }
+    },
+    {
+     "top": "Ö 4",
+     "title": "Verschiedenes",
+     "vo": {},
+     "docs": {}
+    },
+    {
+     "top": "Ö 4.1",
+     "title": "Geschäftsführende Schulleitung für die SBBZ im Landkreis",
+     "vo": {},
+     "docs": {}
+    },
+    {
+     "top": "Ö 4.2",
+     "title": "Verlängerung Bestellung der Leitung des Kreismedienzentrums, Hr. Keil",
+     "vo": {},
+     "docs": {}
+    }
+   ],
+   "stamp": "2026-12-15"
+  },
+  {
+   "id": "si0056.asp?__ksinr=372",
+   "date": "2026-03-05",
+   "groups": [
+    "Ausschuss für Technik und Umwelt - gleichzeitig Betriebsausschuss"
+   ],
+   "title": "Sitzung des Ausschusses für Technik und Umwelt - gleichzeitig Betriebsausschuss",
+   "docs": {
+    "getfile.asp?id=19473&type=do": "Einladung öffentlich",
+    "getfile.asp?id=19617&type=do": "Kurzprotokoll öffentlich"
+   },
+   "items": [
+    {
+     "top": "Ö 1",
+     "title": "Bericht der Obst- und Gartenbauberatung für das Jahr 2025",
+     "vo": {
+      "vo0050.asp?__kvonr=1845": "008/2026"
+     },
+     "docs": {
+      "getfile.asp?id=19297&type=do": "008-2026 Bericht Obst- und Gartenbauberatung 2025",
+      "getfile.asp?id=19329&type=do": "Projektbericht Streuobst 2025"
+     }
+    },
+    {
+     "top": "Ö 2",
+     "title": "K 1250, Dettingen - Kirchheim-NabernFahrbahnsanierung 2026",
+     "vo": {
+      "vo0050.asp?__kvonr=1843": "006/2026"
+     },
+     "docs": {
+      "getfile.asp?id=19263&type=do": "006-2026 K 1250 Dettingen-Kirchheim",
+      "getfile.asp?id=19269&type=do": "Projektdatenblatt K1250 Dettingen - Kirchheim-Nabern"
+     }
+    },
+    {
+     "top": "Ö 3",
+     "title": "Verschiedenes",
+     "vo": {},
+     "docs": {}
+    },
+    {
+     "top": "Ö 3.1",
+     "title": "Aktuelle Entwicklungen EEA",
+     "vo": {},
+     "docs": {}
+    },
+    {
+     "top": "Ö 4",
+     "title": "Bekanntgabe von Beschlüssen aus nichtöffentlicher Sitzung",
+     "vo": {},
+     "docs": {}
+    },
+    {
+     "top": "Ö 5",
+     "title": "Öffentlichkeitsarbeit und Kundenberatung- Jahresbericht 2025",
+     "vo": {
+      "vo0050.asp?__kvonr=1860": "015/2026"
+     },
+     "docs": {
+      "getfile.asp?id=19407&type=do": "015-2026 Bericht AWB ÖA und Kundenberatung",
+      "getfile.asp?id=19421&type=do": "Jahresbericht Öffentlichkeitsarbeit und Kundenberatung 2025"
+     }
+    },
+    {
+     "top": "Ö 6",
+     "title": "Abfallzahlen- Bericht 2025",
+     "vo": {
+      "vo0050.asp?__kvonr=1853": "009/2026"
+     },
+     "docs": {}
+    },
+    {
+     "top": "Ö 7",
+     "title": "Neue Benutzungsordnung für die Abfallentsorgungsanlagen",
+     "vo": {
+      "vo0050.asp?__kvonr=1857": "012/2026"
+     },
+     "docs": {
+      "getfile.asp?id=19383&type=do": "012-2026 Benutzungsordnung",
+      "getfile.asp?id=19422&type=do": "Benutzungsordnung für die Abfallentsorgungsanlagen"
+     }
+    },
+    {
+     "top": "Ö 8",
+     "title": "Fotovoltaik- Bericht 2025 des Abfallwirtschaftsbetriebs",
+     "vo": {
+      "vo0050.asp?__kvonr=1842": "005/2026"
+     },
+     "docs": {
+      "getfile.asp?id=19233&type=do": "005-2026 Fotovoltaik - Bericht 2025 des AWB"
+     }
+    },
+    {
+     "top": "Ö 9",
+     "title": "Bericht über die Geldanlagen des AWB vom 01.07.2025 bis 31.12.2025",
+     "vo": {
+      "vo0050.asp?__kvonr=1841": "004/2026"
+     },
+     "docs": {
+      "getfile.asp?id=19226&type=do": "004-2025 Bericht über die Geldanlagen des AWB vom 01.07 bis 31.12.2025",
+      "getfile.asp?id=19232&type=do": "Verzeichnis der Geldanlagen"
+     }
+    },
+    {
+     "top": "Ö 10",
+     "title": "Verschiedenes",
+     "vo": {},
+     "docs": {}
+    },
+    {
+     "top": "Ö 10.1",
+     "title": "Anträge",
+     "vo": {},
+     "docs": {}
+    }
+   ],
+   "stamp": "2026-12-15"
+  },
+  {
+   "id": "si0056.asp?__ksinr=369",
+   "date": "2026-02-26",
+   "groups": [
+    "Sozialausschuss"
+   ],
+   "title": "Sitzung des Sozialausschusses",
+   "docs": {
+    "getfile.asp?id=19420&type=do": "Einladung öffentlich",
+    "getfile.asp?id=19506&type=do": "Kurzprotokoll öffentlich"
+   },
+   "items": [
+    {
+     "top": "Ö 1",
+     "title": "Mietobergrenzen - Angemessenheit der Kosten der Unterkunft (KdU) im SGB II und SGB XII",
+     "vo": {
+      "vo0050.asp?__kvonr=1838": "001/2026"
+     },
+     "docs": {
+      "getfile.asp?id=19249&type=do": "001-2026 MOG",
+      "getfile.asp?id=19275&type=do": "Anlage 1 Gutachten zur Festlegung der Angemessenheitsgrenzen der KdU",
+      "getfile.asp?id=19296&type=do": "Anlage 2 MOG - bruttokalt 01.08.2023 und 01.03.2026"
+     }
+    },
+    {
+     "top": "Ö 2",
+     "title": "Verschiedenes",
+     "vo": {},
+     "docs": {}
+    },
+    {
+     "top": "Ö 2.1",
+     "title": "Verschiedenes - Sachstand Frauen und Kinderschutzhaus",
+     "vo": {},
+     "docs": {}
+    },
+    {
+     "top": "Ö 2.2",
+     "title": "Verschiedenes - Weiteres Vorgehen KIS",
+     "vo": {},
+     "docs": {}
+    },
+    {
+     "top": "Ö 2.3",
+     "title": "Verschiedenes - Auswirkungen Kürzungen Integrationskurse",
+     "vo": {},
+     "docs": {}
+    }
+   ],
+   "stamp": "2026-12-15"
+  },
+  {
+   "id": "si0056.asp?__ksinr=368",
+   "date": "2026-02-26",
+   "groups": [
+    "Jugendhilfeausschuss"
+   ],
+   "title": "Sitzung des Jugendhilfeausschusses",
+   "docs": {
+    "getfile.asp?id=19419&type=do": "Einladung öffentlich",
+    "getfile.asp?id=19487&type=do": "Kurzprotokoll öffentlich"
+   },
+   "items": [
+    {
+     "top": "Ö 1",
+     "title": "Jugend engagiert sich! - Bericht",
+     "vo": {
+      "vo0050.asp?__kvonr=1839": "002/2026"
+     },
+     "docs": {
+      "getfile.asp?id=19213&type=do": "002-2026 Jugend engagiert sich",
+      "getfile.asp?id=19218&type=do": "Anlage 1: Ergebnisse der Jugendkonferenz 2025",
+      "getfile.asp?id=19220&type=do": "Anlage 2: Studie Jugendbeteiligung 2023 bf"
+     }
+    },
+    {
+     "top": "Ö 2",
+     "title": "Kreisjugendring Esslingen e. V. - Bericht der Geschäftsführung",
+     "vo": {
+      "vo0050.asp?__kvonr=1840": "003/2026"
+     },
+     "docs": {
+      "getfile.asp?id=19221&type=do": "003-2026 KJR Esslingen e. V.",
+      "getfile.asp?id=19465&type=do": "Praesentation Jugendhilfeausschuss KJR 26 02 2026"
+     }
+    }
+   ],
+   "stamp": "2026-12-15"
+  }
+ ],
+ "date": "2026-12-15"
+}

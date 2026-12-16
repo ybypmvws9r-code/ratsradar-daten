@@ -8,6 +8,9 @@ ft=Path(sys.argv[3])
 info=json.loads((ft/'status.json').read_text())
 m=json.loads((src/'index.json').read_text())
 files=[src/'index.json',src/m['analysis']['file'],*(src/x['file'] for x in m['files']),ft/'status.json',ft/info['records']]
+county=ft/'kreis.json'
+if not county.exists():county=out.parent/'kreis.json'
+if county.exists():files.append(county)
 extra=ft/'external.json'
 if extra.exists():
  files.append(extra)
