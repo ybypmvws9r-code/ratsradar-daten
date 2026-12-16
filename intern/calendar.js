@@ -1,4 +1,4 @@
-function startCalendar(meetings,sources,data,budgets,labels){
+function startCalendar(meetings,sources,data,budgets,labels,authors){
  const el=id=>document.getElementById(id)
  const root=document.createElement('section'),tab=document.createElement('button')
  root.id='session12';root.hidden=true;tab.id='sessionTab';tab.textContent='Sitzungsradar'
@@ -21,8 +21,8 @@ function startCalendar(meetings,sources,data,budgets,labels){
  const finance=/haushalt|wirtschaftsplan|gebühr|kosten|finanz|vergabe|zuschuss|kredit|jahresrechnung|investition|auftragswert|entgelt/i
  const tokens=t=>[...new Set((t.toLowerCase().match(/[a-zäöüß]{4,}/g)||[]).filter(w=>!['eine','einer','über','durch','unter','zwischen','gemeinde','stadt','beschluss','beschlussfassung','vorstellung','aktueller','planungsstand','änderung','jahre','neuen','sitzung','beratung','antrag','sowie'].includes(w)))]
  let docs,weight
- function compare(title,c){
-  if(routine.test(title))return ''
+ function matches(title,c,day){
+  if(routine.test(title))return []
   const q=tokens(title),k=code(title)
   if(!docs){
    const counts=new Map()
@@ -36,13 +36,16 @@ function startCalendar(meetings,sources,data,budgets,labels){
   const norm=Math.sqrt(q.reduce((s,w)=>s+weight(w),0)),best=new Map()
   for(const d of docs){
    const r=d.r
-   if(r[0]===c||k&&d.k!==k)continue
+   if(r[8]>=day||r[0]===c||k&&d.k!==k)continue
    const common=q.filter(w=>d.words.includes(w))
    if(common.length<2||!common.some(w=>w.length>=8))continue
    const score=common.reduce((s,w)=>s+weight(w),0)/(norm*d.norm)
    if(score>=.32&&score>(best.get(r[0])?.score||0))best.set(r[0],{score,r})
   }
-  const hits=[...best.values()].sort((a,b)=>b.score-a.score).slice(0,3)
+  return [...best.values()].sort((a,b)=>b.score-a.score).slice(0,3)
+ }
+ function compare(title,c,day){
+  const hits=matches(title,c,day)
   return hits.length?'<h4>Ähnliche Beratungen</h4>'+hits.map(({r})=>`<p>${link(r[5],r[0]+' · '+fmt(r[8])+' · '+r[3])}</p>`).join(''):''
  }
  function plan(t,c){
@@ -84,6 +87,98 @@ function startCalendar(meetings,sources,data,budgets,labels){
    if(target===m.url)requestAnimationFrame(()=>block.scrollIntoView({block:'start'}))
   }
  }
+ // Produce evidence-backed sections independently from the compact view.
+ function brief(m,c){
+  const formal=/^(?:einwohnerfragestunde|bürgerfragestunde|begrüßung|bekanntgab|bekanntmachung nicht|verschiedenes|anfragen$|genehmigung (der |des )?(niederschrift|protokoll)|bauangelegenheiten$|annahme von spenden|genehmigung zur annahme von spenden|feststellung der beschlussfähigkeit)/i
+  const topics=[
+   [/gebührenkalkulation.*abwasser|abwassergebühr/i,'die Abwassergebühren'],
+   [/wirtschaftsplan.*klinik/i,'die Wirtschaftsplanung des Klinikums'],
+   [/wirtschaftsplan.*wasser/i,'der Wirtschaftsplan der Wasserversorgung'],
+   [/jahresrechnung|jahresabschluss/i,'der Jahresabschluss'],
+   [/haushalt/i,'die Haushaltsplanung'],[/bebauungspl/i,'die Bauleitplanung'],
+   [/buswartehäuschen/i,'die Buswartehäuschen'],[/gebühr/i,'die Gebührenregelung'],
+   [/sporthalle/i,'die Sporthalle'],[/schule/i,'die Schulen'],[/kiga|kindergarten|kita\b/i,'die Kinderbetreuung'],
+   [/feuerwehr/i,'die Feuerwehr'],[/radverkehr|radweg/i,'der Radverkehr']]
+  const clauses=[
+   [/gebührenkalkulation.*abwasser.*beschlussfassung/i,'die Festsetzung der Abwassergebühren'],
+   [/bebauungsplan.*satzungsbeschluss/i,'der Satzungsbeschluss zum Bebauungsplan'],
+   [/buswartehäuschen.*vergabe/i,'die Vergabe für Buswartehäuschen'],
+   [/ersatzneubau.*kiga.*planungsstand/i,'der Planungsstand für den Ersatzneubau des Kindergartens'],
+   [/wirtschaftsplan.*wasser.*einbringung/i,'die Einbringung des Wirtschaftsplans für die Wasserversorgung'],
+   [/haushalt.*einbringung.*entwurf/i,'die Einbringung des Haushaltsentwurfs'],
+   [/jahresabschluss.*pflegeheim|pflegeheim.*jahresabschluss/i,'der Jahresabschluss der städtischen Pflegeheime'],
+   [/klinik.*jahresabschluss/i,'der Jahresabschluss des Klinikums']]
+  const list=new Intl.ListFormat('de')
+  const rows=m.items.map((x,i)=>({x,i,t:x[1],nr:x[0],ref:x[5],fact:m.facts?.[x[0]],tag:topics.find(([re])=>re.test(x[1]))?.[1],phrase:clauses.find(([re])=>re.test(x[1]))?.[1]})).filter(r=>!formal.test(r.t))
+  const jump=(r,t='TOP '+r.nr)=>`<button type="button" class="rrJump" data-index="${r.i}">${esc(t.replace(/\.$/,''))}</button>`
+  const sections=[]
+  const tags=new Map()
+  for(const r of rows)if(r.tag&&!tags.has(r.tag))tags.set(r.tag,r)
+  const points=[...tags.values()].slice(0,4)
+  const agenda=points.map(r=>(r.phrase||r.tag)+' ('+jump(r)+')')
+  const tense=m.day<today?'stand':'steht'
+  const sentence=parts=>'Auf der Tagesordnung '+(parts.length===1?tense:m.day<today?'standen':'stehen')+' '+list.format(parts)+'.'
+  const headline=r=>{
+   const title=r.t.split(/\s+[-–]\s+/)[0].replace(/[„“”"]/g,'')
+   return '„'+esc(title.length>120?title.slice(0,120).replace(/\s+\S*$/,'')+'…':title)+'“ ('+jump(r)+')'
+  }
+  if(agenda.length)sections.push(sentence(agenda))
+  else if(rows.length)sections.push(sentence(rows.slice(0,3).map(headline)))
+  else sections.push('Aus den veröffentlichten Titeln lässt sich kein weiterer Schwerpunkt ableiten.')
+  const main=rows.filter(r=>r.phrase&&!points.includes(r)).slice(0,2)
+  if(main.length)sections.push('Außerdem '+(m.day<today?'ging':'geht')+' es um '+list.format(main.map(r=>r.phrase.replace(/^der /,'den ')+' ('+jump(r)+')'))+'.')
+  const decisions=rows.filter(r=>points.length&&!r.phrase&&!r.fact&&/beschluss|vergabe|satzung|genehmigung/i.test(r.t)&&!points.includes(r)&&!/^antrag/i.test(r.t)).slice(0,2)
+  if(decisions.length)sections.push('Als mögliche Entscheidung'+(decisions.length>1?'en sind':' ist')+' '+list.format(decisions.map(headline))+' erkennbar.')
+  const amounts=rows.flatMap(r=>{
+   const amount=r.t.match(/(?<![\d.,])\b\d+(?:\.\d{3})*(?:,\d{1,2})?\s*(?:(?:Mio\.|Tsd\.)\s*)?(?:€|Euro\b|EUR\b)/i)
+   return r.fact?.budget?[jump(r)+' nennt im Protokoll ein Gesamtbudget von '+esc(r.fact.budget)+' Euro.']:amount?[jump(r)+' nennt im Titel einen Betrag von '+esc(amount[0])+'.']:[]
+  })
+  if(amounts.length)sections.push(amounts.slice(0,3).join(' '))
+  const groupsFound=new Map()
+  for(const r of rows){const k=code(r.t);if(k&&labels[k]&&budgets.find(b=>b.name===c)?.values[k])groupsFound.set(k,r)}
+  if(groupsFound.size)sections.push('Zum Abgleich mit dem Haushalt 2026 '+(groupsFound.size===1?'passt die Produktgruppe ':'passen die Produktgruppen ')+list.format([...groupsFound].slice(0,3).map(([k,r])=>jump(r,labels[k]+' ('+k+')')))+'. Die Planwerte gelten jeweils für die gesamte Produktgruppe.')
+  const motions=[],previous=[],similar=[]
+  for(const r of rows){
+   const same=data.filter(d=>d[0]===c&&((r.ref&&d[2]===r.ref)||d[3]===r.t))
+   const named=same.find(d=>authors.get(d)?.names?.length&&['Titel','Dokumenttyp'].includes(authors.get(d).evidence)&&/antrag/i.test(d[1]+' '+d[3]))
+   if(named)motions.push('Antrag ('+esc(list.format(authors.get(named).names))+') · '+jump(r))
+   else if(/fraktionsantrag|antrag (der|von|des) .*fraktion/i.test(r.t))motions.push('Ein Fraktionsantrag ist unter '+jump(r)+' aufgeführt.')
+   const prior=all.find(p=>p.c===c&&p.day<m.day&&p.items?.some(y=>r.ref&&y[5]===r.ref))
+   if(prior)previous.push('Die Vorlage zu '+jump(r)+' stand bereits am '+link(prior.url,fmt(prior.day))+' auf der Tagesordnung ('+esc(prior.body)+').')
+   if(r.tag&&similar.length<2){
+    const hit=matches(r.t,c,m.day).find(({r:d,score})=>score>=.41&&topics.find(([re])=>re.test(d[3]))?.[1]===r.tag)
+    if(hit&&!similar.some(s=>s.includes(esc(hit.r[0]))))similar.push('Zu '+jump(r)+' gibt es einen ähnlichen Eintrag aus '+link(hit.r[5],hit.r[0]+' vom '+fmt(hit.r[8]))+'.')
+   }
+  }
+  sections.push(...motions.slice(0,2),...previous.slice(0,2),...similar)
+  const outcomes=new Map()
+  for(const r of rows)if(r.fact){
+   const key=r.fact.recommend?'Empfehlung an den Gemeinderat':'Beratungsergebnis'
+   const label=key+' · '+esc(r.fact.vote)
+   if(!outcomes.has(label))outcomes.set(label,[])
+   outcomes.get(label).push(jump(r))
+  }
+  if(outcomes.size)sections.push([...outcomes].map(([label,tops])=>label+' ('+list.format(tops)+')').join('<br>'))
+  if(m.protocol)sections.push(link(m.protocol,'Öffentliches Protokoll')+' · Für den genauen Wortlaut und weitere Ergebnisse bitte das Original prüfen.')
+  else if(m.day<today)sections.push('Kein öffentliches Protokoll verknüpft. Aus der Tagesordnung allein folgt kein Beschluss.')
+  return sections
+ }
+ function compact(m,c,view){
+  const box=document.createElement('details')
+  box.className='rrBrief'
+  box.innerHTML='<summary>Die Sitzung in Kürze</summary>'
+  box.ontoggle=()=>{
+   if(!box.open||box.childElementCount>1)return
+   box.insertAdjacentHTML('beforeend',brief(m,c).map(s=>'<p>'+s+'</p>').join('')+'<small>Regelbasiert aus öffentlichen Titeln und verfügbaren Protokollangaben erstellt. Auswahl und Themenvergleiche können unvollständig sein.</small>')
+  }
+  box.onclick=e=>{
+   const b=e.target.closest('.rrJump')
+   if(!b)return
+   const target=view.querySelectorAll('article')[Number(b.dataset.index)+1]
+   target.tabIndex=-1;target.focus({preventScroll:true});target.scrollIntoView({block:'center'})
+  }
+  view.append(box)
+ }
  function one(m,c,view){
   const items=m.items||[],n=items.filter(x=>finance.test(x[1])).length
   view.innerHTML=`<article><small>${esc(m.body)} · ${esc(c)}</small><h2>${fmt(m.day)} · ${esc(m.time||'Uhrzeit offen')}${m.time?' Uhr':''}</h2><p>${esc(m.place)}</p>
@@ -91,11 +186,12 @@ function startCalendar(meetings,sources,data,budgets,labels){
   <p>${link(m.url,'Zur Sitzung und den Unterlagen')}${m.protocol?' · '+link(m.protocol,'Öffentliches Protokoll'):''} · Stand ${fmt(m.checked)}</p>
   ${m.stale||m.checked<today?'<strong>Aktualität ungeprüft · bitte Original prüfen.</strong>':''}
   <p>${items.length?items.length+' Punkte inkl. Unterpunkten · '+n+' mit Finanzhinweis · '+items.filter(x=>x[2]).length+' mit Unterlagen':m.items?'Keine öffentlichen Punkte erfasst.':'Tagesordnung nicht ausgelesen. Bitte in der Quelle prüfen.'}</p></article>`
+  if(items.length)compact(m,c,view)
   for(const [nr,title,file,u,added,ref] of items){
    const a=document.createElement('article')
    a.innerHTML=`<small>TOP ${esc(nr)} ${esc(ref)} ${added?' · Ergänzt oder geändert · erkannt '+fmt(added):''}</small><h3>${esc(title)}</h3>
    ${finance.test(title)?'<span>Finanzhinweis</span>':''} ${/beschluss|vergabe|genehmigung/i.test(title)?'<span>Entscheidung prüfen</span>':''}
-   ${link(u,file?'Vorlage und Unterlagen':'Zum Tagesordnungspunkt')}${plan(title,c)}${compare(title,c)}`
+   ${link(u,file?'Vorlage und Unterlagen':'Zum Tagesordnungspunkt')}${plan(title,c)}${compare(title,c,m.day)}`
    view.append(a)
   }
  }

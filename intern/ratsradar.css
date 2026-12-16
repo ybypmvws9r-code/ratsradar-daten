@@ -238,3 +238,9 @@ body .rrRelated summary,#session12 .rrMeeting summary{font:650 15px/1.5 system-u
 body .rrRelated button{display:block;width:100%;text-align:left;background:#e5efeb;color:#104c49;font:500 15px/1.45 system-ui;padding:10px;border:none;border-radius:8px;margin:6px 0;white-space:normal}
 #session12 .rrMeeting article{padding:14px;margin:10px 0}
 @media(max-width:540px){#session12 .rrMeeting{padding:10px}#session12 .rrMeeting article{padding:10px}}
+#session12 .rrBrief{background:#e5f1eb;border:1px solid #c9e2d9;border-radius:14px;padding:16px;margin:12px 0;color:#163d39}
+#session12 .rrBrief summary{font-size:18px;font-weight:700}
+#session12 .rrBrief p{line-height:1.6;margin:12px 0}
+#session12 .rrBrief .rrJump{display:inline;padding:0;margin:0;text-decoration:underline;text-underline-offset:3px;color:#075b50;font:inherit;font-weight:650;background:none}
+#session12 .rrBrief small{font-weight:500;letter-spacing:normal}
+#session12 article:focus{outline:2px solid #147568;outline-offset:2px}

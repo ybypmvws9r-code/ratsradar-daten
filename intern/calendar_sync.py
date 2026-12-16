@@ -136,7 +136,9 @@ def collect(pair):
         try:
             if 'gremien.info' in b:grem_detail(r)
             elif 'ris-portal.de' in b:ris_detail(r,html.fromstring(fetch(l)))
-            elif c=='Esslingen am Neckar':ess_detail(r,html.fromstring(fetch(l)))
+            elif c=='Esslingen am Neckar':
+                ess_detail(r,html.fromstring(fetch(l)))
+                add_protocol(r)
             result[l]=merge(old.get(l),r)
         except Exception as e:
             result[l]=dict(old.get(l,merge(None,r)),stale=True)
@@ -147,3 +149,36 @@ def collect(pair):
 def run(old):
     with concurrent.futures.ThreadPoolExecutor(4) as pool:
         return dict(zip(sources,pool.map(collect,[(c,old.get(c,{ })) for c in sources])))
+
+def protocol_facts(r,raw):
+    """Match only the public minutes section and a single unambiguous vote."""
+    date=dt.date.fromisoformat(r['day']).strftime('%d.%m.%Y')
+    if 'Beschlussprotokoll (öffentlich)' not in raw[:180] or date not in raw[:200]:return {}
+    section=re.split(r'Beschlussprotokoll\s*[–-]\s*Öffentliche Sitzung',raw,maxsplit=1)
+    if len(section)!=2:return {}
+    parts=re.split(r'(?m)^\s*Tagesordnungspunkt[ \t]+',section[1])[1:]
+    facts={}
+    for x in r.get('items') or []:
+        if len(x)<6 or not x[5]:continue
+        matched=[p for p in parts if p.splitlines()[0].split()==[x[0],x[5]]]
+        if len(matched)!=1:continue
+        p=matched[0]
+        if p.count('Beratungsergebnis:')!=1:continue
+        line=p.split('Beratungsergebnis:')[1].strip().split('\n')[0].strip()
+        if not re.fullmatch(r'(?:Einstimmig|Mehrheitlich (?:abgelehnt|angenommen)|Zur Kenntnis genommen)',line):continue
+        fact={'vote':line,'recommend':bool(re.search(r'Dem Gemeinderat wird empfohlen',p,re.I))}
+        budget=re.findall(r'Gesamtbudget für das Vorhaben in Höhe von ([0-9.]+(?:,\d{2})?) (?:Euro|EUR|€)',p)
+        if len(budget)==1:fact['budget']=budget[0]
+        facts[x[0]]=fact
+    return facts
+
+def add_protocol(r):
+    link=r.get('protocol','')
+    if not link.startswith('https://ris.esslingen.de/sdnetrim/') or not link.endswith('.pdf'):return
+    try:
+        pdf=subprocess.check_output(['curl','-fsS','--max-time','12','--max-filesize','8000000',link],timeout=15)
+        if not pdf.startswith(b'%PDF'):return
+        raw=subprocess.check_output(['pdftotext','-layout','-','-'],input=pdf,timeout=12).decode()
+        r['facts']=protocol_facts(r,raw)
+    except (OSError,ValueError,subprocess.SubprocessError):
+        print('Protokoll nur als Link verfügbar',r['day'])
