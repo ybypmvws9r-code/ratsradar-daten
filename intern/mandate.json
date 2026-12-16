@@ -1,0 +1,814 @@
+{
+ "Aichwald": {
+  "url": "https://ris.aichwald.de/buergerinfo/gr0040.php",
+  "fr": null,
+  "g": {
+   "Planungsbeirat": null,
+   "Gemeinderat": 19,
+   "Technischer Ausschuss": null,
+   "Verwaltungsausschuss": null,
+   "Ältestenrat": null,
+   "Jugendhausbeirat": null,
+   "Kulturbeirat": null,
+   "Planungsbeirat Fuchsbühl": null,
+   "Schulbeirat": null,
+   "Umweltrat": null,
+   "Jugendmusikschule": null,
+   "Landeswasserversorgung": null,
+   "Verkehrsschau": null
+  },
+  "f": {},
+  "s": {
+   "CDU": 7,
+   "FW": 6,
+   "SPD": 3,
+   "Grüne": 2
+  },
+  "a": {},
+  "note": "Aktuelle Mitgliedschaft laut Gremium. Eine frühere FDP-Zugehörigkeit wird bei FW gezählt.",
+  "stamp": "16.12.2026",
+  "kind": "Standbild"
+ },
+ "Altbach": {
+  "url": "https://altbach.ris-portal.de/gremien",
+  "fr": "https://altbach.ris-portal.de/fraktionen",
+  "g": {
+   "Gemeinderat": 19,
+   "Verwaltungsausschuss": 10,
+   "Technischer und Umweltausschuss": 10,
+   "Kindergartenausschuss": 4
+  },
+  "f": {
+   "UWV": 7,
+   "CDU": 6,
+   "SPD": 5
+  },
+  "s": {
+   "SPD": 5,
+   "CDU": 6,
+   "UWV": 7
+  },
+  "a": {
+   "Verwaltungsausschuss": {
+    "SPD": 2,
+    "CDU": 3,
+    "UWV": 4
+   },
+   "Technischer und Umweltausschuss": {
+    "SPD": 3,
+    "UWV": 3,
+    "CDU": 3
+   },
+   "Kindergartenausschuss": {
+    "SPD": 1,
+    "CDU": 1,
+    "UWV": 1
+   }
+  },
+  "note": "",
+  "stamp": "16.12.2026",
+  "kind": "ris"
+ },
+ "Altdorf": {
+  "url": "https://gemeinde-altdorf.ris-portal.de/gremien",
+  "fr": null,
+  "g": {
+   "Gemeinderat": 11
+  },
+  "f": {},
+  "s": {},
+  "a": {},
+  "note": "",
+  "stamp": "16.12.2026",
+  "kind": "ris"
+ },
+ "Altenriet": {
+  "url": "https://www.altenriet.de/rathaus-service/gemeinderat/das-gremium",
+  "fr": null,
+  "g": {},
+  "f": {
+   "Altenrieter Liste": null,
+   "\"WIR für Altenriet\"": null,
+   "mitdenken - mitgestalten - Freie Wählergemeinschaft": null,
+   "Zukunft Altenriet, Unabhängige Bürger und SPD": null
+  },
+  "s": {},
+  "a": {},
+  "note": "",
+  "stamp": "16.12.2026",
+  "kind": "Standbild"
+ },
+ "Bempflingen": {
+  "url": "https://bempflingen.ris-portal.de/gremien",
+  "fr": "https://bempflingen.ris-portal.de/fraktionen",
+  "g": {
+   "Gemeinderat": 15,
+   "Bauausschuss": 7,
+   "Workshop Kindergarten": 3,
+   "Kindergarten-, Schul- und Sozialausschuss": 3,
+   "Zweckverband": 8,
+   "Umlegungsausschuss Obere Au II": 7
+  },
+  "f": {
+   "Freie Wählervereinigung": 9,
+   "Unabhängige Bürger": 5
+  },
+  "s": {
+   "FWV": 9,
+   "UB": 5
+  },
+  "a": {
+   "Bauausschuss": {
+    "FWV": 4,
+    "UB": 2
+   },
+   "Workshop Kindergarten": {
+    "FWV": 1,
+    "UB": 1
+   },
+   "Kindergarten-, Schul- und Sozialausschuss": {
+    "UB": 1,
+    "FWV": 1
+   }
+  },
+  "note": "",
+  "stamp": "16.12.2026",
+  "kind": "ris"
+ },
+ "Beuren": {
+  "url": "https://beuren.ris-portal.de/web/ratsinformation/gremien",
+  "fr": "https://beuren.ris-portal.de/web/ratsinformation/fraktionen",
+  "g": {
+   "Gemeinderat": 15
+  },
+  "f": {
+   "FW": 8,
+   "CDU": 5,
+   "SPD": 1
+  },
+  "s": {
+   "FW": 8,
+   "SPD": 1,
+   "CDU": 5
+  },
+  "a": {},
+  "note": "",
+  "stamp": "16.12.2026",
+  "kind": "ris"
+ },
+ "Bissingen an der Teck": {
+  "url": "https://bissingen-teck.ris-portal.de/gremien",
+  "fr": "https://bissingen-teck.ris-portal.de/fraktionen",
+  "g": {
+   "Gemeinderat": 15
+  },
+  "f": {
+   "FWV": 7,
+   "UWV": 8
+  },
+  "s": {
+   "UWV": 8,
+   "FWV": 6
+  },
+  "a": {},
+  "note": "",
+  "stamp": "16.12.2026",
+  "kind": "ris"
+ },
+ "Denkendorf": {
+  "url": "https://denkendorf.ris-portal.de/gremien",
+  "fr": "https://denkendorf.ris-portal.de/fraktionen",
+  "g": {
+   "Gemeinderat": 19,
+   "Ausschuss für Technik und Umwelt": 9
+  },
+  "f": {
+   "CDU": 6,
+   "FWV": 8
+  },
+  "s": {
+   "CDU": 6,
+   "FWV": 8
+  },
+  "a": {
+   "Ausschuss für Technik und Umwelt": {
+    "CDU": 2,
+    "FWV": 4
+   }
+  },
+  "note": "",
+  "stamp": "16.12.2026",
+  "kind": "ris"
+ },
+ "Erkenbrechtsweiler": {
+  "url": "https://erkenbrechtsweiler.ris-portal.de/gremien",
+  "fr": "https://erkenbrechtsweiler.ris-portal.de/fraktionen",
+  "g": {
+   "Gemeinderat": 11
+  },
+  "f": {
+   "Bürgerliche Wählervereinigung": 5,
+   "Unabhängige Bürgerliste": 4,
+   "Bündnis 90 / Die Grünen": 1
+  },
+  "s": {
+   "Bürgerliche Wählervereinigung": 5,
+   "Unabhängige Bürgerliste": 4,
+   "Bündnis 90 / Die Grünen": 1
+  },
+  "a": {},
+  "note": "",
+  "stamp": "16.12.2026",
+  "kind": "ris"
+ },
+ "Esslingen am Neckar": {
+  "url": "https://ris.esslingen.de/gremien",
+  "fr": "https://ris.esslingen.de/fraktionen",
+  "g": {
+   "Gemeinderat": 41,
+   "Ausschuss für Bauen, Mobilität und Klimaschutz": 14,
+   "Ausschuss für Bildung, Erziehung und Betreuung": 25,
+   "Verwaltungsausschuss": 14,
+   "Ausschuss für Kultur, Sport und Soziales": 24,
+   "Jugendgemeinderat": 20,
+   "Aufsichtsrat der EST GmbH": 6,
+   "Aufsichtsrat der Klinikum Esslingen GmbH": 14,
+   "Aufsichtsrat ES live": 14,
+   "Aufsichtsrat Esslinger Wohnungsbau GmbH": 6,
+   "Aufsichtsrat SWE": 4,
+   "Beirat Esslingen Markt und Event GmbH": 6,
+   "Gesellschafterversammlung ES live": 1,
+   "Fachrat für Migration und Integration": 11,
+   "Klimarat": 11
+  },
+  "f": {
+   "CDU": 8,
+   "Bündnis 90/Die Grünen": 8,
+   "SPD": 6,
+   "Freie Wähler": 6,
+   "FDP/Volt": 4,
+   "Die Linke/FÜR Esslingen": 3,
+   "AfD": 3,
+   "WIR/Sportplätze erhalten": 2
+  },
+  "s": {
+   "CDU": 8,
+   "Bündnis 90/Die Grünen": 8,
+   "SPD": 6,
+   "Freie Wähler": 6,
+   "FDP/Volt": 4,
+   "Die Linke/FÜR Esslingen": 3,
+   "AfD": 3,
+   "WIR/Sportplätze erhalten": 2
+  },
+  "a": {
+   "Verwaltungsausschuss": {
+    "CDU": 3,
+    "Bündnis 90/Die Grünen": 3,
+    "SPD": 2,
+    "Freie Wähler": 2,
+    "FDP/Volt": 1,
+    "Die Linke/FÜR Esslingen": 1,
+    "AfD": 1,
+    "WIR/Sportplätze erhalten": 1
+   },
+   "Ausschuss für Bauen, Mobilität und Klimaschutz": {
+    "CDU": 3,
+    "Bündnis 90/Die Grünen": 3,
+    "SPD": 2,
+    "Freie Wähler": 2,
+    "FDP/Volt": 1,
+    "Die Linke/FÜR Esslingen": 1,
+    "AfD": 1,
+    "WIR/Sportplätze erhalten": 1
+   },
+   "Ausschuss für Bildung, Erziehung und Betreuung": {
+    "CDU": 3,
+    "Bündnis 90/Die Grünen": 3,
+    "SPD": 2,
+    "Freie Wähler": 2,
+    "FDP/Volt": 1,
+    "Die Linke/FÜR Esslingen": 2,
+    "AfD": 1,
+    "WIR/Sportplätze erhalten": 1
+   },
+   "Ausschuss für Kultur, Sport und Soziales": {
+    "CDU": 3,
+    "Bündnis 90/Die Grünen": 3,
+    "SPD": 3,
+    "Freie Wähler": 2,
+    "FDP/Volt": 2,
+    "Die Linke/FÜR Esslingen": 2,
+    "AfD": 1,
+    "WIR/Sportplätze erhalten": 1
+   }
+  },
+  "note": "",
+  "stamp": "16.12.2026",
+  "kind": "Standbild"
+ },
+ "Filderstadt": {
+  "url": "https://filderstadt.gremien.info/body?id=FISTA",
+  "fr": null,
+  "g": {
+   "AG Ziele und Kennzahlen Haushalt": 5,
+   "Arbeitsgruppe Bestattungswesen": 5,
+   "Arbeitsgruppe Gebührensatzung Kinderbetreuung": 5,
+   "Arbeitsgruppe Gesamtkonzeption Kinderbetreuung": 5,
+   "Arbeitskreis Kinderbetreuung": 8,
+   "Arbeitskreis Klimaschutz": 5,
+   "Arbeitskreis Schulen": 6,
+   "Aufsichtsrat Filderstadt Netze GmbH": 4,
+   "Aufsichtsrat Fildorado": 8,
+   "Beirat für Jugendarbeit": 12,
+   "Betriebsausschuss FILharmonie": 9,
+   "Betriebsausschuss Stadtwerke": 9,
+   "Bildungs-, Kultur- und Sozialausschuss": 12,
+   "Frauenbeirat": 27,
+   "Gemeinderat": 32,
+   "Immobilienausschuss": 9,
+   "Jugendgemeinderat": 25,
+   "Kuratorium Quartiersentwicklung": 5,
+   "Mobilitätsforum": 5,
+   "Sondergremium zur Vorbereitung der Entscheidung über die Auswahlentscheidung im Rahmen des Stromkonzessionsauswahlverfahrens": 5,
+   "Steuerungsgruppe Fairtrade": 9,
+   "Steuerungsgruppe Vielfaltskonzept": 5,
+   "Steuerungskreis Zentrales Verwaltungsgebäude": 5,
+   "Technischer Ausschuss": 12,
+   "Verbandsversammlung Abwasserverband Unteres Aichtal": 3,
+   "Verwaltungsausschuss": 12
+  },
+  "f": {
+   "CDU-Fraktion": 8,
+   "FDP-Fraktion": 3,
+   "Fraktion Freie Wähler": 12,
+   "SPD-Fraktion": 4,
+   "DIE GRÜNEN": 6
+  },
+  "s": {},
+  "a": {},
+  "note": "Gruppengrößen laut Organisationsübersicht. Die Zuordnung zum Gemeinderat ist nicht einzeln geprüft.",
+  "stamp": "16.12.2026",
+  "kind": "Standbild"
+ },
+ "Frickenhausen": {
+  "url": "https://frickenhausen.ris-portal.de/gremien",
+  "fr": "https://frickenhausen.ris-portal.de/fraktionen",
+  "g": {
+   "Gemeinderat": 20,
+   "Technischer Ausschuss": 9
+  },
+  "f": {
+   "Freie Wähler": 8,
+   "CDU": 7,
+   "SPD": 6
+  },
+  "s": {
+   "FW": 8,
+   "CDU": 7,
+   "SPD": 4
+  },
+  "a": {
+   "Technischer Ausschuss": {
+    "FW": 3,
+    "CDU": 3,
+    "SPD": 2
+   }
+  },
+  "note": "",
+  "stamp": "16.12.2026",
+  "kind": "ris"
+ },
+ "Großbettlingen": {
+  "url": "https://grossbettlingen.ris-portal.de/gremien",
+  "fr": "https://grossbettlingen.ris-portal.de/fraktionen",
+  "g": {
+   "Gemeinderat": 15,
+   "Ausschuss Forum der Generationen": 5,
+   "Kindergartenausschuss": 5
+  },
+  "f": {
+   "CDU": 3,
+   "UWV": 5,
+   "GL": 2,
+   "SPD": 1,
+   "Frauen": 3
+  },
+  "s": {
+   "Frauen": 3,
+   "UWV": 5,
+   "GL": 2,
+   "SPD": 1,
+   "CDU": 3
+  },
+  "a": {},
+  "note": "",
+  "stamp": "16.12.2026",
+  "kind": "ris"
+ },
+ "Holzmaden": {
+  "url": "https://holzmaden.ris-portal.de/gremien",
+  "fr": "https://holzmaden.ris-portal.de/fraktionen",
+  "g": {
+   "Gemeinderat": 11
+  },
+  "f": {
+   "FWV": 4,
+   "HBL": 6
+  },
+  "s": {
+   "FWV": 4,
+   "HBL": 6
+  },
+  "a": {},
+  "note": "",
+  "stamp": "16.12.2026",
+  "kind": "ris"
+ },
+ "Kohlberg": {
+  "url": "https://www.kohlberg.de/rathaus-service/gemeinderat/ausschuesse",
+  "fr": null,
+  "g": {
+   "Bauausschuss": null,
+   "Vertreter im Gemeinsamen Ausschuss der Verwaltungsgemeinschaft Neuffen": null,
+   "Vertreter in der Verbandsversammlung des Abwasserverbandes Neuffener Tal": null,
+   "Kinderausschuss": null,
+   "Kulturausschuss": null,
+   "Umlegungsausschuss": null,
+   "Ausschuss für Feuerwehrangelegenheiten": null,
+   "Haushaltsausschuss": null,
+   "Vertreter in der Verbandsversammlung des Gewerbezweckverbandes Wirtschaftsraum Nürtingen": null
+  },
+  "f": {},
+  "s": {},
+  "a": {},
+  "note": "",
+  "stamp": "16.12.2026",
+  "kind": "Standbild"
+ },
+ "Lenningen": {
+  "url": "https://meeting-mobile.de/mm/lenningen/ris_web.nsf/documentinfo_doc.xsp?documentId=BBC9420A3CFBC31FC1257F6F00567DB3&action=openDocument&foo=bar",
+  "fr": null,
+  "g": {
+   "Verwaltungs- und Finanzausschuss": null,
+   "Bauausschuss": null,
+   "Ausschuss für Bildung, Betreuung und Jugend": null,
+   "Umwelt- und Landwirtschaftsausschuss": null,
+   "Verbandsversammlung des Gemeindeverwaltungsverbandes Lenningen": null,
+   "Freunde der Partnerschaft": null
+  },
+  "f": {},
+  "s": {},
+  "a": {},
+  "note": "",
+  "stamp": "16.12.2026",
+  "kind": "Standbild"
+ },
+ "Neckartailfingen": {
+  "url": "https://neckartailfingen.ris-portal.de/gremien",
+  "fr": "https://neckartailfingen.ris-portal.de/fraktionen",
+  "g": {
+   "Gemeinderat": 15
+  },
+  "f": {
+   "FFW": 7,
+   "SPD-FB": 2,
+   "WJB/CDU": 5
+  },
+  "s": {
+   "FFW": 7,
+   "WJB/CDU": 5,
+   "SPD-FB": 2
+  },
+  "a": {},
+  "note": "",
+  "stamp": "16.12.2026",
+  "kind": "ris"
+ },
+ "Neckartenzlingen": {
+  "url": "https://neckartenzlingen.ris-portal.de/gremien",
+  "fr": "https://neckartenzlingen.ris-portal.de/fraktionen",
+  "g": {
+   "Gemeinderat": 19,
+   "Bau- und Verwaltungsausschuss": 9,
+   "Ältestenrat": 4,
+   "Schulbeirat": 5,
+   "Kindergartenausschuss": 5,
+   "Jugendhausbeirat": 2,
+   "Verkehrsausschuss": 5,
+   "Friedhofausschuss": 4,
+   "Kläranlagenausschuss": 2
+  },
+  "f": {
+   "GLN/SPD": 4,
+   "FBL": 8,
+   "JLN": 5,
+   "LaN": 1
+  },
+  "s": {
+   "JLN": 5,
+   "GLN/SPD": 4,
+   "FBL": 8,
+   "LaN": 1
+  },
+  "a": {},
+  "note": "",
+  "stamp": "16.12.2026",
+  "kind": "ris"
+ },
+ "Neidlingen": {
+  "url": "https://neidlingen.ris-portal.de/gremien",
+  "fr": null,
+  "g": {
+   "Gemeinderat": 11
+  },
+  "f": {},
+  "s": {
+   "WuB": 5,
+   "NWV": 5
+  },
+  "a": {},
+  "note": "",
+  "stamp": "16.12.2026",
+  "kind": "ris"
+ },
+ "Neuffen": {
+  "url": "https://neuffen.ris-portal.de/gremien",
+  "fr": "https://neuffen.ris-portal.de/fraktionen",
+  "g": {
+   "Gemeinderat": 21,
+   "Ortschaftsrat": 6
+  },
+  "f": {
+   "CDU": 7,
+   "FWV": 9,
+   "GRÜNE": 2,
+   "SPD": 3
+  },
+  "s": {
+   "CDU": 7,
+   "FWV": 8,
+   "GRÜNE": 2,
+   "SPD": 3
+  },
+  "a": {
+   "Ortschaftsrat": {
+    "FWV": 2,
+    "CDU": 1
+   }
+  },
+  "note": "",
+  "stamp": "16.12.2026",
+  "kind": "ris"
+ },
+ "Neuhausen a.d.F.": {
+  "url": "https://neuhausen-fildern.ris-portal.de/gremien",
+  "fr": "https://neuhausen-fildern.ris-portal.de/fraktionen",
+  "g": {
+   "Gemeinderat": 23,
+   "Verwaltungs- und Finanzausschuss": 12,
+   "Technik- und Umweltausschuss": 12,
+   "Werksausschuss": 5
+  },
+  "f": {
+   "FW": 8,
+   "CDU": 6,
+   "IGL": 4,
+   "SPD": 3
+  },
+  "s": {},
+  "a": {
+   "Verwaltungs- und Finanzausschuss": {
+    "CDU": 3,
+    "IGL": 2,
+    "FW": 4,
+    "SPD": 1
+   }
+  },
+  "note": "Die vollständige Besetzung ist nicht eindeutig zuordenbar. Angezeigt werden die gemeldeten Gruppengrößen.",
+  "stamp": "16.12.2026",
+  "kind": "ris"
+ },
+ "Nürtingen": {
+  "url": "https://nuertingen.gremien.info/body?id=N%C3%9CR",
+  "fr": null,
+  "g": {
+   "Bau-, Planungs- und Umweltausschuss": 13,
+   "Betriebsausschuss Eigenbetrieb Stadtentwicklung Nürtingen": 17,
+   "Gemeinderat": 34,
+   "Gemeinsamer Ausschuss der Verwaltungsgemeinschaft Nürtingen": 13,
+   "Kultur-, Schul- und Sozialausschuss": 13,
+   "Landwirtschaftsausschuss": 17,
+   "Verwaltungs-, Finanz- und Wirtschaftsausschuss": 12
+  },
+  "f": {
+   "Christlich Demokratische Union Deutschlands": 9,
+   "Nürtinger Liste/Grüne": 6,
+   "Freie Wähler": 7,
+   "Sozialdemokratische Partei Deutschlands": 4,
+   "NT14": 4
+  },
+  "s": {},
+  "a": {},
+  "note": "Gruppengrößen laut Organisationsübersicht. Die Zuordnung zum Gemeinderat ist nicht einzeln geprüft.",
+  "stamp": "16.12.2026",
+  "kind": "Standbild"
+ },
+ "Oberboihingen": {
+  "url": "https://oberboihingen.ris-portal.de/gremien",
+  "fr": "https://oberboihingen.ris-portal.de/fraktionen",
+  "g": {
+   "Gemeinderat": 15
+  },
+  "f": {
+   "BLO": 5,
+   "UWV": 9
+  },
+  "s": {
+   "UWV": 9,
+   "BLO": 5
+  },
+  "a": {},
+  "note": "",
+  "stamp": "16.12.2026",
+  "kind": "ris"
+ },
+ "Ohmden": {
+  "url": "https://gemeinde-ohmden.ris-portal.de/gremien",
+  "fr": "https://gemeinde-ohmden.ris-portal.de/fraktionen",
+  "g": {
+   "Gemeinderat": 10
+  },
+  "f": {
+   "Die Unabhängigen": 8,
+   "Bund freier Bürger": 0,
+   "Für Ohmden": 1
+  },
+  "s": {
+   "Die Unabhängigen": 8,
+   "Für Ohmden": 1
+  },
+  "a": {},
+  "note": "",
+  "stamp": "16.12.2026",
+  "kind": "ris"
+ },
+ "Owen": {
+  "url": "https://owen.ris-portal.de/gremien",
+  "fr": null,
+  "g": {
+   "Gemeinderat": 15
+  },
+  "f": {},
+  "s": {},
+  "a": {},
+  "note": "",
+  "stamp": "16.12.2026",
+  "kind": "ris"
+ },
+ "Plochingen": {
+  "url": "https://plochingen.gremien.info/body?id=1",
+  "fr": null,
+  "g": {
+   "Ausschuss für Bauen, Verkehr, Technik und Umwelt": 12,
+   "Ausschuss für Bauen, Verkehr, Technik und Umwelt/Werksausschuss": 12,
+   "Ausschuss für Verwaltung, Bildung und Wirtschaft": 12,
+   "Ausschuss für Verwaltung, Bildung und Wirtschaft/Betriebsausschuss": 12,
+   "Gemeinderat": 23,
+   "Haushaltsstrukturkommission": 6,
+   "Umlegungsausschusses": 5
+  },
+  "f": {
+   "CDU - Wahlgemeinschaft": 8,
+   "SPD-Fraktion": 5,
+   "Unabhängigen Liste Plochingen": 3,
+   "Bürgerliste Plochingen": 3,
+   "Offene Grüne Liste": 3
+  },
+  "s": {},
+  "a": {},
+  "note": "Gruppengrößen laut Organisationsübersicht. Die Zuordnung zum Gemeinderat ist nicht einzeln geprüft.",
+  "stamp": "16.12.2026",
+  "kind": "Standbild"
+ },
+ "Schlaitdorf": {
+  "url": "https://www.schlaitdorf.de/rathaus-und-service/Gemeindeorgane/Politische-Gruppierungen-und-Parteien",
+  "fr": null,
+  "g": {},
+  "f": {
+   "Allgemeine Wählervereinigung (AWV)": null,
+   "CDU Neckar-Erms": null,
+   "Freie Mitte Schlaitdorf (FMS)": null,
+   "Liste unabhängiger Bürger Schlaitdorf (LUBS)": null
+  },
+  "s": {},
+  "a": {},
+  "note": "",
+  "stamp": "16.12.2026",
+  "kind": "Standbild"
+ },
+ "Weilheim a. d. Teck": {
+  "url": "https://weilheim-teck.ris-portal.de/gremien",
+  "fr": "https://weilheim-teck.ris-portal.de/fraktionen",
+  "g": {
+   "Gemeinderat": 19,
+   "Umlegungsausschuss": 7,
+   "Kindergartenausschuss": 7,
+   "Gemeinsamer Ausschuss der Verwaltungsgemeinschaft Weilheim an der Teck": 14,
+   "Ortschaftsrat": 8
+  },
+  "f": {
+   "FWV": 9,
+   "UWV": 8,
+   "SBV": 6,
+   "BDF": 3
+  },
+  "s": {
+   "UWV": 6,
+   "SBV": 4,
+   "FWV": 5,
+   "BDF": 3
+  },
+  "a": {
+   "Ortschaftsrat": {
+    "UWV": 3,
+    "FWV": 3,
+    "SBV": 2
+   }
+  },
+  "note": "",
+  "stamp": "16.12.2026",
+  "kind": "ris"
+ },
+ "Wernau (Neckar)": {
+  "url": "https://wernau.ris-portal.de/gremien",
+  "fr": "https://wernau.ris-portal.de/fraktionen",
+  "g": {
+   "Ausschuss Städtepartnerschaft und Brauchtum": 4,
+   "Beirat für Bildung und Erziehung": 19,
+   "Gemeinderat": 23,
+   "Verkehrsausschuss": 8,
+   "Bäderausschuss": 7,
+   "Sozialausschuss": 8,
+   "Besichtigungsausschuss": 8,
+   "Umlegungsausschuss": 7
+  },
+  "f": {
+   "WBL": 6,
+   "CDU": 4,
+   "FWV": 4,
+   "SPD": 3,
+   "JB": 3,
+   "GRÜNE": 2
+  },
+  "s": {
+   "FWV": 4,
+   "SPD": 3,
+   "CDU": 4,
+   "GRÜNE": 2,
+   "WBL": 6,
+   "JB": 3
+  },
+  "a": {
+   "Ausschuss Städtepartnerschaft und Brauchtum": {
+    "FWV": 1
+   },
+   "Verkehrsausschuss": {
+    "FWV": 1,
+    "WBL": 2,
+    "GRÜNE": 1,
+    "CDU": 1,
+    "JB": 1
+   },
+   "Bäderausschuss": {
+    "CDU": 1,
+    "SPD": 1,
+    "WBL": 2,
+    "JB": 1,
+    "FWV": 1
+   },
+   "Sozialausschuss": {
+    "CDU": 1,
+    "GRÜNE": 1,
+    "WBL": 2,
+    "JB": 1,
+    "FWV": 1,
+    "SPD": 1
+   },
+   "Besichtigungsausschuss": {
+    "CDU": 1,
+    "GRÜNE": 1,
+    "FWV": 1,
+    "JB": 1,
+    "WBL": 2
+   },
+   "Umlegungsausschuss": {
+    "CDU": 1,
+    "JB": 1
+   }
+  },
+  "note": "",
+  "stamp": "16.12.2026",
+  "kind": "ris"
+ }
+}

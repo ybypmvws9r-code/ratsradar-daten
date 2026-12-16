@@ -11,6 +11,9 @@ files=[src/'index.json',src/m['analysis']['file'],*(src/x['file'] for x in m['fi
 county=ft/'kreis.json'
 if not county.exists():county=out.parent/'kreis.json'
 if county.exists():files.append(county)
+mac=ft/'mac.json'
+if not mac.exists():mac=out.parent/'mac.json'
+if mac.exists():files.append(mac)
 extra=ft/'external.json'
 if extra.exists():
  files.append(extra)
@@ -34,9 +37,18 @@ else:
 docs=json.loads(gzip.decompress((ft/info['records']).read_bytes()))[1]
 assert all(not d[-1] for d in docs)
 s=(app/'index.html').read_text().replace('<link rel="stylesheet" href="./rr/app.css">','<style>'+(app/'rr/app.css').read_text()+'</style>')
+s=re.sub(r'<title>RatsRadar [^<]+</title>','<title>RatsRadar 0.9.7 · Landkreis Esslingen</title>',s)
 s=s.replace('<script src="./rr/config.js"></script>','__PACK__')
 for f in ['authors','search','app','load']:
  code=(app/('rr/'+f+'.js')).read_text().replace('Version 0.8 · Datenstand','Version 0.8 · Lokal · Datenstand')
+ if f=='app':
+  mod=Path(__file__).parent
+  mandate=json.dumps(json.loads((mod/'mandate.json').read_text()),ensure_ascii=False,separators=(',',':'))
+  hook='factionRadar(data,authorMap,ordered,years,snapshot)'
+  assert code.count(hook)==1
+  code=code.replace(hook,hook+';startMandate('+mandate+')')
+  code=re.sub(r'Version 0[.]9[.][56]', 'Version 0.9.7', code)
+  code+='\n'+(mod/'mandate.js').read_text()
  if f=='load':
   code=code[:code.index('const baseURL=')]+'''const baseURL=new URL("https://offline.invalid/");
 let externalData
