@@ -37,10 +37,10 @@ function startMandate(data,standalone=false){
  #md97 .split{display:grid;grid-template-columns: minmax(180px,36%) 1fr;align-items:center;gap:5%;margin:16px 0}
  #md97 .ring{border-radius:50%;aspect-ratio:1;display:grid;place-items:center;width:92%;max-width:236px;margin:auto}
  #md97 .hole{background:white;border-radius:50%;width:68%;height:68%;text-align:center;display:flex;flex-direction:column;justify-content:center;font-size:13px}
- #md97 .hole b{background:transparent;padding:0;font:700 36px/1.1 Georgia;color:var(--ink)}
+ #md97 .hole b{background:transparent;padding:0;font:650 24px/1.2 system-ui;color:var(--ink)}
  #md97 .pair{display:flex;align-items:center;gap:10px;border-bottom:1px solid #e8efeb;padding:9px 0}
  #md97 .pair:last-child{border:0}
- #md97 .pair strong{margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap;flex-shrink:0}
+ #md97 .pair strong{margin-left:auto;font:600 15px/1.4 system-ui;letter-spacing:normal;font-variant-numeric:tabular-nums;white-space:nowrap;flex-shrink:0}
  #md97 i{height:13px;width:13px;flex-shrink:0;border-radius:4px;box-shadow:inset 0 0 0 1px #0001}
  #md97 .note{padding:12px 14px;border-left:3px solid #d5a845;background:#fff7e6;color:#644818;font-size:14px;margin:12px 0}
  #md97 a{display:inline-block;margin:6px 15px 0 0;font-weight:600;color:#116856;font-size:14px;text-decoration:underline}

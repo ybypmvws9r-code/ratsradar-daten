@@ -111,3 +111,49 @@ body #fr .yr b {
   body #tabs { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
   body #tabs button { padding-inline: 5px !important; }
 }
+
+/* Kreis & Region */
+body #extraPage { padding: 0; background: transparent; margin-top: 16px; }
+body #extraPage > .intro { margin: 0 0 16px !important; }
+body #extraPage .caption > span { color: #d2ede4; letter-spacing: .07em; }
+#extraPage .countyFilters {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(0,1.35fr) auto;
+  align-items: end;
+  gap: 12px;
+}
+#extraPage .countyFilters :is(select,input) { display:block; margin: 6px 0 0; }
+#extraPage :is(p,#kInfo) { color: #42635f; font-size: 14px; }
+#extraPage #extraCount { font-size: 16px; font-weight: 650; color: var(--rr-ink); }
+#extraPage #kRoot details, #extraPage #kMeta {
+  padding: 16px 18px;
+  border-radius: 14px;
+  border-color: #d5e5df;
+}
+#extraPage #kMeta { background:var(--rr-pale); padding: 10px 14px; }
+#extraPage #kRoot summary { font-size: 16px; line-height: 1.45; color: var(--rr-ink); }
+#extraPage #kRoot summary:hover { color: #086c5c; }
+@media (max-width: 760px) {
+  #extraPage .countyFilters { grid-template-columns: minmax(0,1fr); }
+  #extraPage #kClear { justify-self: start; }
+}
+
+/* Themenradar */
+body #radar > summary { font: 650 20px/1.35 var(--rr-font); }
+body #cloud {
+  gap: 14px 26px;
+  padding: 24px 1% 30px;
+  background: none;
+}
+body #cloud button {
+  font-size: calc(15px + var(--topic-weight,0) * clamp(6px,1.6vw,15px));
+  font-weight: 500;
+  letter-spacing: -.01em;
+  line-height: 1.35;
+  padding: 4px 2px;
+}
+body #cloud sup { font-size: 12px; font-weight: 500; margin-left: 5px; }
+@media (max-width: 600px) {
+  body #cloud { gap: 9px 16px; padding: 16px 0; }
+  body #cloud button { min-height: 40px; }
+}

@@ -143,7 +143,7 @@ function analyze(base){
  const sup=document.createElement('sup');sup.textContent=t.display;b.append(sup)
  b.title=t.n+' Treffer · '+t.c.size+' Kommunen'
  b.style.color=['#0a534d','#a04929','#256581','#53702c','#116f69'][i%5]
- b.style.fontSize='clamp(15px,'+(2.1+4.9*Math.sqrt(t.metric/top[0].metric))+'vw,'+(15+30*Math.sqrt(t.metric/top[0].metric))+'px)'
+ b.style.setProperty('--topic-weight',Math.sqrt(t.metric/top[0].metric))
  if(i%2)order.unshift(b);else order.push(b)
  const rank=button('',()=>selectTopic(t.label))
  rank.innerHTML='<span>'+(i+1)+'. '+t.label+'</span><span>'+fmt(t.n)+' Treffer<br>'+t.c.size+(t.c.size===1?' Kommune':' Kommunen')+(mode===2?'<br>'+t.display+' Pp.':'')+'</span>'
