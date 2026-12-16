@@ -41,6 +41,8 @@ def expand(src,m,ft,info,app):
  for v in data:
   if v[0] in ('Lichtenwald','Neuhausen a.d.F.') and re.search('Anträge (zum Haushaltsplan|der Fraktionen)',v[3],re.I) and v[5].startswith('https://') and not any(e['url']==v[5] and e['title']==v[3] for e in out):
    out.append(dict(city=v[0],ref=v[2],party='Nicht zugeordnet',title=v[3],url=v[5],scope='Sammelberatung',year='',history=[['','Protokoll',u] for u in byrow[tuple(v[:6])]],state='Sammelberatung',decision='',money='',why='',body='',pos='',vote='',checked=False))
+ from decisions import enrich
+ enrich(out,docs)
  return dict(towns=towns,rows=out,date=m['date'])
 
 

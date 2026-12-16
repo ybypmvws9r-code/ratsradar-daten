@@ -2,7 +2,7 @@ name: RatsRadar
 on:
   push:
     branches: [main]
-    paths: ['intern/lock.py', 'intern/budget.js', 'intern/mandate.js']
+    paths: ['intern/lock.py', 'intern/budget.js', 'intern/mandate.js', 'intern/ask.js', 'intern/decisions.py', 'intern/expand.py', 'intern/offline.py', 'intern/sources.js', 'intern/ratsradar.css']
   schedule:
     - cron: '27 4 * * *'
   workflow_dispatch:
@@ -179,6 +179,7 @@ jobs:
       - name: Verschlüsselte Ausgabe von GitHub Pages abrufen
         if: inputs.ui_only || inputs.county || github.event_name == 'push'
         run: |
+          command -v pdftotext || (sudo apt-get update -qq && sudo apt-get install -y poppler-utils)
           python -m pip install cryptography
           curl --fail --silent --show-error --retry 3 --max-time 90 --max-filesize 50000000 \
             "https://ybypmvws9r-code.github.io/ratsradar-daten/ratsradar-intern.html?run=$GITHUB_RUN_ID" \
