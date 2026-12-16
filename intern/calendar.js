@@ -79,7 +79,7 @@ function startCalendar(meetings,sources,data,budgets,labels,authors){
   for(const m of list){
    const block=document.createElement('details')
    block.className='rrMeeting'
-   block.innerHTML=`<summary>${fmt(m.day)} · ${esc(m.time||'Zeit offen')} · ${esc(m.body)}${m.items?.length?' · '+m.items.length+' TOP':''}${m.protocol?' · Protokoll':''}${m.stale?' · ungeprüft':''}</summary>`
+   block.innerHTML=`<summary>${fmt(m.day)} · ${esc(m.time||'Zeit offen')} · ${esc(m.body)}${m.note?' · '+esc(m.note):''}${m.items?.length?' · '+m.items.length+' TOP':''}${m.protocol?' · Protokoll':''}${m.stale?' · ungeprüft':''}</summary>`
    const content=document.createElement('div')
    block.append(content);view.append(block)
    const fill=()=>{if(block.open&&!content.childElementCount)one(m,c,content)}
@@ -183,14 +183,14 @@ function startCalendar(meetings,sources,data,budgets,labels,authors){
   const items=m.items||[],n=items.filter(x=>finance.test(x[1])).length
   view.innerHTML=`<article><small>${esc(m.body)} · ${esc(c)}</small><h2>${fmt(m.day)} · ${esc(m.time||'Uhrzeit offen')}${m.time?' Uhr':''}</h2><p>${esc(m.place)}</p>
   ${m.changed?`<p>Ort oder Zeit geändert am ${fmt(m.changed)}</p>`:''}
-  <p>${link(m.url,'Zur Sitzung und den Unterlagen')}${m.protocol?' · '+link(m.protocol,'Öffentliches Protokoll'):''} · Stand ${fmt(m.checked)}</p>
+  <p>${link(m.url,m.overview?'Zur Sitzungsübersicht':'Zur Sitzung und den Unterlagen')}${m.protocol?' · '+link(m.protocol,'Öffentliches Protokoll'):''} · Stand ${fmt(m.checked)}</p>
   ${m.stale||m.checked<today?'<strong>Aktualität ungeprüft · bitte Original prüfen.</strong>':''}
-  <p>${items.length?items.length+' Punkte inkl. Unterpunkten · '+n+' mit Finanzhinweis · '+items.filter(x=>x[2]).length+' mit Unterlagen':m.items?'Keine öffentlichen Punkte erfasst.':'Tagesordnung nicht ausgelesen. Bitte in der Quelle prüfen.'}</p></article>`
+  <p>${items.length?items.length+' Punkte inkl. Unterpunkten · '+n+' mit Finanzhinweis · '+items.filter(x=>x[2]).length+' mit Unterlagen':m.overview?'Im Kalender angekündigt. Noch keine Tagesordnung verlinkt.':m.items?'Keine öffentlichen Punkte erfasst.':'Tagesordnung nicht ausgelesen. Bitte in der Quelle prüfen.'}</p></article>`
   if(items.length)compact(m,c,view)
   for(const [nr,title,file,u,added,ref] of items){
    const a=document.createElement('article')
    a.innerHTML=`<small>TOP ${esc(nr)} ${esc(ref)} ${added?' · Ergänzt oder geändert · erkannt '+fmt(added):''}</small><h3>${esc(title)}</h3>
-   ${finance.test(title)?'<span>Finanzhinweis</span>':''} ${/beschluss|vergabe|genehmigung/i.test(title)?'<span>Entscheidung prüfen</span>':''}
+   ${finance.test(title)?'<span>Finanzhinweis</span>':''} ${m.facts?.[nr]?'<span>'+esc((m.facts[nr].recommend?'Empfehlung · ':'')+m.facts[nr].vote)+'</span>':/beschluss|vergabe|genehmigung/i.test(title)?'<span>Entscheidung prüfen</span>':''}
    ${link(u,file?'Vorlage und Unterlagen':'Zum Tagesordnungspunkt')}${plan(title,c)}${compare(title,c,m.day)}`
    view.append(a)
   }
@@ -246,14 +246,14 @@ function startCalendar(meetings,sources,data,budgets,labels,authors){
   return flat.filter(({m,x})=>(!val('city')||val('city')===m.c)&&(!+val('year')||m.day.startsWith(val('year')))&&match([m.body,m.c,x[1],x[5]].join(' '),words))
  })
  const questions=panel('askDirect','Sitzungen und Tagesordnungen',()=>{
-  const q=normal(val('askQ'))
+  const q=normal(val('askQ')).replace(/\bl-e\b/g,'leinfelden-echterdingen')
   if(!q||val('askParty')||val('askState'))return []
   const c=val('askTown')||cities.find(t=>q.includes(normal(t.split(' am ')[0])))||''
   const words=q.replace(normal(c.split(' am ')[0]),'').split(/[^a-z0-9]+/).filter(w=>w.length>=4&&!/^(tagt|termin.*|findet|welche|wann|welche.*|nachst.*|sitzung.*|gremien|wurde.*|behandelt|gibt|tagesordnung.*|beraten|schon|kommende.*|steht|thema|beschlossen|uber|einen|letzte.*|findet|statt|haben|dieses|offentlich.*)$/.test(w)).map(w=>w.replace(/(es|en)$/,''))
   const check=m=>!c||m.c===c
   if(!words.length&&!/sitzung|termin|tagesordnung|gremien/.test(q))return []
   const when=m=>/nachst|kommend|wann/.test(q)?m.day>=today:/letzte|wurde/.test(q)?m.day<today:true
-  return all.filter(m=>check(m)&&when(m)).flatMap(m=>match(m.body+' '+m.day,words)?[{m}]:(m.items||[]).filter(x=>match(m.body+' '+m.day+' '+x[1],words)).map(x=>({m,x})))
+  return all.filter(m=>check(m)&&when(m)).flatMap(m=>match(m.body+' '+(m.note||'')+' '+m.day,words)?[{m}]:(m.items||[]).filter(x=>match(m.body+' '+m.day+' '+x[1],words)).map(x=>({m,x})))
  },true)
  const trends=panel('trendList','Aktuelle Ausschussthemen',()=>flat.filter(({m,x})=>/ausschuss/i.test(m.body)&&!routine.test(x[1])&&match(x[1],[val('findTerm')||''])))
  const regional=panel('kRoot','Kommunale Beratungen zum Suchbegriff',()=>{

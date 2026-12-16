@@ -119,7 +119,8 @@ def collect(pair):
     b=sources[c]
     old={x['url']:x for x in prev.get('sessions',[prev] if prev else []) if window(x['day'])}
     try:
-        if 'ris-portal.de' in b:entries=list(ris(b))
+        if c==LE:entries=le_calendar(b)
+        elif 'ris-portal.de' in b:entries=list(ris(b))
         elif 'gremien.info' in b:entries=list(grem(b))
         elif c=='Esslingen am Neckar':entries=list(ess(b))
         elif c in ('Altenriet','Schlaitdorf'):
@@ -134,7 +135,8 @@ def collect(pair):
         l=r['url']
         if l in result:continue
         try:
-            if 'gremien.info' in b:grem_detail(r)
+            if c==LE and not r['overview']:le_detail(r,html.fromstring(fetch(l)))
+            elif 'gremien.info' in b:grem_detail(r)
             elif 'ris-portal.de' in b:ris_detail(r,html.fromstring(fetch(l)))
             elif c=='Esslingen am Neckar':
                 ess_detail(r,html.fromstring(fetch(l)))
@@ -144,7 +146,7 @@ def collect(pair):
             result[l]=dict(old.get(l,merge(None,r)),stale=True)
         time.sleep(.25)
     for l,x in old.items():
-        if l not in result and x['day']<today:result[l]=dict(x,stale=True)
+        if l not in result and x['day']<today and not x.get('overview'):result[l]=dict(x,stale=True)
     return dict(sessions=sorted(result.values(),key=lambda x:(x['day'],x['time'],x['body']))) if result else {}
 def run(old):
     with concurrent.futures.ThreadPoolExecutor(4) as pool:
@@ -182,3 +184,74 @@ def add_protocol(r):
         r['facts']=protocol_facts(r,raw)
     except (OSError,ValueError,subprocess.SubprocessError):
         print('Protokoll nur als Link verfügbar',r['day'])
+
+LE='Leinfelden-Echterdingen'
+
+def le_month(base,h):
+    import calendar
+    months='Januar Februar März April Mai Juni Juli August September Oktober November Dezember'.split()
+    name=text(h.get_element_by_id('selMonth'))
+    month=(months.index(name)+1 if name in months else list(calendar.month_name).index(name))
+    year=int(text(h.get_element_by_id('selYear')))
+    day=None
+    for tr in h.xpath('//div[@class="calendar"]//tr[td]'):
+        cells=tr.xpath('./td')
+        number=re.search(r'(\d{1,2})$',text(cells[0]))
+        if number:day=dt.date(year,month,int(number[1])).isoformat()
+        a=tr.xpath('./td[@class="textCol"]//a')
+        if not day or not window(day) or not a:continue
+        title=text(a[0])
+        if not accepted(title) or re.search('abgesagt|entfällt|ausgefallen',text(tr),re.I):continue
+        raw=re.sub('^(?:Sonder)?[Ss]itzung des ','',title.split(' - ')[0])
+        body=raw.replace('Gemeinderats','Gemeinderat').replace('Technischen Ausschusses','Technischer Ausschuss').replace('ausschusses','ausschuss')
+        time=text(cells[1])[:5]
+        href=a[0].get('href','')
+        detail=bool(re.match(r'^(?:\./)?to010\?SILFDNR=\d+',href))
+        key=day+'-'+url.quote(body)+'-'+time
+        link=local(base,href) if detail else url.urljoin(base,'si018')+'#'+key
+        r=dict(meeting(day,time,text(cells[-1]),link),body=body,overview=not detail)
+        if ' - ' in title:r['note']=title.split(' - ',1)[1].replace('HH-Beratung','Haushaltsberatung')
+        yield r
+
+def le_calendar(base):
+    from playwright.sync_api import sync_playwright
+    import shutil
+    with sync_playwright() as pw:
+        browser=pw.chromium.launch(executable_path=shutil.which('google-chrome') or shutil.which('chromium'))
+        p=browser.new_page(locale='de-DE')
+        p.set_default_timeout(12000)
+        p.goto(url.urljoin(base,'si010'),wait_until='domcontentloaded')
+        p.wait_for_selector('.calendar tr td')
+        entries=[]
+        for i in range(-1,5):
+            if i>=4:
+                end=dt.date.fromisoformat(today)+dt.timedelta(days=100)
+                if (end.year*12+end.month)-(int(today[:4])*12+int(today[5:7]))<4:break
+            old=p.locator('#selMonth').inner_text()
+            p.locator('#prevMonth' if i==-1 else '#nextMonth').evaluate('e=>e.click()')
+            p.wait_for_function("""old=>document.querySelector('#selMonth')?.innerText!==old && document.querySelector('.calendar tr td')""",arg=old)
+            entries.extend(le_month(base,html.fromstring(p.content())))
+        browser.close()
+    if not entries:raise ValueError('Keine Kalenderdaten')
+    return entries
+
+def le_detail(r,h):
+    if dt.date.fromisoformat(r['day']).strftime('%d.%m.%Y') not in text(h):raise ValueError('Datum')
+    r['body']=text(h.get_element_by_id('sigremium'))
+    items=[]
+    facts={}
+    for tr in h.xpath('//tr[td[contains(@class,"tonr")]]'):
+        cells={a.get('class','').split()[0]:a for a in tr.xpath('./td[@class]') if a.get('class')}
+        nr=re.fullmatch(r'Ö\s*(\d+(?:\.\d+)*\.?)',text(cells['tonr']))
+        if not nr or 'tobetreff' not in cells:continue
+        t=cells['tobetreff']
+        links=t.xpath('.//a[contains(@href,"to020?")]/@href')
+        ref=text(cells['tovonr']) if 'tovonr' in cells else ''
+        items.append([nr[1],text(t),bool(ref or tr.xpath('.//a[contains(@href,".pdf")]')),local(r['url'],links[0]) if links else r['url'],None,ref])
+        vote=text(cells['tobanr']) if 'tobanr' in cells else ''
+        if vote in ('ungeändert beschlossen','geändert beschlossen','zur Kenntnis genommen','abgelehnt','zurückgestellt','vertagt','beschlossen'):
+            facts[nr[1]]={'vote':vote}
+    r.update(items=items,facts=facts)
+    for a in h.xpath('//a[@href]'):
+        if text(a)=='Beschlussprotokoll' and a.get('href').endswith('.pdf'):
+            r['protocol']=local(r['url'],a.get('href'))
