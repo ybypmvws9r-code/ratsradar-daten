@@ -233,3 +233,8 @@ body #cloud sup { font-size: 12px; font-weight: 500; margin-left: 5px; }
   }
   #md97 .mast > #mdSeats {width: min(74%, 240px); margin: 0 auto -14px}
 }
+body .rrRelated,#session12 .rrMeeting{background:white;border:1px solid #d4e5e0;border-radius:12px;padding:14px;margin:12px 0;overflow-wrap:anywhere}
+body .rrRelated summary,#session12 .rrMeeting summary{font:650 15px/1.5 system-ui;color:#104c49;cursor:pointer}
+body .rrRelated button{display:block;width:100%;text-align:left;background:#e5efeb;color:#104c49;font:500 15px/1.45 system-ui;padding:10px;border:none;border-radius:8px;margin:6px 0;white-space:normal}
+#session12 .rrMeeting article{padding:14px;margin:10px 0}
+@media(max-width:540px){#session12 .rrMeeting{padding:10px}#session12 .rrMeeting article{padding:10px}}

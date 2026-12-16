@@ -19,46 +19,45 @@ def local(base,link):
     return link
 def meeting(d,t,p,l,items=None):
     return dict(day=d,time=t if re.fullmatch(r'\d\d:\d\d',t) else '',place=p,url=l,items=items)
+def accepted(name):
+    return re.search('gemeinderat|ausschuss|ausschüss|ortschaftsrat|jugendrat|bezirksbeirat|stadtrat',name,re.I) and not re.search(r'nicht[ -]?öffentlich|abgesagt|entfällt|klausur|fraktionssitzung',name,re.I)
+def window(d):
+    return -30 <= (dt.date.fromisoformat(d)-dt.date.fromisoformat(today)).days <= 100
+def public_protocol(base,h):
+    for a in h.xpath('//a[@href]'):
+        if re.search(r'(beschlussprotokoll|niederschrift|protokoll)\s+öffentlich\b',text(a),re.I) and not re.search('nicht|gesamt',text(a),re.I):
+            return local(base,a.get('href'))
 def ris(base):
-    found={}
     for a in html.fromstring(fetch(base)).xpath('//a[contains(@href,"sitzungId=")]'):
-        s=text(a.getparent().getparent())
-        m=re.search(r'(\S+:\S+) Sitzung Gemeinderat am (\d\d\.\d\d\.\d{4}) (.*)',s)
-        if m and date(m[2])>=today and not re.search('abgesagt|entfällt',s,re.I):
-            d=date(m[2])
-            found[d]=meeting(d,m[1],m[3].replace('Schriftstücke vorhanden ','').strip(),local(base,a.get('href')))
-    if not found:return
-    r=found[min(found)]
-    try:
-        h=html.fromstring(fetch(r['url']))
-        items=[]
-        for a in h.xpath('//div[contains(@class,"rp-top-list-wrapper")][starts-with(normalize-space(.),"Öffentlicher Teil")]//div[@class="top-item-link"]/a'):
-            m=re.search(r'Detailseite des ([\d.]+) Tagesordnungspunkts (.+) öffnen',text(a))
-            if m:
-                items.append([m[1],m[2], 'Sitzungsvorlage' in text(a.getparent().getparent()),local(base,a.get('href'))])
-        if items or 'Tagesordnungspunkte noch nicht vorhanden' in text(h):r['items']=items
-    except Exception:pass
-    return r
+        m=re.search(r'(\S+:\S+) Sitzung (.+?) am (\d\d\.\d\d\.\d{4})\s*(.*)',text(a.getparent().getparent()))
+        if m and accepted(m[2]) and window(date(m[3])) and not re.search('abgesagt|entfällt',text(a),re.I):
+            yield dict(meeting(date(m[3]),m[1],m[4].replace('Schriftstücke vorhanden','').strip(),local(base,a.get('href'))),body=m[2])
+def ris_detail(r,h):
+    items=[]
+    for a in h.xpath('//div[contains(@class,"rp-top-list-wrapper")][starts-with(normalize-space(.),"Öffentlicher Teil")]//div[@class="top-item-link"]/a'):
+        m=re.search(r'Detailseite des ([\d.]+) Tagesordnungspunkts (.+) öffnen',text(a))
+        if m:
+            items.append([m[1],m[2],'Sitzungsvorlage' in text(a.getparent().getparent()),local(r['url'],a.get('href'))])
+    if items or 'Tagesordnungspunkte noch nicht vorhanden' in text(h):r['items']=items
+    r['protocol']=public_protocol(r['url'],h)
 def ess(base):
-    rows=[]
     for event in re.sub(r'\r?\n[ \t]','',fetch(base+'/ics/SD.NET_RIM.ics')).split('BEGIN:VEVENT')[1:]:
         f={k.split(';')[0]:v for k,_,v in (s.partition(':') for s in event.splitlines())}
-        if f.get('SUMMARY')!='Gemeinderat' or f.get('STATUS')=='CANCELLED':continue
+        if not accepted(f.get('SUMMARY','')) or f.get('STATUS')=='CANCELLED':continue
         d=dt.datetime.strptime(f['DTSTART'],'%Y%m%dT%H%M%S')
-        if d.date().isoformat()>=today:
-            rows.append(meeting(d.date().isoformat(),d.strftime('%H:%M'),f.get('LOCATION',''),local(base,re.search('https://\\S+',f['DESCRIPTION'])[0])))
-    if rows:
-        r=min(rows,key=lambda a:a['day'])
-        h=html.fromstring(fetch(r['url']))
-        if 'keine Tagesordnung' in text(h):r['items']=[]
-        else:
-            items=[]
-            for tr in h.xpath('//tr[td]'):
-                cells=[text(a) for a in tr.xpath('./td')]
-                if re.match(r'^Ö\s*\d',text(tr)) and len(cells)>1:
-                    items.append([cells[0],max(cells,key=len),False,r['url']])
-            if items:r['items']=items
-        return r
+        if window(d.date().isoformat()) and 'https://' in f.get('DESCRIPTION',''):
+            yield dict(meeting(d.date().isoformat(),d.strftime('%H:%M'),f.get('LOCATION',''),local(base,re.search('https://\\S+',f['DESCRIPTION'])[0])),body=f['SUMMARY'])
+def ess_detail(r,h):
+    public=False
+    items=[]
+    for tr in h.xpath('//tr[td[@class="column-topnrtext"]]'):
+        n,t,ref,docs=tr.xpath('./td')[:4]
+        if not re.match(r'^\d',text(n)):
+            public=text(t).lower() in ('öffentliche sitzung','öffentlicher teil')
+        elif public and text(t):
+            items.append([text(n),text(t),bool(docs.xpath('.//a[contains(@href,"/sdnetrim/")]')),r['url'],None,text(ref)])
+    r['protocol']=public_protocol(r['url'],h)
+    if items or 'keine Tagesordnung' in text(h):r['items']=items
 def grem(base):
     from playwright.sync_api import sync_playwright
     with sync_playwright() as pw:
@@ -71,20 +70,25 @@ def grem(base):
         browser.close()
     return grem_page(base,h)
 def grem_page(base,h):
-    links=[]
     for a in h.xpath('//a[contains(@href,"/meeting/")]'):
-        m=re.search(r'(\d\d\.\d\d\.\d{4})\s*(\d\d:\d\d).*Sitzung des Gemeinderat',text(a))
-        if m and date(m[1])>=today and not re.search('abgesagt|entfällt',text(a),re.I):
-            links.append((date(m[1]),m[2],local(base,a.get('href'))))
-    if links:
-        d,t,l=min(links)
-        api='/api.php?json=true&platform=web&id=meetings&action=get&meeting_id='+str(int(l.split('/')[-1]))+'&with_agenda_item_documents=true'
-        j=json.loads(fetch(url.urljoin(base,api)))
-        items=[]
-        for x in j.get('agenda_items',[]):
-            if x.get('title') and x.get('number') and not re.search(r'^(NÖ|nichtöffentlich)',str(x['number']),re.I):
-                items.append([str(x['number']),text(html.fragment_fromstring(x['title'],create_parent=True)),bool(x.get('has_documents')),l])
-        return meeting(d,t,(j.get('room') or {}).get('Bezeichnung',''),l,items if items or j.get('agenda_items')==[] else None)
+        m=re.search(r'(\d\d\.\d\d\.\d{4})\s*(\d\d:\d\d)\s*(.*)',text(a))
+        if m and window(date(m[1])) and accepted(m[3]):
+            name=re.sub(r'^(?:\d+\.\s*)?Sitzung (?:des )?','',m[3]).replace('Gemeinderates','Gemeinderat').replace('Ortschaftsrates','Ortschaftsrat').replace('ausschusses','ausschuss')
+            yield dict(meeting(date(m[1]),m[2],'',local(base,a.get('href'))),body=name)
+def grem_detail(r):
+    l=r['url']
+    api='/api.php?json=true&platform=web&id=meetings&action=get&meeting_id='+str(int(l.split('/')[-1]))+'&with_agenda_item_documents=true'
+    j=json.loads(fetch(url.urljoin(l,api)))
+    if j.get('datum')!=r['day'] or not accepted(j.get('titel','')):raise ValueError()
+    r['place']=(j.get('room') or {}).get('Bezeichnung','')
+    items=[]
+    for x in j.get('agenda_items') or []:
+        if x.get('status')==1 and x.get('title') and re.match(r'^\d',str(x.get('number',''))) and not re.search('nicht.?öffentlicher teil',x['title'],re.I):
+            items.append([str(x['number']),text(html.fragment_fromstring(x['title'],create_parent=True)),bool(x.get('has_documents')),l,None,x.get('vorlagennummer') or ''])
+    if items or j.get('agenda_items')==[]:r['items']=items
+    for doc in j.get('documents') or []:
+        if re.search('(?:protokoll|niederschrift) öffentlich',str(doc),re.I) and doc.get('documentUrl'):
+            r['protocol']=local(l,doc['documentUrl'])
 def annual(base):
     h=html.fromstring(fetch(base))
     a=next(a for a in h.xpath('//a') if text(a)=='Sitzungstermine')
@@ -97,29 +101,49 @@ def annual(base):
             d=dt.date(int(y),months.index(month)+1,int(day)).isoformat()
             if d>=today:dates.append(d)
     if dates:return meeting(min(dates),'','Jahresliste · bitte prüfen',l)
-def collect(c):
+def merge(old,r):
+    r['checked']=today
+    if old:
+        if r['items'] is not None and old.get('items') is not None:
+            previous={v[1]:v for v in old['items']}
+            for item in r['items']:
+                prev=previous.get(item[1])
+                item.extend([None]*(5-len(item)))
+                item[4]=today if not prev else prev[4] if len(prev)>4 else None
+        if r['day']!=old['day'] or r['time']!=old['time'] or r['place']!=old['place']:r['changed']=today
+        elif old.get('changed'):r['changed']=old['changed']
+    return r
+def collect(pair):
+    import time
+    c,prev=pair
     b=sources[c]
+    old={x['url']:x for x in prev.get('sessions',[prev] if prev else []) if window(x['day'])}
     try:
-        if 'ris-portal.de' in b:return ris(b)
-        if 'gremien.info' in b:return grem(b)
-        if c=='Esslingen am Neckar':return ess(b)
-        if c in ('Altenriet','Schlaitdorf'):return annual(b)
-    except Exception as e:print('Prüfung offen',c,type(e).__name__)
-def merge(old,new):
-    if not new:return dict(old,stale=True) if old else {}
-    new['checked']=today
-    if old and old['url']==new['url'] and old['day']==new['day']:
-        if new['items'] is None and old['items']:
-            new.update(items=old['items'],stale=True,checked=old['checked'])
-        elif new['items'] and old['items'] is not None:
-            titles={x[1] for x in old['items']}
-            for x in new['items']:
-                prev=next((v for v in old['items'] if v[1]==x[1]),[])
-                if x[1] not in titles:x.append(today)
-                elif len(prev)>4:x.append(prev[4])
-        if new['time']!=old['time'] or new['place']!=old['place']:new['changed']=today
-        elif old.get('changed'):new['changed']=old['changed']
-    return new
+        if 'ris-portal.de' in b:entries=list(ris(b))
+        elif 'gremien.info' in b:entries=list(grem(b))
+        elif c=='Esslingen am Neckar':entries=list(ess(b))
+        elif c in ('Altenriet','Schlaitdorf'):
+            x=annual(b)
+            entries=[dict(x,body='Gemeinderat')] if x else []
+        else:return {}
+    except Exception as e:
+        print('Kalender nicht bestätigt',c,type(e).__name__)
+        return dict(sessions=[dict(x,stale=True) for x in old.values()]) if old else {}
+    result={}
+    for r in entries:
+        l=r['url']
+        if l in result:continue
+        try:
+            if 'gremien.info' in b:grem_detail(r)
+            elif 'ris-portal.de' in b:ris_detail(r,html.fromstring(fetch(l)))
+            elif c=='Esslingen am Neckar':ess_detail(r,html.fromstring(fetch(l)))
+            result[l]=merge(old.get(l),r)
+        except Exception as e:
+            result[l]=dict(old.get(l,merge(None,r)),stale=True)
+        time.sleep(.25)
+    for l,x in old.items():
+        if l not in result and x['day']<today:result[l]=dict(x,stale=True)
+    return dict(sessions=sorted(result.values(),key=lambda x:(x['day'],x['time'],x['body']))) if result else {}
 def run(old):
     with concurrent.futures.ThreadPoolExecutor(4) as pool:
-        return {c:merge(old.get(c),r) for c,r in zip(sources,pool.map(collect,sources))}
+        return dict(zip(sources,pool.map(collect,[(c,old.get(c,{ })) for c in sources])))
