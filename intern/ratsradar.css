@@ -202,3 +202,15 @@ body #cloud sup { font-size: 12px; font-weight: 500; margin-left: 5px; }
 #ask11 #askSources h4{margin:5px 0}
 #ask11 #askFacts article>a{display:block;margin-bottom:8px}
 #ask11 #askSources summary {line-height:1.55}
+
+#session12 header{background:linear-gradient(115deg,#104c49,#176b60);border-radius:18px;padding:26px;color:white;margin-bottom:18px;display:flow-root}
+#session12 header svg{width:21%;max-width:170px;float:right}
+#session12 header :is(h1,small){color:white;margin:6px 0}
+#session12 select{display:block;width:100%;margin:6px 0 12px}
+#session12 article{background:white;border:1px solid #d4e5e0;border-radius:15px;padding:20px;margin:14px 0;overflow-wrap:anywhere}
+#session12 :is(h2,h3,h4,p){margin:8px 0}
+#session12 :is(span,button){display:inline-block;background:var(--rr-pale);color:var(--rr-teal);border:0;border-radius:8px;padding:7px 10px;margin:3px 6px 3px 0;font-size:14px;font-weight:650}
+#session12 .sPlan{border-left:3px solid #e8a631;padding:10px;background:#fff8e6}
+#session12 a{color:#006556;font-weight:600}
+#session12 small{font-size:13px;font-weight:700;letter-spacing:.03em}
+@media(max-width:540px){#session12 header,#session12 article{padding:16px}#session12 header h1{font-size:26px}}

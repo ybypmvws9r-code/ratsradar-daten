@@ -37,7 +37,7 @@ else:
 docs=json.loads(gzip.decompress((ft/info['records']).read_bytes()))[1]
 assert all(not d[-1] for d in docs)
 s=(app/'index.html').read_text().replace('<link rel="stylesheet" href="./rr/app.css">','<style>'+(app/'rr/app.css').read_text()+'</style>')
-s=re.sub(r'<title>RatsRadar [^<]+</title>','<title>RatsRadar 1.1 · Landkreis Esslingen</title>',s)
+s=re.sub(r'<title>RatsRadar [^<]+</title>','<title>RatsRadar 1.2 · Landkreis Esslingen</title>',s)
 s=s.replace('<script src="./rr/config.js"></script>','__PACK__')
 for f in ['authors','search','app','load']:
  code=(app/('rr/'+f+'.js')).read_text().replace('Version 0.8 · Datenstand','Version 0.8 · Lokal · Datenstand')
@@ -47,7 +47,7 @@ for f in ['authors','search','app','load']:
   hook='factionRadar(data,authorMap,ordered,years,snapshot)'
   assert code.count(hook)==1
   code=code.replace(hook,hook+';startMandate('+mandate+')')
-  code=re.sub(r'Version 0[.]9[.][56]', 'Version 1.1', code)
+  code=re.sub(r'Version 0[.]9[.][56]', 'Version 1.2', code)
   code+='\n'+(mod/'mandate.js').read_text()
   code+='\n'+(mod/'budget.js').read_text()
   code=code.replace(';startMandate(', ';startBudget('+(mod/'budget.json').read_text()+');startMandate(',1)
@@ -57,6 +57,9 @@ for f in ['authors','search','app','load']:
   code=code.replace('render();ft.start()', 'render();const ready=ft.start();startAsk('+pilot+',data,authorMap,snapshot,request("kreis.json").then(r=>r.json()).catch(()=>null),ready,ft,'+mandate+','+(mod/'budget.json').read_text()+','+labels+')',1)
   code+='\n'+(mod/'sources.js').read_text()
   code+='\n'+(mod/'ask.js').read_text()
+  code+='\n'+(mod/'calendar.js').read_text()
+  meetings=json.dumps(json.loads((mod/'calendar.local.json').read_text()),ensure_ascii=False).replace('<',r'\u003c')
+  code=code.replace('startAsk(', 'startCalendar('+meetings+','+(mod/'calendars.json').read_text()+',data,'+(mod/'budget.json').read_text()+','+labels+');startAsk(',1)
  if f=='load':
   code=code[:code.index('const baseURL=')]+'''const baseURL=new URL("https://offline.invalid/");
 let externalData
