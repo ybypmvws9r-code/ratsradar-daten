@@ -25,6 +25,23 @@ LIST=r'si0046\.asp\?[a-z0-9_=&]+'
 PDF=r'getfile\.asp\?id=\d+&type=do'
 VO=r'vo0050\.asp\?__kvonr=\d+'
 class Missing(Exception):pass
+
+def transfer_error(r):
+    labels={5:'Proxyname',6:'DNS',7:'Verbindungsaufbau',18:'Übertragung unvollständig',
+        28:'Zeitlimit',35:'TLS-Verbindung',52:'Leere Antwort',55:'Sendefehler',
+        56:'Empfangsfehler',60:'Zertifikat',63:'Dateigröße',77:'Zertifikatsspeicher',
+        92:'HTTP/2-Übertragung'}
+    # Report categories only, never raw network or document content.
+    reason=labels.get(r.returncode,'Abruf fehlgeschlagen')
+    msg=r.stderr.lower()
+    for token,value in [(b'connection reset','Verbindung zurückgesetzt'),(b'connection refused','Verbindung abgelehnt'),
+        (b'network is unreachable','Netz nicht erreichbar'),(b'resolving timed out','DNS-Zeitlimit'),
+        (b'ssl connection timeout','TLS-Zeitlimit'),(b'certificate has expired','Zertifikat abgelaufen')]:
+        if token in msg:
+            reason=value
+            break
+    return 'curl '+str(r.returncode)+' · '+reason
+
 class Client:
     def __init__(self,host):
         self.host=host
@@ -41,8 +58,10 @@ class Client:
         b,code=r.stdout[:-3],r.stdout[-3:].decode(errors='ignore')
         if code in ('403','429') or b'Anfrage blockiert' in b[:2500] or b'CAPTCHA' in b[:1000]:
             self.blocked=True
-            raise Missing('blockiert '+code)
-        if r.returncode or code!='200':raise Missing('HTTP '+code if code and code!='200' else 'Abruffehler')
+            raise Missing('HTTP '+code if code in ('403','429') else 'Sperrseite '+code)
+        if r.returncode:raise Missing(transfer_error(r))
+        if not code.isdigit() or code=='000':raise Missing('Keine HTTP-Antwort')
+        if code!='200':raise Missing('HTTP '+code)
         if pdf:
             if not b.startswith(b'%PDF-'):raise Missing('kein PDF')
             return b
@@ -80,7 +99,9 @@ def probe(host):
                         listing=c.get(next(iter(ls)));sessions.update(links(listing,SESSION))
                         result[i]+=' · '+str(len(links(listing,SESSION)))+' Termine in Liste 1'
                     except Missing as e:result[i]+=' · '+str(e)
-        except Missing as e:result[i]=str(e)
+        except Missing as e:
+            result[i]=str(e)
+            if result[i].startswith(('curl 5 ·','curl 6 ·','curl 7 ·','curl 35 ·','curl 60 ·','curl 77 ·')):return result
         if c.blocked:return result
     if host=='ostfildern':sessions={'si0057.asp?__ksinr=1610':'',**sessions}
     if host==COUNTY:sessions={'si0056.asp?__ksinr=402':'',**sessions}
@@ -102,7 +123,7 @@ def probe(host):
 def public(node):
     return {u:t for u,t in links(node,PDF).items() if re.search(r"\böffentlich|Bekanntmachung|Aushang|Einladung",t,re.I) and not re.search(r'nicht[ -]?öffentlich',t,re.I)}
 def test():
-    lines=['## Komm.ONE · Stichprobe auf GitHub','', '|Portal|Start|Gremien|Kalender|Sitzung|Dokument|','|---|---|---|---|---|---|']
+    lines=['## Komm.ONE · Diagnose 0.9.5a', 'curl-Codes bezeichnen Übertragungsfehler. HTTP-Codes stammen vom Webserver.','', '|Portal|Start|Gremien|Kalender|Sitzung|Dokument|','|---|---|---|---|---|---|']
     for host in PORTALS:
         try:r=probe(host)
         except Exception as e:r=[type(e).__name__]+['–']*4
