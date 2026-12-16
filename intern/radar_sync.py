@@ -8,7 +8,7 @@ TODAY=datetime.date.today().strftime('%d.%m.%Y')
 def require(test,reason):
  if not test:raise ValueError(reason)
 def read_plan(d,txt):
- ps=txt.split('\f');j=d['id'];dotted=j in (10,18,27,33,40)
+ ps=txt.split('\f');j=d['id'];dotted=j in (10,18,24,27,33,40)
  require(j not in {0,5,9,11,17,19,30,34,37,41,43},'Quelle ausgeschlossen')
  for p,x in enumerate(ps[:65],1):
   m=re.search(r'Gesamtbetrag der ordentlichen Auf(?:w|,ru)endungen von\s*-?\s*([\d.]+)',x,re.I)
@@ -147,6 +147,17 @@ def council(name,v,get=fetch):
  require(not s or sum(s.values())<=g['Gemeinderat'],'Sitze')
  return dict(v,g=g,f=f,s=s,a=a,stamp=TODAY)
 
+def refresh_plan(d):
+ if not d.get('scan'):return budget(d,fetch(d['url'],True))
+ import hashlib
+ with tempfile.TemporaryFile() as f:
+  subprocess.run(['curl','-fsSL','--proto','=https','--max-redirs','4','--max-time','240','--max-filesize','180000000',d['url']],stdout=f,check=True)
+  f.seek(0)
+  digest=hashlib.sha256()
+  for block in iter(lambda:f.read(1048576),b''):digest.update(block)
+  require(digest.hexdigest()==d['scan'],'Scan geändert, bitte Tabellen erneut prüfen')
+ return d
+
 def sync():
  log=[]
  def update(name,fn,old):
@@ -158,7 +169,7 @@ def sync():
   except Exception as e:
    log.append(name+' – bisheriger Stand ('+(str(e) if type(e)==ValueError else type(e).__name__)+')')
    return old
- def plans(d):return update('Haushalt '+d['name'],lambda:budget(d,fetch(d['url'],True)),d)
+ def plans(d):return update('Haushalt '+d['name'],lambda:refresh_plan(d),d)
  def mandates(pair):
   n,v=pair
   return n,update('Rat '+n,lambda:council(n,v),v) if v.get('kind') else v
