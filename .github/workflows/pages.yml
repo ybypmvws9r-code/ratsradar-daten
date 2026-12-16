@@ -2,7 +2,7 @@ name: RatsRadar
 on:
   push:
     branches: [main]
-    paths: ['intern/budget.js', 'intern/mandate.js']
+    paths: ['intern/lock.py', 'intern/budget.js', 'intern/mandate.js']
   schedule:
     - cron: '27 4 * * *'
   workflow_dispatch:
