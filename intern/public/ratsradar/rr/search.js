@@ -98,9 +98,9 @@ function fullText(data,el,rerender){
   return 'Weitere Unterlagen'
  }
  function right(id){return !el('ftType').value||typeOf(docs[id][1])===el('ftType').value}
- async function find(terms,g,plan){
+ async function find(terms,g,plan,independent=false){
   dictionary??=await file(meta.vocabulary)
-  if(g!==generation)return
+  if(!independent&&g!==generation)return
   const seen=new Set(),blocks=new Map(),found=terms.map(()=>new Map())
   let b=0
   for(let i=0;i<dictionary.length;i++){
@@ -121,19 +121,19 @@ function fullText(data,el,rerender){
   }
   const queue=[...blocks]
   async function worker(){
-   while(queue.length&&g===generation){
+   while(queue.length&&(independent||g===generation)){
     const [id,which]=queue.pop(),part=await file(meta.blocks[id])
-    if(g!==generation)return
+    if(!independent&&g!==generation)return
     for(const [j,offset,word] of which)for(const code of part[offset]){
      const doc=Math.floor(code/65536)
-     if(!right(doc))continue
+     if(!independent&&!right(doc))continue
      if(!found[j].has(doc))found[j].set(doc,new Set())
      found[j].get(doc).add(code%65536)
     }
    }
   }
   await Promise.all(Array.from({length:5},worker))
-  if(g!==generation)return
+  if(!independent&&g!==generation)return
   const results=new Map()
   for(const [id,pages] of found[0]){
    if(!found.every(f=>f.has(id)))continue
@@ -145,6 +145,7 @@ function fullText(data,el,rerender){
     results.get(r).push([id,list,shared.length,found.length])
    }
   }
+  if(independent)return results
   hits=results
  }
  function run(){
@@ -255,5 +256,11 @@ function fullText(data,el,rerender){
  if(mode.value==='meta'||!query||pending||error||!docs)return '–'
  return new Set(rows.flatMap(r=>(hits.get(r)||[]).map(h=>h[0]))).size
  }
- return {pdfCount,start,run,matches,decorate,reset,tally,waiting:()=>pending||error}
+ async function lookup(plan){
+  if(!docs)throw Error('Index fehlt')
+  if(!plan.words.length)return [...access].map(([r,ids])=>[r,ids.map(id=>[docs[id][2],[],0])])
+  const result=await find(plan.words,0,plan,true)
+  return [...(result||[])].map(([row,links])=>[row,links.map(([id,pages,shared])=>[docs[id][2],pages,shared])])
+ }
+ return {lookup,pdfCount,start,run,matches,decorate,reset,tally,waiting:()=>pending||error}
 }
