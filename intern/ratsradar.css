@@ -214,3 +214,22 @@ body #cloud sup { font-size: 12px; font-weight: 500; margin-left: 5px; }
 #session12 a{color:#006556;font-weight:600}
 #session12 small{font-size:13px;font-weight:700;letter-spacing:.03em}
 @media(max-width:540px){#session12 header,#session12 article{padding:16px}#session12 header h1{font-size:26px}}
+
+@media (max-width: 680px) {
+  #session12 header, #md97 .mast {
+    display: flex;
+    flex-direction: column;
+    padding: 18px;
+  }
+  #md97 .mast > div {max-width: 100%}
+  #session12 header > svg, #md97 .mast > #mdSeats {
+    display: block;
+    position: static;
+    float: none;
+    order: 1;
+    width: min(52%, 180px);
+    height: auto;
+    margin: 12px auto 0;
+  }
+  #md97 .mast > #mdSeats {width: min(74%, 240px); margin: 0 auto -14px}
+}
