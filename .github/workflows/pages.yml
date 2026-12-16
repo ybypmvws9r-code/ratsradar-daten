@@ -16,13 +16,37 @@ on:
         description: Öffentliche Quellen abrufen
         type: boolean
         default: false
+      probe:
+        description: Nur Komm.ONE testen (ohne Veröffentlichung)
+        type: boolean
+        default: false
+      county:
+        description: Kreis aktualisieren und Komm.ONE testen (Gemeinde-PDFs übernehmen)
+        type: boolean
+        default: false
 permissions: {}
 concurrency:
   group: ratsradar
   cancel-in-progress: false
 jobs:
+  kommone:
+    if: inputs.probe || inputs.county
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install lxml
+      - name: Öffentliche Sitzungsseiten prüfen
+        run: python -u intern/kommone.py probe
   keytest:
-    if: inputs.check_key && github.ref == 'refs/heads/main'
+    if: inputs.check_key && !inputs.probe && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -39,7 +63,7 @@ jobs:
           RATSRADAR_KEY: ${{ secrets.RATSRADAR_KEY }}
           RATSRADAR_PASSWORD: ${{ secrets.RATSRADAR_PASSWORD }}
   build:
-    if: "!inputs.check_key && github.ref == 'refs/heads/main'"
+    if: "!inputs.probe && !inputs.check_key && github.ref == 'refs/heads/main'"
     defaults:
       run:
         working-directory: repo
@@ -56,16 +80,16 @@ jobs:
         with:
           python-version: '3.12'
       - name: Auswahl prüfen
-        if: inputs.ui_only && (inputs.refresh || vars.RATSRADAR_INTERN != '1')
+        if: (inputs.ui_only && inputs.county) || (inputs.ui_only || inputs.county) && (inputs.refresh || vars.RATSRADAR_INTERN != '1')
         run: |
-          echo "::error::Nur Oberfläche einzeln wählen und RATSRADAR_INTERN auf 1 setzen."
+          echo "::error::Oberfläche oder Kreis einzeln wählen und RATSRADAR_INTERN auf 1 setzen."
           exit 1
       - id: refresh
-        if: github.event_name == 'schedule' || (inputs.refresh && !inputs.ui_only)
+        if: github.event_name == 'schedule' || (inputs.refresh && !inputs.ui_only && !inputs.county)
         continue-on-error: true
         run: python update.py
       - run: python publish.py
-      - if: "!inputs.ui_only && steps.refresh.outcome != 'skipped'"
+      - if: "!inputs.ui_only && !inputs.county && steps.refresh.outcome != 'skipped'"
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
@@ -74,20 +98,39 @@ jobs:
             git commit -m "Öffentliche Ratsdaten aktualisiert"
             git push
           fi
-      - name: PDF-Werkzeuge vorbereiten
+      - uses: actions/cache/restore@v4
         if: vars.RATSRADAR_INTERN == '1' && !inputs.ui_only
+        with:
+          path: ${{ runner.temp }}/kreis95.enc
+          key: kreis95-${{ hashFiles('intern/privacy.py','intern/kommone.py') }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: kreis95-${{ hashFiles('intern/privacy.py','intern/kommone.py') }}-
+      - name: Kreis und Ausschüsse 2026
+        if: vars.RATSRADAR_INTERN == '1' && !inputs.ui_only
+        run: |
+          python -m pip install cryptography lxml
+          command -v pdftotext || (sudo apt-get update -qq && sudo apt-get install -y poppler-utils)
+          python ../intern/kommone.py build
+        env:
+          RATSRADAR_KEY: ${{ secrets.RATSRADAR_KEY }}
+      - uses: actions/cache/save@v4
+        if: vars.RATSRADAR_INTERN == '1' && !inputs.ui_only
+        with:
+          path: ${{ runner.temp }}/kreis95.enc
+          key: kreis95-${{ hashFiles('intern/privacy.py','intern/kommone.py') }}-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: PDF-Werkzeuge vorbereiten
+        if: vars.RATSRADAR_INTERN == '1' && !inputs.ui_only && !inputs.county
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y poppler-utils tesseract-ocr tesseract-ocr-deu
           python -m pip install cryptography
       - uses: actions/cache/restore@v4
-        if: vars.RATSRADAR_INTERN == '1' && !inputs.ui_only
+        if: vars.RATSRADAR_INTERN == '1' && !inputs.ui_only && !inputs.county
         with:
           path: ${{ runner.temp }}/rr-filtered.enc
           key: rr093-${{ hashFiles('intern/privacy.py', 'intern/cache.py') }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: rr093-${{ hashFiles('intern/privacy.py', 'intern/cache.py') }}-
       - name: Schlüssel prüfen und Sachwortcache laden
-        if: vars.RATSRADAR_INTERN == '1' && !inputs.ui_only
+        if: vars.RATSRADAR_INTERN == '1' && !inputs.ui_only && !inputs.county
         env:
           RATSRADAR_KEY: ${{ secrets.RATSRADAR_KEY }}
           RATSRADAR_PASSWORD: ${{ secrets.RATSRADAR_PASSWORD }}
@@ -96,7 +139,7 @@ jobs:
           python ../intern/lock.py --check
           env -u RATSRADAR_PASSWORD python ../intern/cache.py restore
       - name: PDF-Suche 2026 außerhalb von Pages bauen
-        if: vars.RATSRADAR_INTERN == '1' && !inputs.ui_only
+        if: vars.RATSRADAR_INTERN == '1' && !inputs.ui_only && !inputs.county
         env:
           RR_CACHE: ${{ runner.temp }}/rrcache
           RR_OCR: '1'
@@ -104,7 +147,7 @@ jobs:
           python ../intern/refresh.py
           python ../intern/offline.py public "$RUNNER_TEMP/app.html" "$RUNNER_TEMP/ft" --web public
       - name: Testversion und Sachwortcache verschlüsseln
-        if: vars.RATSRADAR_INTERN == '1' && !inputs.ui_only
+        if: vars.RATSRADAR_INTERN == '1' && !inputs.ui_only && !inputs.county
         env:
           RATSRADAR_KEY: ${{ secrets.RATSRADAR_KEY }}
           RATSRADAR_PASSWORD: ${{ secrets.RATSRADAR_PASSWORD }}
@@ -113,19 +156,19 @@ jobs:
           env -u RATSRADAR_PASSWORD python ../intern/cache.py save
           python ../intern/lock.py "$RUNNER_TEMP/app.html" public/ratsradar-intern.html
       - uses: actions/cache/save@v4
-        if: vars.RATSRADAR_INTERN == '1' && !inputs.ui_only
+        if: vars.RATSRADAR_INTERN == '1' && !inputs.ui_only && !inputs.county
         with:
           path: ${{ runner.temp }}/rr-filtered.enc
           key: rr093-${{ hashFiles('intern/privacy.py', 'intern/cache.py') }}-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Verschlüsselte Ausgabe von GitHub Pages abrufen
-        if: inputs.ui_only
+        if: inputs.ui_only || inputs.county
         run: |
           python -m pip install cryptography
           curl --fail --silent --show-error --retry 3 --max-time 90 --max-filesize 50000000 \
             "https://ybypmvws9r-code.github.io/ratsradar-daten/ratsradar-intern.html?run=$GITHUB_RUN_ID" \
             -o "$RUNNER_TEMP/previous.html"
       - name: Oberfläche erneuern und identischen Datenstand prüfen
-        if: inputs.ui_only
+        if: inputs.ui_only || inputs.county
         env:
           RATSRADAR_KEY: ${{ secrets.RATSRADAR_KEY }}
           RATSRADAR_PASSWORD: ${{ secrets.RATSRADAR_PASSWORD }}
@@ -165,6 +208,10 @@ jobs:
               return files
 
           files = unpack(html)
+          if (tmp / "kreis.json").exists():
+              files["kreis.json"] = (tmp / "kreis.json").read_bytes()
+          elif "kreis.json" not in files:
+              files["kreis.json"] = Path("../intern/kreis2026.json").read_bytes()
           meta = json.loads(files["index.json"])
           info = json.loads(files["status.json"])
           if not info.get("terms"):
