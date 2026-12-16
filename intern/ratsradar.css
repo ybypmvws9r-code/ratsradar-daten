@@ -169,6 +169,9 @@ body #cloud sup { font-size: 12px; font-weight: 500; margin-left: 5px; }
 #ask11 h3,#ask11 p {margin:8px 0}
 #ask11 h4 {font-size:15px!important;margin:16px 0 4px}
 #ask11 footer {margin-top:15px}
+#ask11 article footer a:first-child {background:#11665b;color:#fff}
+#ask11 article footer a:first-child:hover {background:#104c49;text-decoration:underline}
+#ask11 article footer a:first-child:focus-visible {outline:3px solid #104c49;outline-offset:3px}
 #ask11 a,#ask11 summary {color:#086457;font-weight:600;cursor:pointer}
 #ask11 .askBadge {background:#e5efeb;color:#104c49;display:inline-block;padding:4px 8px;border-radius:6px;font-weight:600}
 #askSummary,.askNote {font-size:14px;color:#42635f;padding:8px 0}
