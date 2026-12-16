@@ -165,7 +165,7 @@ function startCalendar(meetings,sources,data,budgets,labels){
   return q?flat.filter(({x})=>match(x[1],q.split(/\s+/))):[]
  })
  const changes=()=>{regional();council();motions();budget();search();questions();trends()}
- document.addEventListener('change',()=>queueMicrotask(changes))
+ document.addEventListener('change',e=>{if(e.target.matches('select,input[type=checkbox],input[type=radio]'))queueMicrotask(changes)})
  document.addEventListener('click',e=>{if(e.target.closest('#tabs,#hh100 button,#md97 button,#ask11 button,#reset,#searchPage button')&&!e.target.closest('.rrRelated'))queueMicrotask(changes)})
  document.addEventListener('input',e=>{if(e.target===el('extraQ'))regional();if(e.target===el('q'))search();if(e.target===el('askQ'))questions();if(e.target.closest('#trends'))trends()})
  })
