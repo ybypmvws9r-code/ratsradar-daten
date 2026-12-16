@@ -54,14 +54,14 @@ function startMandate(data,standalone=false){
  #md97 [hidden]{display:none!important}
  @media(max-width:600px){#md97 .split{display:block}#md97 .ring{max-width:165px;margin-bottom:12px}#md97 .mast svg{display:none}#md97 .mast div{max-width:100%}#md97 .panel,#md97 .mast{padding:16px}}
  </style>
- <div class="mast"><div><small>LANDKREIS ESSLINGEN · 16.12.2026</small><h1>Wer ist im Rat vertreten?</h1><span id="mdIntro"></span></div>
+ <div class="mast"><div><small>LANDKREIS ESSLINGEN · RAT & WAHL</small><h1>Wer ist im Rat vertreten?</h1><span id="mdIntro"></span></div>
  <svg viewBox="0 0 240 150" aria-hidden="true" id="mdSeats"></svg></div>
  <div class="controls"><button id="mdPlace">Kommune</button><button id="mdCompare">Ortsvergleich</button><button id="mdBodies">Ausschüsse &amp; Gremien</button></div>
- <div id="mdPeriod" class="controls" role="group" aria-label="Datenquelle"><button id="mdNow">Ratsportale · 2026</button><button id="mdElection">Wahl · 9. Juni 2024</button></div>
+ <div id="mdPeriod" class="controls" role="group" aria-label="Datenquelle"><button id="mdNow">Ratsportale</button><button id="mdElection">Wahl · 9. Juni 2024</button></div>
  <label id="mdLabel">Kommune auswählen<select id="mdCity"></select></label>
  <label id="mdQueryLabel"><span id="mdPrompt"></span><input id="mdQuery" type="search" autocomplete="off"></label>
  <div id="mdContent"></div>
- <details><summary>Datenstand und Grenzen</summary><p>Die Ansicht „Ratsportale“ zeigt den Erhebungsstand vom 16. Dezember 2026. Die Wahlansicht zeigt die damaligen Sitzgewinne nach Kategorien des Statistischen Landesamts. Spätere Änderungen sind dort nicht enthalten. Zuordnungen stammen aus den jeweiligen Gemeinderats- oder Gremienlisten. Der Vorsitz, beratende Mitglieder und weitere Funktionen können in der Gesamtzahl enthalten sein. Eine fehlende Zuordnung ist kein Nachweis für Fraktionslosigkeit. Gruppengrößen aus eigenen Verzeichnissen können von der Ratsbesetzung abweichen.</p><p>Lokale Listen bleiben unter ihren Originalbezeichnungen getrennt. Es werden keine personenbezogenen Angaben aus den Verzeichnissen gespeichert. Die offiziellen Quellen können Namen enthalten. Fehlende Ergebnisse bedeuten, dass keine belastbaren Angaben erfasst sind. Die Abdeckung variiert je Ort.</p></details>`
+ <details><summary>Datenstand und Grenzen</summary><p>Der Stand je Kommune ist bei der Quelle angegeben. Die Wahlansicht zeigt die damaligen Sitzgewinne nach Kategorien des Statistischen Landesamts. Spätere Änderungen sind dort nicht enthalten. Zuordnungen stammen aus den jeweiligen Gemeinderats- oder Gremienlisten. Der Vorsitz, beratende Mitglieder und weitere Funktionen können in der Gesamtzahl enthalten sein. Eine fehlende Zuordnung ist kein Nachweis für Fraktionslosigkeit. Gruppengrößen aus eigenen Verzeichnissen können von der Ratsbesetzung abweichen.</p><p>Lokale Listen bleiben unter ihren Originalbezeichnungen getrennt. Es werden keine personenbezogenen Angaben aus den Verzeichnissen gespeichert. Die offiziellen Quellen können Namen enthalten. Fehlende Ergebnisse bedeuten, dass keine belastbaren Angaben erfasst sind. Die Abdeckung variiert je Ort.</p></details>`
  const names=Object.keys(data).sort((a,b)=>a.localeCompare(b,'de'))
  const el=(p,t,v,cls)=>{let a=document.createElement(t);if(cls)a.className=cls;if(v!=null)a.textContent=v;p.append(a);return a}
  const entries=o=>Object.entries(o).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'de'))
@@ -165,6 +165,7 @@ function startMandate(data,standalone=false){
   if(v.note&&!numeric(v))el(p,'div',v.note,'note')
   const wb=el(p,'button','Wahlergebnis 2024 ansehen →');wb.onclick=()=>sourceMode(true)
   el(p,'br')
+  if(v.stamp)el(p,'p','Datenstand der Ratsangaben · '+v.stamp,'sub')
   source(p,v)
   const groups=Object.entries(v.g).filter(([k])=>k!=='Gemeinderat')
   if(groups.length){
