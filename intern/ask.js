@@ -3,7 +3,7 @@ function startAsk({rows,date},data,authors,snapshot,county,ready,ft,councils,bud
  const count=t=>data.filter(r=>r[0]===t).length
  const el=id=>document.getElementById(id)
  const root=document.createElement('section'),tab=document.createElement('button')
- tab.id='askTab';tab.textContent='RatsRadar fragen';tab.setAttribute('aria-pressed','false')
+ tab.id='askTab';tab.textContent='Frag RatsRadar';tab.setAttribute('aria-pressed','false')
  root.id='ask11';root.hidden=true
  el('tabs').append(tab);el('extraPage').before(root)
  el('tabs').addEventListener('click',e=>{
@@ -15,7 +15,7 @@ function startAsk({rows,date},data,authors,snapshot,county,ready,ft,councils,bud
   }
  })
  root.innerHTML=`<header><div class="askHero"><div><small>LANDKREIS ESSLINGEN · PILOT 1.2</small>
- <h1>RatsRadar fragen</h1><p>${towns.length} Kommunen · ${data.length.toLocaleString("de-DE")} Einträge · ${snapshot.docs.toLocaleString("de-DE")} PDFs</p></div>
+ <h1>Frag RatsRadar</h1><p>${towns.length} Kommunen · ${data.length.toLocaleString("de-DE")} Einträge · ${snapshot.docs.toLocaleString("de-DE")} PDFs</p></div>
  <svg viewBox="0 0 280 128" aria-hidden="true">
  <circle cx="221" cy="58" r="44" fill="#ffd37e"/>
  <path fill="#328477" d="M0 115Q85 31 177 92L280 63V120H0Z"/>
@@ -160,4 +160,9 @@ function startAsk({rows,date},data,authors,snapshot,county,ready,ft,councils,bud
   refresh()
  }
  draw()
+ // All eight views have registered their buttons at this point.
+ const order=['sessionTab','searchTab','askTab','trendTab','hhTab','frTab','mdTab','extraTab']
+ el('searchTab').textContent='Suche & Anträge'
+ el('tabs').append(...order.map(el))
+ el('sessionTab').click()
 }
