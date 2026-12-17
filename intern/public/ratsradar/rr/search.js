@@ -227,11 +227,11 @@ function fullText(data,el,rerender){
   for(const [id,pages] of found[0]){
    if(!found.every(f=>f.has(id)))continue
    const shared=[...pages].filter(n=>found.every(f=>f.get(id).has(n)))
-   const list=[...new Set([...shared,...found.flatMap(f=>[...f.get(id)])])]
+   const list=[...new Set(found.flatMap(f=>[...f.get(id)]))].sort((a,b)=>a-b)
    for(const n of docs[id][0]){
     const r=records[n];if(!r)continue
     if(!results.has(r))results.set(r,[])
-    results.get(r).push([id,list,shared.length,found.length])
+    results.get(r).push([id,list,new Set(shared),found.length])
    }
   }
  }
@@ -279,11 +279,11 @@ function fullText(data,el,rerender){
    row.append(a)
    const spans=document.createElement('span');spans.className='pageLinks'
    if(pages.length){
-    spans.append(terms>1?(common?'Alle Suchbegriffe auf grün markierten Seiten · ':'Suchbegriffe auf getrennten Seiten · '):'Direkt zu Seite ')
+    spans.append(terms>1?(common.size?'Alle Suchbegriffe auf grün markierten Seiten · ':'Suchbegriffe auf getrennten Seiten · '):'Direkt zu Seite ')
 
     function morePages(first){
      for(const n of pages.slice(first,first+8)){
-      const l=document.createElement('a');l.href=url.split('#')[0]+'#page='+n;l.target='_blank';l.rel='noopener noreferrer';l.textContent=String(n);l.title='Seite '+n+' im Original öffnen';if(terms>1&&pages.indexOf(n)<common){l.style.background='#105d55';l.style.color='white';l.title+=' · alle Suchbegriffe'}spans.append(l)
+      const l=document.createElement('a');l.href=url.split('#')[0]+'#page='+n;l.target='_blank';l.rel='noopener noreferrer';l.textContent=String(n);l.title='Seite '+n+' im Original öffnen';if(terms>1&&common.has(n)){l.style.background='#105d55';l.style.color='white';l.title+=' · alle Suchbegriffe'}spans.append(l)
      }
      if(pages.length>first+8){
       const expand=document.createElement('button');expand.textContent='+'+(pages.length-first-8)
@@ -347,7 +347,7 @@ function fullText(data,el,rerender){
   if(!docs)throw Error('Index fehlt')
   if(!plan.words.length)return [...access].map(([r,ids])=>[r,ids.map(id=>[docs[id][2],[],0])])
   const result=await find(plan.words,0,plan,true)
-  return [...(result||[])].map(([row,links])=>[row,links.map(([id,pages,shared])=>[docs[id][2],pages,shared])])
+  return [...(result||[])].map(([row,links])=>[row,links.map(([id,pages,shared])=>[docs[id][2],pages,shared.size])])
  }
  return {yearInfo,includeYear,yearLabel,lookup,pdfCount,start,run,matches,decorate,reset,tally,waiting:()=>pending||error}
 }

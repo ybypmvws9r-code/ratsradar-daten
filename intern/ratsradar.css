@@ -296,3 +296,5 @@ body .rrRelated button{display:block;width:100%;text-align:left;background:#e5ef
 #cases16 .caseLevel2{background:#e4eff7;color:#235673}
 @media(max-width:850px){#caseStages{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:430px){#caseStages button{font-size:13px!important;padding:9px!important}}
+#caseStages button[hidden]{display:none!important}
+#caseStages button:nth-child(5){grid-column:1/-1;flex-direction:row;align-items:center}
