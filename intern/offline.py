@@ -66,6 +66,8 @@ for f in ['authors','search','app','load']:
   labels=(mod/'budget.js').read_text().split(' const topics=',1)[1].splitlines()[0]
   code=code.replace('render();ft.start()', 'render();const ready=ft.start();startAsk('+pilot+',data,authorMap,snapshot,request("kreis.json").then(r=>r.json()).catch(()=>null),ready,ft,'+mandate+','+(mod/'budget.json').read_text()+','+labels+',rrMeetings)',1)
   code+='\n'+(mod/'sources.js').read_text()
+  flows=json.loads((mod/'flows.local.json').read_text())
+  code+='\nconst rrFlows='+json.dumps(flows,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')+';\n'
   code+='\n'+(mod/'vorgang.js').read_text()+'\n'+(mod/'ask.js').read_text()
   code+='\n'+(mod/'calendar.js').read_text()
   meetings=json.dumps(json.loads((mod/'calendar.local.json').read_text()),ensure_ascii=False).replace('<',r'\u003c')

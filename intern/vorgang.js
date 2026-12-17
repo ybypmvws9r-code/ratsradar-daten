@@ -1,3 +1,35 @@
+function rrJoin(rows){
+ const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Berlin'}).format(new Date())
+ const groups=new Map(),out=[]
+ for(const r of rows){
+  if(r.stage!==4||!/^20\d\d-\d\d-\d\d$/.test(r.first)){out.push(r);continue}
+  const link=/^https:\/\/(nuertingen|filderstadt|plochingen)\.gremien\.info\/meeting\/(\d+)/.exec(r.url)
+  const top=/^TOP (.+?) · (.+)$/.exec(r.ref)
+  const m=link&&rrFlows[link[1]+'-'+link[2]]
+  const info=m&&top&&m[0]===r.first&&m[1][top[1]+'|'+r.title]
+  let key
+  if(info)key=[r.city,link[1],info[0]]
+  else if(r.scope==='Sitzungsvorlage'&&/^https:\/\/[\w.-]+\.ris-portal\.de\//.test(r.url)){
+   const parts=r.ref.split(' · '),id=parts.at(-1)
+   if(parts.length>=3&&/^(?:Vorlage )?(?:\d{1,5}\/20\d\d|20\d\d\/\d{1,5})$/.test(id))key=[r.city,new URL(r.url).host,id,r.title]
+  }
+  if(!key){out.push(r);continue}
+  const k=JSON.stringify(key)
+  if(!groups.has(k))groups.set(k,[])
+  groups.get(k).push({...r,info:info||[],bodyCode:info?top[2]:''})
+ }
+ for(const timeline of groups.values()){
+  timeline.sort((a,b)=>a.first.localeCompare(b.first))
+  const last=timeline.at(-1)
+  if(timeline.length===1&&!last.info[4]&&!last.info[1]){out.push(last);continue}
+  const decided=timeline.some(t=>t.info[3]==='beschließend'&&/Beschluss|angenommen|abgelehnt/i.test(t.info[4]))
+  const stage=decided?3:timeline.some(t=>t.info[4])||new Set(timeline.filter(t=>t.first<today).map(t=>t.first)).size>1?2:4
+  out.push({...last,timeline,stage,periods:timeline.map(t=>String(t.period)),
+   state:decided?'Beschluss dokumentiert':stage===2?'Beratung dokumentiert':'',
+   search:timeline.map(t=>t.search+' '+rrNorm(t.info[1]||'')).join(' ')})
+ }
+ return out
+}
 const rrStages=['Alle Fundstellen','Antrag erkannt','Beratungsverlauf ermittelt','Entscheidung dokumentiert','Weitere Beratungen und Vorlagen']
 function rrStage(r){
  const decision=['Angenommen','Mit Änderungen angenommen','Abgelehnt','Teilweise abgelehnt','Ausschussbeschluss','Verwaltungsauftrag'].includes(r.state)
@@ -57,7 +89,7 @@ function rrCases(rows,data,authors,meetings){
   r.sort=[iso(r.date),r.first||'',...r.steps.map(h=>h[0])].sort().at(-1)||String(r.period)
   r.search=rrNorm([r.city,r.title,r.ref,r.party,r.body,r.why,r.pos,r.money,r.decision,r.state,...r.steps.map(s=>s[1])].join(' '))
  }
- return result.sort((a,b)=>Number(a.stage===4)-Number(b.stage===4)||b.period-a.period||b.stage-a.stage||Number(!!b.detail)-Number(!!a.detail)||b.sort.localeCompare(a.sort)||a.city.localeCompare(b.city,'de'))
+ return rrJoin(result).sort((a,b)=>Number(a.stage===4)-Number(b.stage===4)||b.period-a.period||b.stage-a.stage||Number(!!b.detail)-Number(!!a.detail)||b.sort.localeCompare(a.sort)||a.city.localeCompare(b.city,'de'))
 }
 function startCases(rows,data,authors,meetings){
  const el=id=>document.getElementById(id)
@@ -74,11 +106,11 @@ function startCases(rows,data,authors,meetings){
  <div class="caseFilters"><label>Kommune<select id="caseCity"></select></label><label>Jahr<select id="caseYear"></select></label><label>Fraktion oder Gruppe<select id="caseParty"></select></label><label>Beratungsstand<select id="caseState"></select></label></div>
  <div id="caseStages" role="group" aria-label="Nachweisstand"></div>
  <div class="caseTools"><details><summary>Was ist belegt?</summary>
- <p>Bei einer Suche nach Thema oder Aktenzeichen erscheinen zusätzlich passende Tagesordnungspunkte und Vorlagen. Sie belegen für sich allein weder einen Antrag noch einen Beschluss. Jede Fundstelle erscheint in einer Kategorie. Zu einem Antrag können mehrere Fundstellen gehören.</p>
+ <p>Bei einer Suche nach Thema oder Aktenzeichen erscheinen zusätzlich passende Tagesordnungspunkte und Vorlagen. Sie belegen für sich allein weder einen Antrag noch einen Beschluss. Sitzungen mit gemeinsamer Vorlagenkennung werden nach Möglichkeit als eine Fundstelle gezählt. Gleiche Titel allein reichen dafür nicht. Zu einem Antrag können mehrere Fundstellen gehören.</p>
  <p><b>Antrag erkannt</b> · Der Titel oder das Dokument weist auf einen Antrag hin. Eine Beratung ist hier noch nicht belegt.</p>
  <p><b>Beratungsverlauf ermittelt</b> · Mindestens eine Beratung oder ein zugehöriges Protokoll ist verknüpft. Dazu zählen auch Empfehlungen, Verweisungen und Kenntnisnahmen.</p>
- <p><b>Entscheidung dokumentiert</b> · Ein datierter Beschlusstext mit Protokoll liegt vor. Auch Ablehnungen, Ausschussbeschlüsse und Verwaltungsaufträge zählen dazu. Ein Auftrag zur Prüfung ist keine Zusage zur Umsetzung.</p>
- <p>Die vertiefte Auswertung betrifft bisher 2026. Ein fehlender Nachweis lässt offen, was der Rat entschieden hat. Beträge im Antrag belegen keine tatsächlichen Ausgaben.</p></details>
+ <p><b>Entscheidung dokumentiert</b> · Ein datiertes Protokoll oder ein veröffentlichtes Beschlussergebnis liegt vor. Auch Ablehnungen, Ausschussbeschlüsse und Verwaltungsaufträge zählen dazu. Ein Auftrag zur Prüfung ist keine Zusage zur Umsetzung.</p>
+ <p>Die vertiefte Antragsauswertung betrifft bisher 2026. Ein fehlender Nachweis lässt offen, was der Rat entschieden hat. Beträge im Antrag belegen keine tatsächlichen Ausgaben.</p></details>
  <button id="caseReset" type="button">Zurücksetzen</button></div>
  <p id="caseCount" role="status"></p><div id="caseList"></div><button id="caseMore">Weitere Fundstellen</button>`
  const q=el('caseQ'),more=el('caseMore'),list=el('caseList'),stages=el('caseStages')
@@ -120,6 +152,26 @@ function startCases(rows,data,authors,meetings){
  }
  function card(r){
   const box=add(list,'article')
+  if(r.timeline){
+   const created=r.timeline.find(t=>t.info[2])?.info[2]
+   add(box,'small',[r.city,r.info[1],created&&'Vorlage vom '+fmt(created)].filter(Boolean).join(' · '))
+   add(box,'h3',r.title)
+   add(box,'span',r.state||r.scope,'caseBadge caseLevel'+r.stage)
+   const d=add(box,'details')
+   add(d,'summary','Verlauf und Quellen · '+r.timeline.length+' Station'+(r.timeline.length===1?'':'en'))
+   const ol=add(d,'ol')
+   for(const t of r.timeline){
+    const li=add(ol,'li'),[uid,no,date,role,vote,excerpt,url]=t.info
+    const body=t.city==='Nürtingen'&&({GR:'Gemeinderat',VA:'Verwaltungsausschuss',BA:'Bauausschuss'})[t.bodyCode]
+    add(li,'b',[fmt(t.first),body||'',t.ref].filter(Boolean).join(' · '))
+    if(t.title!==r.title)add(li,'p',t.title)
+    add(li,'p',[role==='vorberatend'?'Vorberatung':role==='beschließend'?'Beschlussfassung':role,vote||'Ergebnis nicht ausgewertet'].filter(Boolean).join(' · '))
+    if(excerpt&&excerpt!==vote)add(li,'p',excerpt.startsWith(vote)?excerpt.slice(vote.length).trim():excerpt)
+    source(li,t.url,'Zur Sitzung')
+    if(url){li.append(' · ');source(li,url,'Vorlage')}
+   }
+   return
+  }
   if(r.stage===4){
    const code=(r.ref||'').split(' · ').at(-1)
    const body=r.city==='Nürtingen'?({GR:'Gemeinderat',VA:'Verwaltungsausschuss',BA:'Bauausschuss'}[code]||''):''
@@ -171,7 +223,7 @@ function startCases(rows,data,authors,meetings){
   const showAgenda=terms.length>0&&!el('caseParty').value&&!el('caseState').value
   stages.lastElementChild.hidden=!showAgenda
   if(!showAgenda&&stage===4)stage=0
-  const base=records.filter(r=>(r.stage!==4||showAgenda)&&filters.every(([id,k])=>!el(id).value||el(id).value===String(r[k]))&&terms.every(w=>w.length===1?r.search.split(/[^a-zäöü0-9]+/).includes(w):r.search.includes(w)))
+  const base=records.filter(r=>(r.stage!==4||showAgenda)&&filters.every(([id,k])=>!el(id).value||el(id).value===String(r[k])||(k==='period'&&r.periods?.includes(el(id).value)))&&terms.every(w=>w.length===1?r.search.split(/[^a-zäöü0-9]+/).includes(w):r.search.includes(w)))
   const counts=[base.length,0,0,0,0]
   for(const r of base)counts[r.stage]++
   Array.from(stages.children).forEach((btn,i)=>{
@@ -194,7 +246,7 @@ function startCases(rows,data,authors,meetings){
   })
   for(const [id,k,label] of filters){
    const menu=el(id);menu.add(new Option(label,''))
-   const values=[...new Set(records.map(r=>String(r[k]||'')).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'de'))
+   const values=[...new Set(records.flatMap(r=>k==='period'&&r.periods?r.periods:[String(r[k]||'')]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'de'))
    if(k==='period')values.reverse()
    for(const v of values)menu.add(new Option(v,v))
    menu.onchange=resetLimit

@@ -89,6 +89,12 @@ def meetings(city,rows):
                 mid=int(event['id']);url=host+'/meeting/'+str(mid)
                 o=json.loads(get(api+f'meetings&action=get&meeting_id={mid}&with_agenda_item_documents=true'))
                 ensure(o['datum']==date)
+                if os.getenv('RUNNER_TEMP'):
+                    # The private build consumes only the public fields in compact().
+                    from flow_store import compact
+                    tmp=Path(os.environ['RUNNER_TEMP'])/'rr-meetings'
+                    tmp.mkdir(mode=0o700,exist_ok=True)
+                    (tmp/(key+'-'+str(mid)+'.json')).write_text(json.dumps(compact(o)))
                 items=[('Tagesordnungspunkt' if x.get('documents') or x.get('has_documents') else optional,'TOP '+str(x['number'])+' · '+o['gremium_1'],clean(x['title'])) for x in o['agenda_items'] if x.get('title')]
             fresh=[[city,t,n,h,year,url,'','',date] for t,n,h in dict.fromkeys(items)]
             if not fresh and any(r[5]==url for r in rows):raise ValueError('Leere Sitzung')

@@ -114,7 +114,9 @@ jobs:
       - id: refresh
         if: github.event_name == 'schedule' || (inputs.refresh && !inputs.ui_only && github.event_name != 'push' && !inputs.county)
         continue-on-error: true
-        run: python update.py
+        run: |
+          python -m pip install cryptography
+          PYTHONPATH=../intern python update.py
       - run: python publish.py
       - if: "!inputs.ui_only && github.event_name != 'push' && !inputs.county && steps.refresh.outcome != 'skipped'"
         run: |
@@ -143,7 +145,9 @@ jobs:
         if: vars.RATSRADAR_INTERN == '1'
         env:
           RATSRADAR_KEY: ${{ secrets.RATSRADAR_KEY }}
-        run: python ../intern/calendar_store.py
+        run: |
+          python ../intern/calendar_store.py
+          python ../intern/flow_store.py
       - uses: actions/cache/restore@v4
         with:
           path: ${{ runner.temp }}/rr15-2025.enc
@@ -174,9 +178,9 @@ jobs:
           RATSRADAR_KEY: ${{ secrets.RATSRADAR_KEY }}
         run: |
           python ../intern/calendar_store.py --refresh
-          git add ../intern/calendar.enc
+          git add ../intern/calendar.enc ../intern/flows.enc
           if ! git diff --cached --quiet; then
-            git commit -m "RatsRadar 1.2 – Termine aktualisiert" -- ../intern/calendar.enc
+            git commit -m "RatsRadar 1.2 – Termine aktualisiert" -- ../intern/calendar.enc ../intern/flows.enc
             git push
           fi
       - id: councils
