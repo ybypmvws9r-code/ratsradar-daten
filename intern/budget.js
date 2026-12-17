@@ -62,9 +62,17 @@ function startBudget(data,standalone=false){
  #hh100 .hhCurve{position:relative;height:100px;margin:12px auto 0;max-width:620px}
  #hh100 .hhCurve svg{width:100%;height:100%;display:block}
  #hh100 .hhCurve i{position:absolute;background:#126e63;border:2px solid white;width:12px;height:12px;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 1px #126e63}
- #hh100 .hhNumbers{max-width:620px;margin:0 auto 14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;line-height:1.55}
+ #hh100 .hhNumbers{max-width:620px;margin:0 auto 14px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));text-align:center;line-height:1.55}
  #hh100 .hhNumbers b{font-size:clamp(12px,3vw,15px);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
- </style><div class="heroH"><div><b style="font-size:12px;letter-spacing:1px">PLAN 2024–2026 · LANDKREIS ESSLINGEN</b><h2>Wofür planen die Kommunen Geld ein?</h2>${data.length} Kommunen · ${ids.length} Produktgruppen</div>
+ @media(max-width:720px){
+ #hh100 .hhNumbers{display:block}
+ #hh100 .hhNumbers div{display:flex;justify-content:space-between;align-items:center;margin:3px 0}
+ #hh100 .hhNumbers br{display:none}
+ #hh100 .hhCurve{margin-bottom:20px}
+ #hh100 .hhCurve span{position:absolute;top:100%;transform:translateX(-50%);font-size:12px}
+ }
+ @media(min-width:721px){#hh100 .hhCurve span{display:none}}
+ </style><div class="heroH"><div><b style="font-size:12px;letter-spacing:1px">PLAN 2022–2026 · LANDKREIS ESSLINGEN</b><h2>Wofür planen die Kommunen Geld ein?</h2>${data.length} Kommunen · ${ids.length} Produktgruppen</div>
  <svg viewBox="0 0 260 128" aria-hidden="true">
  <circle cx="185" cy="50" r="42" fill="#ffd38a"/>
  <path d="M0 112Q68 28 146 80L260 48V122H0" fill="#418879"/>
@@ -81,7 +89,7 @@ function startBudget(data,standalone=false){
  <text x="209" y="104" text-anchor="middle" fill="#945819" style="font:700 39px Georgia">€</text></svg></div>
  <button id="hhCompare" aria-pressed="true">Ortsvergleich</button><button id="hhProfile" aria-pressed="false">Kommunalprofil</button>
  <button id="hhTrend">Entwicklung</button><button id="hhAlerts">Auffälligkeiten</button>
- <div class="gridH" id="hhExtra" hidden><label>Ansicht<select id="hhScope"><option value="towns">Ortsvergleich</option><option value="city">Kommunalprofil</option></select></label><label>Planjahr<select id="hhYear"><option value="curve">Entwicklung 2024–2026</option><option value="both">2025 und 2026</option><option>2024</option><option>2025</option><option>2026</option></select></label><label>Zeitraum<select id="hhPeriod"><option value="25">2025 → 2026</option><option value="24">2024 → 2026</option><option value="first">2024 → 2025</option></select></label><label>Sortierung nach<select id="hhRank"><option value="euros">Veränderung in Euro</option><option value="rate">Veränderung in Prozent</option><option value="median">Abstand zum Median</option></select></label></div>
+ <div class="gridH" id="hhExtra" hidden><label>Ansicht<select id="hhScope"><option value="towns">Ortsvergleich</option><option value="city">Kommunalprofil</option></select></label><label>Planjahr<select id="hhYear"><option value="curve">Entwicklung 2022–2026</option><option value="both">2025 und 2026</option><option>2022</option><option>2023</option><option>2024</option><option>2025</option><option>2026</option></select></label><label>Zeitraum<select id="hhPeriod"><option value="25">2025 → 2026</option><option value="24">2024 → 2026</option><option value="first">2024 → 2025</option><option value="2023-2026">2023 → 2026</option><option value="2023-2025">2023 → 2025</option><option value="2023-2024">2023 → 2024</option><option value="2022-2026">2022 → 2026</option><option value="2022-2025">2022 → 2025</option><option value="2022-2024">2022 → 2024</option><option value="2022-2023">2022 → 2023</option></select></label><label>Sortierung nach<select id="hhRank"><option value="euros">Veränderung in Euro</option><option value="rate">Veränderung in Prozent</option><option value="median">Abstand zum Median</option></select></label></div>
  <div class="gridH"><label id="hhTopicLabel">Aufgabenbereich<select id="hhTopic">${Object.entries(groups).map(([g,list])=>'<optgroup label="'+g+'">'+opts(list.filter(n=>ids.includes(n)),n=>topics[n]+' · '+n)+'</optgroup>').join('')}</select></label><label id="hhCityLabel" hidden>Kommune<select id="hhCity">${opts(data.map((_,i)=>i),i=>data[i].name)}</select></label><label>Kennzahl<select id="hhMetric">${opts(measures.map((_,i)=>i),i=>measures[i])}</select></label></div>
  <div id="hhGroup" class="gridH"><label>Vergleichsgruppe<select id="hhMode"><option value="all">Alle verfügbaren Kommunen</option><option value="peer">Ähnliche Größe (±40 %)</option><option value="own">Eigene Auswahl</option></select></label><label id="hhBaseBox" hidden>Referenzkommune<select id="hhBase">${opts(data.map((_,i)=>i),i=>data[i].name+' · '+data[i].pop.toLocaleString('de-DE')+' EW')}</select></label></div>
  <details id="hhFilter"><summary id="hhCount"></summary><div class="gridH">${data.map(d=>'<label><input type="checkbox" checked> '+d.name+'</label>').join('')}</div><button id="hhAll">Alle auswählen</button></details>
@@ -107,15 +115,15 @@ function startBudget(data,standalone=false){
   by('caseQ').scrollIntoView({block:'center'})
  })
  const median18=a=>{a.sort((x,y)=>x-y);return (a[Math.floor(a.length/2)]+a[Math.floor((a.length-1)/2)])/2}
- function curve24(values){
+ function curve5(values){
   const max=Math.max(1,...values.filter(Number.isFinite))
-  const points=values.map((v,i)=>v==null?null:[50+i*100,84-72*v/max]).filter(Boolean)
-  const path=points.map(p=>p.join(',')).join(' ')
+  const points=values.map((v,i)=>v==null?null:[30+i*60,84-72*v/max])
+  const path=points.map((p,i)=>p?(points[i-1]?'L':'M')+p.join(','):'').join(' ')
   return '<div class="hhCurve"><svg aria-hidden="true" viewBox="0 0 300 92" preserveAspectRatio="none">'+
    '<path d="M10 12H290M10 48H290M10 84H290" stroke="#d8e7e2" stroke-dasharray="3 3" fill="none"/>'+
-   '<polyline points="'+path+'" stroke="#126e63" stroke-width="3" vector-effect="non-scaling-stroke" fill="none" stroke-linejoin="round"/></svg>'+
-   points.map(([x,y])=>'<i style="left:'+x/3+'%;top:'+y*100/92+'%"></i>').join('')+'</div>'+
-   '<div class="hhNumbers">'+values.map((v,i)=>'<div><small>'+(2024+i)+'</small><br><b>'+(v==null?'k. A.':euro(v))+'</b></div>').join('')+'</div>'
+   '<path d="'+path+'" stroke="#126e63" stroke-width="3" vector-effect="non-scaling-stroke" fill="none" stroke-linejoin="round"/></svg>'+
+   values.map((_,i)=>'<span style="left:'+(10+i*20)+'%">'+(2022+i)+'</span>').join('')+points.filter(Boolean).map(([x,y])=>'<i style="left:'+x/3+'%;top:'+y*100/92+'%"></i>').join('')+'</div>'+
+   '<div class="hhNumbers">'+values.map((v,i)=>'<div><small>'+(2022+i)+'</small><br><b>'+(v==null?'k. A.':euro(v))+'</b></div>').join('')+'</div>'
  }
  function compare18(sel,n,city){
   const alert=trend==='hhAlerts',single=by('hhScope').value==='city'
@@ -124,39 +132,46 @@ function startBudget(data,standalone=false){
   const rows=[]
   for(const d of single?[city]:sel)for(const [k,[x,y,p]] of Object.entries(d.both||{})){
    if(!single&&k!==n)continue
-   const source=d.year24,old=source?.values[k]?.[0]
-   if((year==='2024'||period!=='25')&&old==null)continue
-   const from=period!=='25'||year==='curve'&&old!=null?2024:2025
-   const to=period==='first'?2025:2026
-   const a=from===2024?old:x,b=to===2025?x:y
+   const series=o=>[o.year22,o.year23,o.year24].map(doc=>doc?.values[k]?.[0]).concat(o.both?.[k]?.slice(0,2)||[])
+   const values=series(d),old=values[2]
+   const [from,to]=alert?(period==='first'?[2024,2025]:period.includes('-')?period.split('-').map(Number):[2000+Number(period),2026]):[year==='curve'?2022+values.findIndex(Number.isFinite):2025,2026]
+   const a=values[from-2022],b=values[to-2022],selected=values[Number(year)-2022]
+   if(a==null||b==null||(!['both','curve'].includes(year)&&selected==null))continue
    const diff=b-a,rate=a?100*diff/a:null
    const peers=alert?data.flatMap(o=>{
-    const v=o.both?.[k],u=from===2024?o.year24?.values[k]?.[0]:v?.[0]
-    return v&&u>0?[100*(v[to===2025?0:1]-u)/u]:[]
+    const v=series(o),u=v[from-2022],end=v[to-2022]
+    return u>0&&end!=null?[100*(end-u)/u]:[]
    }):[]
    const median=peers.length>=3?median18(peers):null
-   rows.push({d,k,x,y,p,diff,rate,median,size:peers.length,old,from,to})
+   rows.push({d,k,x,y,p,diff,rate,median,size:peers.length,old,from,to,values,a,b,selected})
   }
   const rank=by('hhRank').value
   const score=r=>rank==='euros'?r.diff:rank==='rate'?r.rate:r.rate==null||r.median==null?null:r.rate-r.median
   const shown=alert?rows.filter(r=>score(r)!=null):rows
-  shown.sort((a,b)=>alert?Math.abs(score(b))-Math.abs(score(a)):year==='2024'?b.old-a.old:year==='2025'?b.x-a.x:b.y-a.y)
-  const max=Math.max(1,...shown.flatMap(r=>year==='both'?[r.x,r.y]:[year==='2024'?r.old:year==='2025'?r.x:r.y]))
+  shown.sort((a,b)=>alert?Math.abs(score(b))-Math.abs(score(a)):(b.selected??b.y)-(a.selected??a.y))
+  const max=Math.max(1,...shown.flatMap(r=>year==='both'?[r.a,r.b]:[r.selected??r.y]))
   const sign=v=>v>0?'+':''
   const bar=(year,v)=>'<div class="lineH"><small>'+year+'</small><strong>'+euro(v)+'</strong></div><div class="trackH"><i style="width:'+100*v/max+'%;background:'+(year===2025?'#86b7aa':'#126e63')+'"></i></div>'
   const link=(url,p,label)=>'<a target="_blank" rel="noopener noreferrer" href="'+url+'#page='+p+'">'+label+' · S. '+p+' ↗</a>'
   const title=single?city.name:topics[n]+' · '+n
   by('hhResult').innerHTML='<h3>'+title+'</h3><p>'+shown.length+' von '+(single?ids.length:sel.length)+' '+(single?'Produktgruppen':'Kommunen')+' mit auswertbaren Werten</p>'+
    (alert?'<p>Größte Ausschläge zuerst, in beide Richtungen. Der Median berücksichtigt alle erfassten Kommunen mit positivem Ausgangswert je Produktgruppe, mindestens drei. Bei einem Ausgangswert von 0 entfällt der Prozentvergleich.</p>':'')+
-   (shown.length?'<div class="hhCards">'+shown.map(({d,k,x,y,p,diff,rate,median,size,old,from,to})=>{
+   (shown.length?'<div class="hhCards">'+shown.map(({d,k,x,y,p,diff,rate,median,size,old,from,to,values,a,b,selected})=>{
     const alt=d.original25?.values[k],other=d.year24?.alternate?.values[k]
     const version=({13:'Entwurf 2024/25',31:'Einbringung 2025',28:'Entwurf 2025'})[d.id]||'Planunterlage '+d.year24?.source
     const pp=median!=null&&rate!=null?rate-median:null
     return '<div class="rowH"><div class="lineH"><b>'+(single?topics[k]+' · '+k:d.name)+'</b><strong>'+(year==='both'||year==='curve'?from+' → '+to+' · '+sign(diff)+euro(diff)+(rate==null?' · Basis 0':' · '+sign(rate)+pct(rate)):'')+'</strong></div>'+
-     (year==='curve'?curve24([old,x,y]):year==='2024'?bar(2024,old):alert||year==='both'?bar(from,from===2024?old:x)+bar(to,to===2025?x:y):bar(year,year==='2025'?x:y))+
+     (year==='curve'?curve5(values):year==='both'?bar(from,a)+bar(to,b):bar(year,selected))+
      (alert&&pp!=null?'<p>Median '+pct(median)+' ('+size+' Kommunen) · Abstand '+sign(pp)+pp.toLocaleString('de-DE',{maximumFractionDigits:2})+' Prozentpunkte</p>':'')+
-     '<small>'+d.status+(old!=null?' · 2024 aus '+version:'')+'</small>'+(alt&&alt[0]!==x?'<p class="warnH">Abweichende Fassung 2025 · '+euro(alt[0])+' statt '+euro(x)+' im Vorjahresansatz.</p>':'')+
+     [22,23].map(y=>d['year'+y]?.alternative?.values[k]?'<p class="warnH">Abweichende Fassung 20'+y+' unter „Quellen und Vorgänge“.</p>':'').join('')+
+     '<small>2026 · '+d.status+(old!=null?' · 2024 aus '+version:'')+'</small>'+(alt&&alt[0]!==x?'<p class="warnH">Abweichende Fassung 2025 · '+euro(alt[0])+' statt '+euro(x)+' im Vorjahresansatz.</p>':'')+
      '<details class="hhSources"><summary>Quellen und Vorgänge</summary>'+link(d.url,p,'Plan 2026 mit Vorjahresansatz')+
+     [2022,2023].map(yr=>{
+      const doc=d['year'+(yr-2000)],entry=doc?.values[k]
+      const altDoc=doc?.alternative,altEntry=altDoc?.values[k]
+      return entry?'<p>'+link(doc.url,entry[1],'Ansatz '+yr+' · '+doc.label)+' · '+euro(entry[0])+'</p>'+
+       (altEntry?'<p>'+link(altDoc.url,altEntry[1],'Abweichender Ansatz '+yr+' · '+altDoc.label)+' · '+euro(altEntry[0])+'</p>':''):''
+     }).join('')+
      (old!=null?'<p>'+link(d.year24.url,d.year24.values[k][1],'Ansatz 2024 · '+version)+' · '+euro(old)+'</p>':'')+
      (other?'<p>'+link(d.year24.alternate.url,other[1],d.id===31?'Abweichender Entwurf 2024':'Abweichende Planunterlage 2024')+' · '+euro(other[0])+'</p>':'')+
      (alt&&(old==null||alt[0]!==x||d.year24.source===2024)?'<p>'+link(d.original25.url,alt[1],d.id===28?'Entwurf 2025':'Planunterlage 2025')+' · '+euro(alt[0])+'</p>':'')+
@@ -176,7 +191,7 @@ function startBudget(data,standalone=false){
   by('hhPeriod').parentElement.hidden=trend!=='hhAlerts'
   by('hhRank').parentElement.hidden=trend!=='hhAlerts'
   for(const id of ['hhTrend','hhAlerts'])by(id).setAttribute('aria-pressed',String(trend===id))
-  warning.textContent=trend?'Ordentlicher Aufwand · 2024 aus Planunterlagen 2024 oder 2025, 2025 und 2026 aus dem Plan 2026. Teilweise Entwürfe. Keine Ist-Ausgaben. '+data.filter(d=>d.year24).length+' Kommunen mit Ansätzen für 2024. '+(by('hhYear').value==='curve'&&!alert?'Jede Kurve hat eine eigene Skala ab 0 Euro. Der angegebene Zeitraum zeigt, welche Jahre verglichen werden. k. A. = kein vergleichbarer Ansatz.':''):normal
+  warning.textContent=trend?'Ordentlicher Aufwand · 2022 bis 2024 aus dem jeweiligen Plan oder dem Vorjahresansatz des Folgeplans. 2025 und 2026 aus dem Plan 2026. Teilweise Entwürfe. Keine Ist-Ausgaben. Kommunen mit Planwerten für '+[22,23,24].map(y=>'20'+y+': '+data.filter(d=>d['year'+y]).length).join(' · ')+'. '+(by('hhYear').value==='curve'&&!alert?'Jede Kurve hat eine eigene Skala ab 0 Euro. Der angegebene Zeitraum zeigt, welche Jahre verglichen werden. k. A. = kein vergleichbarer Ansatz.':''):normal
   by('hhGroup').hidden=profile;by('hhBaseBox').hidden=mode!=='peer'
   by('hhFilter').hidden=profile||mode!=='own' 
   by('hhCount').textContent='▸ Kommunen auswählen · '+sel.length+' von '+data.length
