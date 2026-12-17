@@ -19,7 +19,12 @@ if __name__=='__main__':
     if '--refresh' in sys.argv:
         from calendar_sync import run
         new=run(rows)
+        from supplement import refresh
+        new['_extra']=refresh(new,rows.get('_extra',{}))
         if rows!=new:save(new,aes)
         rows=new
+    elif '_extra' not in rows:
+        from supplement import refresh
+        rows['_extra']=refresh(rows,{})
     (root/'calendar.local.json').write_text(json.dumps(rows,ensure_ascii=False))
     print(sum(bool(r) for r in rows.values()),'gespeicherte Ratstermine')

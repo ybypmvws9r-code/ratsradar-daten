@@ -6,7 +6,7 @@ from lxml import html
 import privacy
 
 ROOT=Path(__file__).parent
-YEAR=2026
+
 COUNTY='eslra'
 PORTALS=sorted(set(re.findall(r'https://([a-z0-9-]+)-sitzungsdienst\.komm\.one/',(ROOT/'public/ratsradar/index.html').read_text())))
 assert COUNTY in PORTALS and len(PORTALS)>=12
@@ -134,6 +134,7 @@ def test():
         with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:f.write('\n'.join(lines)+'\n')
 
 def scan(client,previous,today):
+    YEAR=int(today[:4])
     old={x['id']:x for x in previous.get('sessions',[])}
     try:lists=groups(client.get('gr0040.asp'))
     except Missing:lists={}
@@ -147,17 +148,17 @@ def scan(client,previous,today):
         except Missing:
             failed.append(name);continue
         for row in page.xpath('//tr'):
-            d=re.search(r'(\d\d)\.(\d\d)\.2026',clean(row))
+            d=re.search(r'(\d\d)\.(\d\d)\.'+str(YEAR),clean(row))
             if not d:continue
             for u,caption in links(row,SESSION).items():
-                item=found.setdefault(u,dict(id=u,date='2026-'+d[2]+'-'+d[1],groups=[],title=caption,docs={},items=[],stamp=''))
+                item=found.setdefault(u,dict(id=u,date=str(YEAR)+'-'+d[2]+'-'+d[1],groups=[],title=caption,docs={},items=[],stamp=''))
                 if name not in item['groups']:item['groups'].append(name)
                 if caption.startswith('Gemeinsame Sitzung'):
                     for other in tables.values():
                         if other in caption and other not in item['groups']:item['groups'].append(other)
                 item['docs'].update(public(row))
     for u,x in old.items():
-        if u not in found and any(g in failed for g in x['groups']):found[u]=x
+        if u not in found and (x['date'][:4]<today[:4] or any(g in failed for g in x['groups'])):found[u]=x
     for u,x in sorted(found.items(),key=lambda z:z[1]['date'],reverse=True):
         if x is old.get(u):continue
         try:

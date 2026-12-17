@@ -1,0 +1,167 @@
+"""Public metadata only. Keep the last confirmed edition inside the encrypted calendar."""
+from calendar_sync import (sources,fetch,text,local,meeting,ess_detail,today,html,dt,
+                           concurrent,re,url,json,ZoneInfo)
+from pathlib import Path
+import subprocess
+REGION='Region Stuttgart'
+EXTRA=['Altenriet','Schlaitdorf','Aichwald','Hochdorf','Dettingen u.T.','Kohlberg','Lenningen','Lichtenwald','Leinfelden-Echterdingen']
+PAPERS={'Aichwald':'https://www.aichwald.de/start/rathaus+_+service/amtsblatt.html',
+        'Dettingen u.T.':'https://www.dettingen-teck.de/amtsblatt_online.html'}
+if today[:4]>'2026':
+    PAPERS.update({'Wendlingen a.N.':'https://www.wendlingen.de/rathaus-service/s-blaettle/online-lesen/s-blaettle-als-pdf-'+today[:4],
+                   'Reichenbach a.d.F.':'https://www.reichenbach-fils.de/rathaus-service/aktuelles/reichenbacher-anzeiger'})
+def day(s):
+    m=re.search(r'(\d{1,2})\.\s*(\d{1,2})\.\s*(20\d\d)',s)
+    if m:return dt.date(int(m[3]),int(m[2]),int(m[1])).isoformat()
+def recent(d):
+    return d and d>='2026-01-01' and -45<=(dt.date.fromisoformat(d)-dt.date.fromisoformat(today)).days<=100
+def page(u):
+    return html.fromstring(fetch(u))
+def row(c,d,t,ref,title,u):
+    return [c,t,ref,title[:450],int(d[:4]),u,'','',d]
+def council(d,u,items,body='Gemeinderat'):
+    return dict(meeting(d,'','',u,items),body=body,checked=today)
+def regional():
+    base='https://region-stuttgart.ratsinfomanagement.net/termine'
+    events=re.sub(r'\r?\n[ \t]','',fetch(base+'/ics/SD.NET_RIM.ics')).split('BEGIN:VEVENT')[1:]
+    any_failure=False
+    for event in events:
+        f={k.split(';')[0]:v for k,_,v in (s.partition(':') for s in event.splitlines())}
+        if f.get('STATUS')=='CANCELLED' or re.search('nicht.?öffentlich|abgesagt|entfällt',f.get('SUMMARY',''),re.I):continue
+        d=dt.datetime.strptime(f['DTSTART'].rstrip('Z'),'%Y%m%dT%H%M%S')
+        if f['DTSTART'].endswith('Z'):d=d.replace(tzinfo=dt.timezone.utc).astimezone(ZoneInfo('Europe/Berlin'))
+        m=re.search(r'https://[^\s\\]+',f.get('DESCRIPTION',''))
+        if not m or not recent(d.date().isoformat()):continue
+        r=council(d.date().isoformat(),local(base,m[0]),None,f['SUMMARY'])
+        r['time']=d.strftime('%H:%M')
+        if r['day']<today or any_failure:
+            yield r;continue
+        try:ess_detail(r,page(r['url']))
+        except Exception:r['stale']=True;any_failure=True
+        yield r
+def documents(c,b):
+    if c in ('Altenriet','Schlaitdorf'):
+        a=next(a for a in page(b).xpath('//a[@href]') if re.match('Sitzungen ab 20|Sitzungsunterlagen',text(a)))
+        u=local(b,a.get('href'))
+        d=None
+        for a in page(u).xpath('//h2|//h3|//h4|//a[@href]'):
+            if a.tag!='a':
+                d=day(text(a));continue
+            label=re.split(r'PDF-Dokument|\(PDF',text(a))[0].strip()
+            if not recent(d) or not re.search('DSÖ|Einladung|Vorlage',label) or '.pdf' not in a.get('href').lower():continue
+            link=local(u,a.get('href'))
+            title=url.unquote(link.split('/')[-1][:-4]).replace('_',' ') if c=='Altenriet' else label
+            yield row(c,d,'Sitzungsunterlage',label[:60],title,link)
+    elif c=='Hochdorf':
+        for a in page(b).xpath('//h3'):
+            d=day(text(a))
+            if recent(d):
+                sub=a.xpath('following::strong[preceding::h3[1]=$h]',h=[a])
+                yield row(c,d,'Sitzungsbericht',c,' · '.join([text(a)]+[text(x) for x in sub if 14<len(text(x))<120]),b)
+    else:
+        u=local(b,'sitzungsberichte' if c=='Kohlberg' else 'aus_dem_gemeinderat.html')
+        for a in page(u).xpath('//a[@href]'):
+            d=None if c=='Kohlberg' else day(text(a))
+            if c=='Kohlberg':
+                m=re.search(r'vom-(\d\d)(\d\d)(20\d\d)',a.get('href'))
+                if m:d=day('.'.join(m.groups()))
+            if recent(d) and re.search('sitzung|gemeinderat',a.get('href'),re.I):
+                yield row(c,d,'Sitzungsbericht',c,'Gemeinderatssitzung '+d if c=='Kohlberg' else text(a),local(u,a.get('href')))
+def lichtenwald(b):
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as pw:
+        browser=pw.chromium.launch(executable_path='/usr/bin/google-chrome' if Path('/usr/bin/google-chrome').exists() else '/usr/bin/chromium')
+        a=browser.new_page(locale='de-DE')
+        a.set_default_timeout(35000)
+        with a.expect_response(lambda r:'fetch-overview' in r.url and 'all_past' in r.url and r.request.method!='OPTIONS') as res:
+            a.goto(b+'#/councilservice/session/list',wait_until='domcontentloaded')
+            try:a.get_by_text('Ablehnen',exact=True).first.click(timeout=6500)
+            except Exception:pass
+            a.locator('.kool-choiz-select-one').filter(has_text='nächsten 12 Monate').last.click()
+            a.get_by_text('Alle vergangenen Einträge',exact=True).last.click()
+        for e in res.value.json()['data']['entries']:
+            d=e['recurrence_start']
+            if not recent(d):continue
+            path=str(int(e['id']))+'/'+d
+            u=b+'#/councilservice/entry/view/'+path
+            with a.expect_response(lambda r:'/entry/fetch/id/'+path.replace('/','/start/') in r.url and r.request.method!='OPTIONS') as response:
+                a.evaluate('(hash)=>location.hash=hash',u.split('#')[1])
+            topics=response.value.json()['data']['entry']['topics']
+            items=[[str(t['numeration']),t['label'],bool(t.get('documents-topic')),u,None,''] for t in topics if t['visibility']==1 and t['label']]
+            if items:yield council(d,u,items)
+def agendas(c,b):
+    if c=='Lichtenwald':
+        yield from lichtenwald(b);return
+    aich=c=='Aichwald'
+    if aich:
+        first=dt.date.fromisoformat(today).replace(day=1)
+        months=[first-dt.timedelta(days=1),first,first+dt.timedelta(days=32)]
+        pages=[b+d.strftime('?__cjahr=%Y&__cmonat=')+str(d.month)+'&__canz=1&__cselect=0' for d in months]
+    else:pages=[local(b,'meeting_period_overview_doc.xsp')]
+    seen=set()
+    for listing in pages:
+        for a in page(listing).xpath('//a[@href]'):
+            href=a.get('href')
+            if ('si0057.php?' if aich else 'meeting_doc.xsp?') not in href:continue
+            u=local(b,href)
+            if u in seen:continue
+            seen.add(u)
+            if len(seen)>22:return
+            if not aich:
+                parent=a.xpath('ancestor::tr[1]')
+                d=day(text(parent[0])) if parent else None
+                if not recent(d) or 'öffentlich' not in text(a).lower() or 'nicht' in text(a).lower():continue
+            h=page(u)
+            dates=h.xpath('//title' if aich else '//*[contains(@id,":StartDate")]')
+            if aich:d=day(text(dates[0])) if dates else None
+            if not recent(d):continue
+            items=[]
+            for n in h.xpath('//td[@class="tofnum" or @class="meetingSubNoC"]'):
+                tr=n.getparent()
+                title=tr.xpath('.//td[@class="tobetr"]/div|.//span[contains(@id,":subjectColumn:subject")]')
+                if not title or (aich and not text(n).startswith(('Ö','�'))):continue
+                items.append([text(n),text(title[0]),bool(tr.xpath('.//a[@href]')),u,None,''])
+            if items:
+                name=text(h.xpath('//title')[0]) if aich else text(a)
+                yield council(d,u,items,'Gemeinderat' if 'gemeinderat' in name.lower() else 'Öffentliche Sitzung')
+def paper(c):
+    b=PAPERS[c]
+    for a in page(b).xpath('//a[@href]'):
+        href=a.get('href')
+        m=re.search(r'/(\d{1,2})_(20\d\d)\.pdf$',href) if c.startswith('Dettingen') else re.search(r'Aichwald_KW(\d{1,2})\.pdf$',href)
+        if c.startswith(('Reichenbach','Wendlingen')):
+            if today[:4] not in href or not href.lower().endswith('.pdf'):continue
+            m=re.search(r'KW[_-]?(\d{1,2})',href,re.I)
+        if not m:continue
+        week=int(m[1])
+        year=int(m[2]) if c.startswith('Dettingen') else dt.date.fromisoformat(today).isocalendar().year
+        if not c.startswith('Dettingen') and week>48 and today[5:7]=='01':year-=1
+        if year<2026:continue
+        d=dt.date.fromisocalendar(year,week,1).isoformat()
+        if not recent(d) or abs((dt.date.fromisoformat(d)-dt.date.fromisoformat(today)).days)>42:continue
+        yield row(c,d,'Amtsblatt','Ausgabe KW '+str(week),'Amtsblatt '+c+' · Kalenderwoche '+str(week)+' · Ausgabenlink ohne Volltext',local(b,href))
+def refresh(calendar,previous):
+    def one(name):
+        older=previous.get(name,{})
+        try:
+            rows=[];sessions=[]
+            if name==REGION:sessions=list(regional())
+            elif name.startswith('Blatt '):rows=list(paper(name[6:]))
+            elif name in ('Aichwald','Lenningen','Lichtenwald'):sessions=list(agendas(name,sources[name]))
+            elif name=='Leinfelden-Echterdingen':
+                sessions=[s for s in calendar.get(name,{}).get('sessions',[]) if s.get('items') and not s.get('stale')]
+            else:rows=list(documents(name,sources[name]))
+            if not rows and not sessions:raise ValueError('Keine aktuellen Angaben')
+            if name=='Leinfelden-Echterdingen':
+                checked=max((s.get('checked','') for s in sessions),default='')
+            else:checked=today
+            print(name,len(rows),'Einträge',len(sessions),'Sitzungen',flush=True)
+            # Archive confirmed metadata without retaining withdrawn future events.
+            past=[r for r in older.get('rows',[]) if r[8]<today and not recent(r[8])]
+            saved=[r for r in older.get('sessions',[]) if r['day']<today and not recent(r['day'])]
+            return dict(rows=past+list({(r[8],r[5]):r for r in rows}.values()),sessions=saved+sessions,checked=checked)
+        except Exception as e:
+            print('::warning::',name,'keine aktuellen Daten bestätigt',type(e).__name__,flush=True)
+            return dict(older,error=today)
+    names=EXTRA+[REGION]+['Blatt '+c for c in PAPERS]
+    with concurrent.futures.ThreadPoolExecutor(5) as pool:return dict(zip(names,pool.map(one,names)))

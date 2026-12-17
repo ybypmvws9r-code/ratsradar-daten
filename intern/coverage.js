@@ -1,0 +1,81 @@
+// Append only, preserving positional links into the original snapshot.
+function rrCombine(data,index,calendar){
+ const extra=calendar._extra||{}, norm=x=>String(x||'').toLowerCase().replace(/[^a-zäöüß0-9]/g,'')
+ const seen=new Set(),agenda=new Set(),added=[]
+ function remember(r,append){
+  const [town,type,ref,title,y,u,,,d]=r
+  if(!town||!title||!Number.isInteger(y)||!/^https:\/\//.test(u))return
+  const prefix=town+'|'+y+'|',keys=[prefix+u+'|'+d+'|'+norm(title)]
+  if(d&&norm(title).length>=12)keys.push(prefix+d+'|'+norm(title))
+  if(/\d{4}\/\d+|\d+\/\d{4}/.test(ref)&&!/^TOP/.test(ref))keys.push(prefix+'ref:'+norm(ref))
+  if(type==='Sitzungsbericht'||type==='Sitzungsunterlage'||type==='Amtsblatt')keys.push(prefix+d+'|'+u)
+  const known=keys.some(k=>seen.has(k))
+  keys.forEach(k=>seen.add(k))
+  if(append&&!known){data.push(r);added.push(r)}
+ }
+ data.forEach(r=>remember(r,false))
+ for(const [name,v] of Object.entries(extra)){
+  if(name==='Region Stuttgart')continue
+  const meta=index.files?.find(f=>f.city===name)
+  if(meta){meta.checked=v.checked;meta.error=v.error}
+  for(const r of v.rows||[])remember(r,true)
+  if(!name.startsWith('Blatt ')&&name!=='Leinfelden-Echterdingen'&&v.sessions?.length)
+   calendar[name]={sessions:v.sessions.map(s=>v.error?{...s,stale:true}:s)}
+ }
+ for(const [c,v] of Object.entries(calendar)){
+  if(c==='_extra')continue
+  for(const m of v.sessions||[])for(const [nr,title,docs,link,,ref] of m.items||[]){
+   const year=Number(m.day.slice(0,4))
+   const key=c+'|'+year+'|'+(ref&&/\d/.test(ref)?norm(ref):m.url+'|'+nr+'|'+norm(title))
+   if(agenda.has(key))continue
+   agenda.add(key)
+   remember([c,'Tagesordnungspunkt',ref||('TOP '+nr+' · '+m.body),title,year,link||m.url,'','',m.day],true)
+  }
+ }
+ index.years=[...new Set([...index.years,...added.map(r=>r[4])])].sort()
+ return added
+}
+function rrCoverage(data,index,calendar,ft,plans,councils,authors){
+ const create=(p,t,v)=>{const a=document.createElement(t);a.textContent=v||'';p.append(a);return a}
+ const box=document.createElement('details')
+ box.id='rrCoverage';box.style.cssText='margin:10px 0 16px;padding:12px 16px;background:#e4f0e9;border-radius:12px'
+ document.getElementById('tabs').after(box)
+ const towns=[...new Set([...Object.keys(councils),...data.map(r=>r[0])])].sort((a,b)=>a.localeCompare(b,'de'))
+ create(box,'summary','Datenstand und Abdeckung nach Kommune')
+ const label=create(box,'label','Kommune')
+ const sel=create(label,'select');sel.style.width='100%'
+ for(const c of towns)sel.add(new Option(c,c))
+ const area=create(box,'div')
+ const fmt=d=>d?d.split('-').reverse().join('.'):'offen'
+ sel.onchange=()=>{
+  area.replaceChildren()
+  const c=sel.value,rs=data.filter(r=>r[0]===c),m=index.files.find(f=>f.city===c)||calendar._extra?.[c]||{}
+  const source=calendar._extra?.[c]||m, paper=calendar._extra?.['Blatt '+c],ss=calendar[c]?.sessions||[]
+  const last=rs.map(r=>r[8]).filter(Boolean).sort().at(-1)
+  create(area,'p',rs.length+' Sucheinträge · Letztes erfasstes Datum '+fmt(last))
+  if(index.files.some(f=>f.city===c))create(area,'p','Ratsdaten · Letzte Bestätigung '+fmt(source.checked)+(source.error?' · Abruf am '+fmt(source.error)+' unbestätigt, älterer Bestand':''))
+  const committees=ss.filter(s=>/aussch(u|ü)ss/i.test(s.body))
+  create(area,'p',ss.length+' Termine · davon '+committees.length+' Ausschusssitzungen · '+ss.filter(s=>s.items?.length).length+' mit Tagesordnung'+(ss.some(s=>s.stale)?' · teilweise veraltet':''))
+  create(area,'p',(ft.cities?.[c]?.docs||0)+' Rats-PDFs im Index ab 2026 · '+rs.filter(r=>r[1]==='Amtsblatt').length+' Amtsblatteinträge'+(paper?' · Ausgabenlinks geprüft '+fmt(paper.checked)+(paper.error?' · Abruf offen':''):''))
+  create(area,'p','Haushaltsplan 2026 '+(plans.some(p=>p.name===c)?'auswertbar':'nicht ausgewertet')+' · Gremienverzeichnis '+(councils[c]?.g?'vorhanden':'nicht erfasst')+' · '+rs.filter(r=>authors.get(r)?.names?.length).length+' Einträge mit Fraktionsbezug')
+  create(area,'small','Sitzungen und Vorlagen können denselben Vorgang betreffen. Ausschussberatungen sind keine zusätzlichen Anträge. Der Trendvergleich nutzt weiterhin seine feste Vergleichsgruppe. Fehlende Daten erlauben keine Aussage über die Tätigkeit des Rats.')
+ }
+ sel.onchange()
+}
+function rrRegion(target,events,filter,matches){
+ if(filter&&filter!=='region'||!events)return 0
+ const list=(events.sessions||[]).filter(s=>matches([s.body,s.day,...(s.items||[]).map(x=>x[1])].join(' '))).sort((a,b)=>b.day.localeCompare(a.day))
+ if(!list.length&&!events.error)return 0
+ const box=document.createElement('details'),head=document.createElement('summary')
+ head.textContent='Region Stuttgart · '+list.length+' Termine'+(events.error?' · Abruf offen':' · Stand '+events.checked.split('-').reverse().join('.'))
+ box.append(head);target.append(box)
+ for(const s of list){
+  const p=document.createElement('p'),a=document.createElement('a')
+  a.href=s.url;a.target='_blank';a.rel='noopener noreferrer'
+  a.textContent=s.day.split('-').reverse().join('.')+' · '+s.time+' · '+s.body+' ↗'
+  p.append(a);box.append(p)
+  if(!s.items?.length)p.append(' · Tagesordnung in der Quelle prüfen')
+  for(const x of s.items||[]){const line=document.createElement('div');line.textContent=x[0]+' · '+x[1];p.append(line)}
+ }
+ return list.length
+}

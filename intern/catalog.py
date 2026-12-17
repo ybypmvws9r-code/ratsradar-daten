@@ -15,12 +15,32 @@ def page(u):
   z=re.search('view/([0-9]+)/([0-9-]+)',u)
   if z:return 'https://lichtenwald.mein-intra.net/councilservice/entry/fetch/id/'+z[1]+'/start/'+z[2]
  return u
+def current_year():
+ import datetime
+ from zoneinfo import ZoneInfo
+ return datetime.datetime.now(ZoneInfo('Europe/Berlin')).year
 def rows_of(folder):
  p=Path(folder)
  data=[]
  for x in json.loads((p/'index.json').read_text())['files']:
   data.extend(json.loads((p/x['file']).read_text()))
- return [r for r in data if r[4]==2026 and r[1]!='Nur Tagesordnungstitel']
+ # Use the same deduplication and record keys as the in-browser search.
+ local=Path(__file__).with_name('calendar.local.json')
+ if local.exists():
+  import subprocess
+  fn=local.with_name('coverage.js').read_text()
+  js=fn+'''
+const [rows,cal]=JSON.parse(require('fs').readFileSync(0,'utf8'))
+process.stdout.write(JSON.stringify(rrCombine(rows,{years:[]},cal)))'''
+  added=json.loads(subprocess.check_output(['node','-e',js],input=json.dumps([data,json.loads(local.read_text())]).encode(),timeout=30))
+  allowed=json.loads(local.with_name('calendars.json').read_text())
+  for r in added:
+   if r[1]=='Amtsblatt' or not r[0] in allowed:continue
+   if urlsplit(r[5]).hostname!=urlsplit(allowed[r[0]]).hostname or not r[5].startswith('https://'):continue
+   if r[0] in ('Aichwald','Schlaitdorf','Altenriet','Lichtenwald','Hochdorf','Kohlberg','Lenningen') or '.ris-portal.de/' in r[5] or '.gremien.info/' in r[5]:
+    data.append(r)
+ year=current_year()
+ return [r for r in data if 2026<=r[4]<=year and r[1]!='Nur Tagesordnungstitel']
 def items(r,t):
  c,typ,ref,title,y,u=r[:6]
  if not page(u):
@@ -60,7 +80,7 @@ def items(r,t):
    yield from links_of(u,block)
  elif 'kohlberg.de/' in u:
   for x in re.findall(r'href="([^"]+\.pdf)"',t,re.I):
-   if '2026' in x and 'bericht' in x.lower():yield urljoin(u,x),'Sitzungsbericht'
+   if str(r[4]) in x and 'bericht' in x.lower():yield urljoin(u,x),'Sitzungsbericht'
 def catalog(rows):
  result={};errors=Counter();texts={}
  for i,r in enumerate(rows):

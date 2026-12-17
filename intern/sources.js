@@ -132,17 +132,17 @@ async function showSources({text,raw,places,place,party,state,data,authors,snaps
   const b=node(block,'button','„'+query+'“ in Kreis & Region suchen')
   b.onclick=()=>{document.getElementById('extraTab').click();const field=document.getElementById('extraQ');document.getElementById('kSelect').value='';field.value=query;field.dispatchEvent(new Event('input',{bubbles:true}))}
  }
- if(years.length&&!years.includes('2026')||plan.words.some(w=>w.length<2||/\d/.test(w))){
-  node(sources,'small','PDF-Volltext nur 2026 und nur für Wörter ohne Ziffern. Zahlen und Aktenzeichen werden über die Metadaten gesucht.');return
+ if(years.length&&!years.some(y=>+y>=2026)||plan.words.some(w=>w.length<2||/\d/.test(w))){
+  node(sources,'small','PDF-Volltext ab 2026 und nur für Wörter ohne Ziffern. Zahlen und Aktenzeichen werden über die Metadaten gesucht.');return
  }
- const pdf=extra(sources,'PDF-Suche 2026 läuft …')
+ const pdf=extra(sources,'PDF-Suche ab 2026 läuft …')
  try{
   await ready
   if(seq!==askSequence)return
   const hits=(await ft.lookup(plan)).filter(([r])=>ok(r))
   if(seq!==askSequence)return
   const distinct=new Set(hits.flatMap(([,links])=>links.map(x=>x[0])))
-  pdf.firstChild.textContent='PDF-Suche 2026 · '+distinct.size+' PDFs in '+hits.length+' Vorgängen'
+  pdf.firstChild.textContent='PDF-Suche ab 2026 · '+distinct.size+' PDFs in '+hits.length+' Vorgängen'
   if(query)node(pdf,'small','Der Index enthält Wörter und Fundseiten. Bitte den Zusammenhang im Original prüfen.')
   showRows(pdf,hits,(a,[r,links])=>{
    node(a,'small',r[0]+' · '+r[2]);node(a,'h4',r[3])

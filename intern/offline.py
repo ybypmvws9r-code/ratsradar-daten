@@ -37,17 +37,20 @@ else:
 docs=json.loads(gzip.decompress((ft/info['records']).read_bytes()))[1]
 assert all(not d[-1] for d in docs)
 s=(app/'index.html').read_text().replace('<link rel="stylesheet" href="./rr/app.css">','<style>'+(app/'rr/app.css').read_text()+'</style>')
-s=re.sub(r'<title>RatsRadar [^<]+</title>','<title>RatsRadar 1.3 · Landkreis Esslingen</title>',s)
+s=re.sub(r'<title>RatsRadar [^<]+</title>','<title>RatsRadar 1.4 · Landkreis Esslingen</title>',s)
+s=s.replace('PDF-Suche für 2026','PDF-Suche ab 2026')
 s=s.replace('<script src="./rr/config.js"></script>','__PACK__')
 for f in ['authors','search','app','load']:
  code=(app/('rr/'+f+'.js')).read_text().replace('Version 0.8 · Datenstand','Version 0.8 · Lokal · Datenstand')
+ if f=='search':
+  code=code.replace('r[4]===2026','r[4]>=2026').replace('Vorgänge 2026','Vorgänge ab 2026')
  if f=='app':
   mod=Path(__file__).parent
   mandate=json.dumps(json.loads((mod/'mandate.json').read_text()),ensure_ascii=False,separators=(',',':'))
   hook='factionRadar(data,authorMap,ordered,years,snapshot)'
   assert code.count(hook)==1
   code=code.replace(hook,hook+';startMandate('+mandate+')')
-  code=re.sub(r'Version 0[.]9[.][56]', 'Version 1.3', code)
+  code=re.sub(r'Version 0[.]9[.][56]', 'Version 1.4', code)
   code+='\n'+(mod/'mandate.js').read_text()
   code+='\n'+(mod/'budget.js').read_text()
   code=code.replace(';startMandate(', ';startBudget('+(mod/'budget.json').read_text()+');startMandate(',1)
@@ -59,7 +62,17 @@ for f in ['authors','search','app','load']:
   code+='\n'+(mod/'ask.js').read_text()
   code+='\n'+(mod/'calendar.js').read_text()
   meetings=json.dumps(json.loads((mod/'calendar.local.json').read_text()),ensure_ascii=False).replace('<',r'\u003c')
-  code=code.replace('startAsk(', 'startCalendar('+meetings+','+(mod/'calendars.json').read_text()+',data,'+(mod/'budget.json').read_text()+','+labels+',authorMap);startAsk(',1)
+  code+='\n'+(mod/'coverage.js').read_text()
+  code=code.replace(' data.push(...additions)', ''' data.push(...additions)
+ const rrMeetings='''+meetings+'''
+ const rrAdded=rrCombine(data,index,rrMeetings)
+ additions.push(...rrAdded.filter(r=>r[1]==='Amtsblatt'))''',1)
+  code=code.replace("sumPaper.textContent='Amtsblätter 2026 · '+additions.length+' Einträge aus Wendlingen und Reichenbach'", "sumPaper.textContent='Amtsblätter · '+additions.length+' Einträge aus '+new Set(additions.map(r=>r[0])).size+' Kommunen'")
+  code=code.replace('Amtsblatt · Tagesordnung','Amtsblatt · Termine und Ausgaben').replace('Amtsblatt 2026 ·','Amtsblatt ·').replace('nur für 2026 erfasst','ab 2026 erfasst')
+  code=code.replace("year.value=years.at(-1)", "year.value=years.filter(y=>y<=Number(new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Berlin',year:'numeric'}).format(new Date()))).at(-1)")
+  code=code.replace('kRoot.replaceChildren()', "kRoot.replaceChildren();count+=rrRegion(kRoot,rrMeetings._extra?.['Region Stuttgart'],filter,matches)")
+  code=code.replace("Kreis 2026 · ","Kreis ab 2026 · ").replace("coverage.textContent='2026 · ","coverage.textContent='Ab 2026 · ")
+  code=code.replace('startAsk(', 'rrCoverage(data,index,rrMeetings,snapshot,'+(mod/'budget.json').read_text()+','+mandate+',authorMap);startCalendar(rrMeetings'+','+(mod/'calendars.json').read_text()+',data,'+(mod/'budget.json').read_text()+','+labels+',authorMap);startAsk(',1)
  if f=='load':
   code=code[:code.index('const baseURL=')]+'''const baseURL=new URL("https://offline.invalid/");
 let externalData
@@ -90,6 +103,7 @@ async function request(url){
 '''+code[code.index('async function checked'):]
  assert '</script' not in code.lower()
  s=s.replace('<script src="./rr/'+f+'.js"></script>','<script>'+code+'</script>')
+assert "<script src=" not in s
 css=Path(__file__).with_name('ratsradar.css').read_text(encoding='utf-8')
 s=s.replace('<nav>', '<style id="rr-theme">'+css+'</style><nav>',1)
 assert 'id="rr-theme"' in s
