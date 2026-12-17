@@ -284,3 +284,15 @@ body .rrRelated button{display:block;width:100%;text-align:left;background:#e5ef
  #tabs #extraTab{grid-column:1/-1}
 }
 @media(min-width:721px){body #tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+#caseStages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:17px 0 12px}
+#caseStages button{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:6px;min-width:0;text-align:left;background:#e4efea;color:#104b45;border:1px solid transparent;border-radius:10px;font:600 14px/1.35 var(--rr-font)!important;padding:12px!important;white-space:normal;overflow-wrap:anywhere}
+#caseStages button span{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
+#caseStages button:hover{border-color:#156a60}
+#caseStages button[aria-pressed=true]{background:#104c49;color:#fff}
+#cases16 .caseTools details{flex:1;min-width:150px}
+#cases16 .caseTools{align-items:baseline}
+#cases16 .caseLevel1{background:#edf1f0;color:#465956}
+#cases16 .caseLevel2{background:#e4eff7;color:#235673}
+@media(max-width:850px){#caseStages{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:430px){#caseStages button{font-size:13px!important;padding:9px!important}}

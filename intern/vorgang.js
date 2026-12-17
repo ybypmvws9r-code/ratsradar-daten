@@ -1,3 +1,11 @@
+const rrStages=['Alle Fundstellen','Antrag erkannt','Beratungsverlauf ermittelt','Entscheidung dokumentiert']
+function rrStage(r){
+ const decision=['Angenommen','Mit Änderungen angenommen','Abgelehnt','Teilweise abgelehnt','Ausschussbeschluss','Verwaltungsauftrag'].includes(r.state)
+ if(decision&&r.decision&&r.date&&/^https:\/\//.test(r.final||''))return 3
+ const advisory=['Ausschussempfehlung','Verwiesen','Kenntnisnahme','Ohne Abstimmung','Sammelberatung'].includes(r.state)
+ if((advisory&&r.decision&&r.url)||r.steps.some(([d,g,u])=>g!=='RIS-Eintrag'&&/^https:\/\//.test(u||'')&&(!g.includes(' · TOP ')||d<=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Berlin'}).format(new Date()))))return 2
+ return 1
+}
 // Only join matching records within a municipality. Topic matches stay separate.
 function rrCases(rows,data,authors,meetings){
  const norm=s=>rrNorm(String(s||'')).replace(/[^a-z0-9äöü]/g,'')
@@ -39,10 +47,11 @@ function rrCases(rows,data,authors,meetings){
   if(r.final&&!r.steps.some(h=>h[2]===r.final))r.steps.push([iso(r.date),'Beschlussprotokoll',r.final])
   r.steps=r.steps.filter((h,i,l)=>l.findIndex(v=>v[2]===h[2]&&v[1]===h[1]&&v[0]===h[0])===i)
    .sort((a,b)=>(a[0]||'z').localeCompare(b[0]||'z'))
+  r.stage=rrStage(r)
   r.sort=[iso(r.date),r.first||'',...r.steps.map(h=>h[0])].sort().at(-1)||String(r.period)
   r.search=rrNorm([r.city,r.title,r.ref,r.party,r.body,r.why,r.pos,r.money,r.decision,r.state,...r.steps.map(s=>s[1])].join(' '))
  }
- return result.sort((a,b)=>b.period-a.period||Number(!!b.detail)-Number(!!a.detail)||b.sort.localeCompare(a.sort)||a.city.localeCompare(b.city,'de'))
+ return result.sort((a,b)=>b.period-a.period||b.stage-a.stage||Number(!!b.detail)-Number(!!a.detail)||b.sort.localeCompare(a.sort)||a.city.localeCompare(b.city,'de'))
 }
 function startCases(rows,data,authors,meetings){
  const el=id=>document.getElementById(id)
@@ -57,10 +66,17 @@ function startCases(rows,data,authors,meetings){
  <circle cx="156" cy="87" r="33" fill="#0b443f"/><path d="M139 87l12 11 22-24" stroke="#ffda88" stroke-width="7" stroke-linecap="round" fill="none"/></svg></header>
  <label>Thema oder Aktenzeichen<input id="caseQ" type="search" placeholder="z. B. Grundsteuer C, Bücherei oder HA/063/2026"></label>
  <div class="caseFilters"><label>Kommune<select id="caseCity"></select></label><label>Jahr<select id="caseYear"></select></label><label>Fraktion oder Gruppe<select id="caseParty"></select></label><label>Beratungsstand<select id="caseState"></select></label></div>
- <div class="caseTools"><label><input id="caseDetails" type="checkbox" checked> Nur ausgewertete Fundstellen</label><button id="caseReset">Zurücksetzen</button></div>
- <details><summary>Was ist belegt?</summary><p>Die vertiefte Auswertung betrifft 2026. Ohne den Haken werden auch Antragshinweise aus älteren und aktuellen RIS-Titeln angezeigt. Mehrere Fundstellen können zum selben Antrag gehören. Eine Ausschussempfehlung ist kein Ratsbeschluss. Beträge im Antrag belegen weder eine Aufnahme in den Haushalt noch tatsächliche Ausgaben.</p></details>
+ <div id="caseStages" role="group" aria-label="Nachweisstand"></div>
+ <div class="caseTools"><details><summary>Was ist belegt?</summary>
+ <p>Jede Fundstelle erscheint in einer Kategorie. Zu einem Antrag können mehrere Fundstellen gehören.</p>
+ <p><b>Antrag erkannt</b> · Der Titel oder das Dokument weist auf einen Antrag hin. Eine Beratung ist hier noch nicht belegt.</p>
+ <p><b>Beratungsverlauf ermittelt</b> · Mindestens eine Beratung oder ein zugehöriges Protokoll ist verknüpft. Dazu zählen auch Empfehlungen, Verweisungen und Kenntnisnahmen.</p>
+ <p><b>Entscheidung dokumentiert</b> · Ein datierter Beschlusstext mit Protokoll liegt vor. Auch Ablehnungen, Ausschussbeschlüsse und Verwaltungsaufträge zählen dazu. Ein Auftrag zur Prüfung ist keine Zusage zur Umsetzung.</p>
+ <p>Die vertiefte Auswertung betrifft bisher 2026. Ein fehlender Nachweis lässt offen, was der Rat entschieden hat. Beträge im Antrag belegen keine tatsächlichen Ausgaben.</p></details>
+ <button id="caseReset" type="button">Zurücksetzen</button></div>
  <p id="caseCount" role="status"></p><div id="caseList"></div><button id="caseMore">Weitere Fundstellen</button>`
- const q=el('caseQ'),more=el('caseMore'),list=el('caseList'),detail=el('caseDetails')
+ const q=el('caseQ'),more=el('caseMore'),list=el('caseList'),stages=el('caseStages')
+ let stage=0
  const filters=[['caseCity','city','Alle Kommunen'],['caseYear','period','Alle Jahre'],['caseParty','party','Alle Gruppen'],['caseState','state','Alle Ergebnisse']]
  const fmt=d=>d?d.split('-').reverse().join('.'):''
  function source(p,u,label){
@@ -101,7 +117,9 @@ function startCases(rows,data,authors,meetings){
   add(box,'small',[r.city,r.period,r.ref].filter(Boolean).join(' · '))
   add(box,'h3',r.title)
   const line=add(box,'div',null,'caseLine')
-  add(line,'span',r.state,'caseBadge');add(line,'span',r.party)
+  add(line,'span',rrStages[r.stage],'caseBadge caseLevel'+r.stage)
+  if(r.state!=='Ergebnis offen')add(line,'span',r.state)
+  add(line,'span',r.party)
   if(r.warning)add(box,'p',r.warning,'caseNote')
   const d=add(box,'details')
   add(d,'summary','Verlauf und Quellen')
@@ -134,24 +152,35 @@ function startCases(rows,data,authors,meetings){
  let records,limit=15
  function draw(){
   const terms=rrNorm(q.value.trim()).split(/\s+/).filter(Boolean)
-  const matches=records.filter(r=>(!detail.checked||r.detail)&&filters.every(([id,k])=>!el(id).value||el(id).value===String(r[k]))&&terms.every(w=>w.length===1?r.search.split(/[^a-zäöü0-9]+/).includes(w):r.search.includes(w)))
+  const base=records.filter(r=>filters.every(([id,k])=>!el(id).value||el(id).value===String(r[k]))&&terms.every(w=>w.length===1?r.search.split(/[^a-zäöü0-9]+/).includes(w):r.search.includes(w)))
+  const counts=[base.length,0,0,0]
+  for(const r of base)counts[r.stage]++
+  Array.from(stages.children).forEach((btn,i)=>{
+   btn.setAttribute('aria-pressed',String(stage===i))
+   btn.lastChild.textContent=counts[i].toLocaleString('de-DE')
+  })
+  const matches=stage?base.filter(r=>r.stage===stage):base
   const n=matches.length,cities=new Set(matches.map(r=>r.city)).size
-  el('caseCount').textContent=n?n+' Fundstelle'+(n===1?'':'n')+' in '+cities+' Kommune'+(cities===1?'':'n'):'Keine Fundstelle für diese Auswahl. Filter ändern oder auch Hinweise aus RIS-Titeln einbeziehen.'
+  el('caseCount').textContent=n?n+' Fundstelle'+(n===1?'':'n')+' in '+cities+' Kommune'+(cities===1?'':'n'):'Keine Fundstelle für diese Auswahl. Andere Kategorie wählen oder Filter zurücksetzen.'
   list.replaceChildren();matches.slice(0,limit).forEach(card);more.hidden=n<=limit
  }
  function resetLimit(){limit=15;draw()}
  function init(){
   records=rrCases(rows,data,authors,meetings)
+  rrStages.forEach((text,i)=>{
+   const button=add(stages,'button',text)
+   button.type='button';add(button,'span')
+   button.onclick=()=>{stage=i;resetLimit()}
+  })
   for(const [id,k,label] of filters){
    const menu=el(id);menu.add(new Option(label,''))
    const values=[...new Set(records.map(r=>String(r[k]||'')).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'de'))
    if(k==='period')values.reverse()
    for(const v of values)menu.add(new Option(v,v))
-   menu.onchange=()=>{if(menu.value&&!records.some(r=>r.detail&&String(r[k])===menu.value))detail.checked=false;resetLimit()}
+   menu.onchange=resetLimit
   }
-  detail.onchange=()=>{if(detail.checked&&el('caseYear').value!=='2026')el('caseYear').value='';resetLimit()}
   q.oninput=resetLimit;more.onclick=()=>{limit+=15;draw()}
-  el('caseReset').onclick=()=>{q.value='';for(const [id] of filters)el(id).value='';detail.checked=true;resetLimit()}
+  el('caseReset').onclick=()=>{q.value='';for(const [id] of filters)el(id).value='';stage=0;resetLimit()}
   draw()
  }
  el('tabs').addEventListener('click',e=>{
