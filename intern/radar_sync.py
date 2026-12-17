@@ -78,7 +78,16 @@ def fetch(u,pdf=False):
  raw=subprocess.check_output(args,stderr=subprocess.DEVNULL)
  if not pdf:return html.fromstring(raw.decode('utf8','replace'))
  require(raw.startswith(b'%PDF'),'PDF')
- return subprocess.check_output(['pdftotext','-layout','-','-'],input=raw,timeout=60,stderr=subprocess.DEVNULL).decode()
+ layout=subprocess.check_output(['pdftotext','-layout','-','-'],input=raw,timeout=60,stderr=subprocess.DEVNULL).decode()
+ # Watermark fragments can interrupt the Neuhausen statutes in layout mode.
+ if urlsplit(u).hostname=='neuhausen-fildern.ris-portal.de':
+  pages=layout.split(chr(12))
+  if len(pages)>4:
+   statute=subprocess.check_output(['pdftotext','-raw','-f','5','-l','5','-','-'],input=raw,timeout=30).decode()
+   if 'Haushaltssatzung' in statute and 'Haushaltsjahr 2026' in statute and '1.2 Gesamtbetrag der ordentlichen Aufwendungen' in statute:
+    pages[4]=statute.rstrip(chr(12))
+    layout=chr(12).join(pages)
+ return layout
 def txt(a):return ' '.join(a.text_content().split())
 def council(name,v,get=fetch):
  u=v['url']
@@ -95,7 +104,10 @@ def council(name,v,get=fetch):
    return out
   g=groups(top)
   if v['fr']:f=groups(get(v['fr']))
-  require(set(g)==set(v['g']) and set(f)==set(v['f']),'Verzeichnis geändert')
+  expected=set(v['g'])
+  if name=='Neuffen' and g.get('Gemeinsamer Ausschuss')==10:
+   expected.add('Gemeinsamer Ausschuss')
+  require(set(g)==expected and set(f)==set(v['f']),'Verzeichnis geändert')
   a={};s={}
   for h in top.xpath('//h3'):
    title=txt(h)

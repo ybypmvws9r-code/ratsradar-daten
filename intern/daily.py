@@ -91,9 +91,9 @@ def review(index, ft, calendar, plans, councils):
             if "linked" in row and total > row["linked"]:
                 details.append(f'{total-row["linked"]} ohne zugeordneten PDF-Link')
             if row.get("excluded"):
-                details.append(f'{row["excluded"]} Dokumente vom Datenschutzfilter ausgeschlossen')
+                details.append(f'Vom Datenschutzfilter ausgeschlossen: {row["excluded"]}')
             if row.get("empty"):
-                details.append(f'{row["empty"]} Dokumente ohne lesbaren Text')
+                details.append(f'Ohne lesbaren Text: {row["empty"]}')
             if city == "Hochdorf":
                 details.append("Kurzberichte auch als Webtext verfügbar")
             gaps[city] = " · ".join([f"{covered} von {total} Einträgen mit PDF", *details])

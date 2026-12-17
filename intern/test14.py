@@ -62,11 +62,15 @@ class PublicSources(unittest.TestCase):
   item={'number':'','title':'Gedenken','documents':[{'documentUrl':'https://plochingen.gremien.info/a.pdf','documentType':{'name':'Beschluss'}}]}
   def matches(items):return list(catalog.items(row,json.dumps({'agenda_items':items})))
   self.assertEqual(len(matches([item])),1)
+  row[2]='TOP  · 1'
+  self.assertEqual(len(matches([item])),1)
   self.assertFalse(matches([item,item]))
   self.assertFalse(matches([dict(item,number='1')]))
  def test_invitation(self):
   row=['Lenningen','Tagesordnungspunkt','TOP 00','Einladung',2026,'https://meeting-mobile.de/mm/a']
   page='<td class="meetingSubNoC">00</td><a href="/a/download?file=Einladung.pdf">'
+  self.assertEqual(len(list(catalog.items(row,page))),1)
+  row[2]='TOP 00 · Gemeinderat'
   self.assertEqual(len(list(catalog.items(row,page))),1)
   row[3]='Bauantrag'
   self.assertFalse(list(catalog.items(row,page)))

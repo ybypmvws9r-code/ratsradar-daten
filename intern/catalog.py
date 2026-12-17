@@ -58,7 +58,7 @@ def items(r,t):
  elif '.gremien.info' in u:
   for item in json.loads(t)['agenda_items']:
    number=str(item['number']).strip()
-   if ref.split(' · ')[0]!=('TOP '+number).strip() or not norm(title) or norm(clean(item.get('title') or ''))!=norm(title):continue
+   if ref.split(' · ')[0].strip()!=('TOP '+number).strip() or not norm(title) or norm(clean(item.get('title') or ''))!=norm(title):continue
    if not number and sum(norm(clean(i.get('title') or ''))==norm(title) for i in json.loads(t)['agenda_items'])!=1:continue
    for x in item.get('documents') or []:yield x['documentUrl'],x['documentType']['name']
  elif 'aichwald.de' in u:
@@ -66,6 +66,7 @@ def items(r,t):
    if clean(part.split('</td>')[0])!=ref:continue
    for x in re.findall(r'href="(getfile.php[^"]+)" title="Dokument Download Dateityp: pdf',part.split('</tr>')[0]):yield urljoin(u,html.unescape(x)),'Sitzungsunterlage'
  elif 'meeting-mobile.de' in u:
+  ref=ref.split(' · ')[0].strip()
   for part in t.split('<td class="meetingSubNoC">')[1:]:
    if 'TOP '+clean(part.split('</td>')[0])!=ref:continue
    for x in re.findall(r'href="([^"]+/download\?[^"]*)"',part):

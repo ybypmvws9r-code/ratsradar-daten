@@ -19,7 +19,8 @@ def fetch(u,pdf=True,large=False):
    with locks.setdefault('time'+host,threading.Lock()):
     time.sleep(max(0,last.get(host,0)+0.85-time.monotonic()))
     last[host]=time.monotonic()
-   a=sp.run(['curl','-fsS','--proto','=https','--connect-timeout','8','--max-time','100' if large else '35','--max-filesize','150000000' if large else '45000000',u],capture_output=True,timeout=110 if large else 40)
+   if not pdf and host=='ris.esslingen.de':time.sleep(1.0)
+   a=sp.run(['curl','-fsS','--proto','=https','--connect-timeout','15' if not pdf else '8','--max-time','100' if large else '35','--max-filesize','150000000' if large else '45000000',u],capture_output=True,timeout=110 if large else 40)
    if a.returncode:
     if b'429' in a.stderr:last[host]=time.monotonic()+60
     return 'curl'+str(a.returncode)
