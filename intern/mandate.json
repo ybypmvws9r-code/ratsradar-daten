@@ -20,13 +20,13 @@
   "f": {},
   "s": {
    "CDU": 7,
-   "FW": 6,
    "SPD": 3,
+   "FW": 6,
    "Grüne": 2
   },
   "a": {},
   "note": "Aktuelle Mitgliedschaft laut Gremium. Eine frühere FDP-Zugehörigkeit wird bei FW gezählt.",
-  "stamp": "16.12.2026",
+  "stamp": "17.12.2026",
   "kind": "Standbild",
   "wahl": {
    "CDU": 7,
@@ -72,7 +72,7 @@
    }
   },
   "note": "",
-  "stamp": "16.12.2026",
+  "stamp": "17.12.2026",
   "kind": "ris",
   "wahl": {
    "CDU": 6,
@@ -90,7 +90,7 @@
   "s": {},
   "a": {},
   "note": "",
-  "stamp": "16.12.2026",
+  "stamp": "17.12.2026",
   "kind": "ris",
   "wahl": {
    "Sonstige Wählervereinigungen": 10
@@ -109,7 +109,7 @@
   "s": {},
   "a": {},
   "note": "",
-  "stamp": "16.12.2026",
+  "stamp": "17.12.2026",
   "kind": "Standbild",
   "wahl": {
    "SPD und Wählervereinigungen": 1,
@@ -150,7 +150,7 @@
    }
   },
   "note": "",
-  "stamp": "16.12.2026",
+  "stamp": "17.12.2026",
   "kind": "ris",
   "wahl": {
    "Sonstige Wählervereinigungen": 14
@@ -174,7 +174,7 @@
   },
   "a": {},
   "note": "",
-  "stamp": "16.12.2026",
+  "stamp": "17.12.2026",
   "kind": "ris",
   "wahl": {
    "CDU": 5,
@@ -198,7 +198,7 @@
   },
   "a": {},
   "note": "",
-  "stamp": "16.12.2026",
+  "stamp": "17.12.2026",
   "kind": "ris",
   "wahl": {
    "Sonstige Wählervereinigungen": 14
@@ -226,7 +226,7 @@
    }
   },
   "note": "",
-  "stamp": "16.12.2026",
+  "stamp": "17.12.2026",
   "kind": "ris",
   "wahl": {
    "CDU": 6,
@@ -253,7 +253,7 @@
   },
   "a": {},
   "note": "",
-  "stamp": "16.12.2026",
+  "stamp": "17.12.2026",
   "kind": "ris",
   "wahl": {
    "Bündnis 90/Die Grünen": 1,
@@ -343,7 +343,7 @@
    }
   },
   "note": "",
-  "stamp": "16.12.2026",
+  "stamp": "17.12.2026",
   "kind": "Standbild",
   "wahl": {
    "CDU": 8,
@@ -397,7 +397,7 @@
   "s": {},
   "a": {},
   "note": "Gruppengrößen laut Organisationsübersicht. Die Zuordnung zum Gemeinderat ist nicht einzeln geprüft.",
-  "stamp": "16.12.2026",
+  "stamp": "17.12.2026",
   "kind": "Standbild",
   "wahl": {
    "CDU": 8,
@@ -432,7 +432,7 @@
    }
   },
   "note": "",
-  "stamp": "16.12.2026",
+  "stamp": "17.12.2026",
   "kind": "ris",
   "wahl": {
    "CDU": 7,
@@ -464,7 +464,7 @@
   },
   "a": {},
   "note": "",
-  "stamp": "16.12.2026",
+  "stamp": "17.12.2026",
   "kind": "ris",
   "wahl": {
    "CDU": 3,
@@ -489,7 +489,7 @@
   },
   "a": {},
   "note": "",
-  "stamp": "16.12.2026",
+  "stamp": "17.12.2026",
   "kind": "ris",
   "wahl": {
    "Sonstige Wählervereinigungen": 10
@@ -513,7 +513,7 @@
   "s": {},
   "a": {},
   "note": "",
-  "stamp": "16.12.2026",
+  "stamp": "17.12.2026",
   "kind": "Standbild",
   "wahl": {
    "Sonstige Wählervereinigungen": 12
@@ -534,7 +534,7 @@
   "s": {},
   "a": {},
   "note": "",
-  "stamp": "16.12.2026",
+  "stamp": "17.12.2026",
   "kind": "Standbild",
   "wahl": {
    "Bündnis 90/Die Grünen": 2,
@@ -559,7 +559,7 @@
   },
   "a": {},
   "note": "",
-  "stamp": "16.12.2026",
+  "stamp": "17.12.2026",
   "kind": "ris",
   "wahl": {
    "CDU und Wählervereinigungen": 5,
@@ -595,7 +595,7 @@
   },
   "a": {},
   "note": "",
-  "stamp": "16.12.2026",
+  "stamp": "17.12.2026",
   "kind": "ris",
   "wahl": {
    "SPD": 2,
@@ -616,7 +616,7 @@
   },
   "a": {},
   "note": "",
-  "stamp": "16.12.2026",
+  "stamp": "17.12.2026",
   "kind": "ris",
   "wahl": {
    "Sonstige Wählervereinigungen": 10
@@ -655,7 +655,8 @@
    "SPD": 3,
    "Bündnis 90/Die Grünen": 2,
    "Sonstige Wählervereinigungen": 8
-  }
+  },
+  "syncFailed": true
  },
  "Neuhausen a.d.F.": {
   "url": "https://neuhausen-fildern.ris-portal.de/gremien",
@@ -682,7 +683,7 @@
    }
   },
   "note": "Die vollständige Besetzung ist nicht eindeutig zuordenbar. Angezeigt werden die gemeldeten Gruppengrößen.",
-  "stamp": "16.12.2026",
+  "stamp": "17.12.2026",
   "kind": "ris",
   "wahl": {
    "CDU": 6,
@@ -714,7 +715,7 @@
   "s": {},
   "a": {},
   "note": "Gruppengrößen laut Organisationsübersicht. Die Zuordnung zum Gemeinderat ist nicht einzeln geprüft.",
-  "stamp": "16.12.2026",
+  "stamp": "17.12.2026",
   "kind": "Standbild",
   "wahl": {
    "CDU": 9,
@@ -740,7 +741,7 @@
   },
   "a": {},
   "note": "",
-  "stamp": "16.12.2026",
+  "stamp": "17.12.2026",
   "kind": "ris",
   "wahl": {
    "Sonstige Wählervereinigungen": 14
@@ -763,7 +764,7 @@
   },
   "a": {},
   "note": "",
-  "stamp": "16.12.2026",
+  "stamp": "17.12.2026",
   "kind": "ris",
   "wahl": {
    "Sonstige Wählervereinigungen": 10
@@ -779,7 +780,7 @@
   "s": {},
   "a": {},
   "note": "",
-  "stamp": "16.12.2026",
+  "stamp": "17.12.2026",
   "kind": "ris",
   "wahl": {
    "Sonstige Wählervereinigungen": 14
@@ -807,7 +808,7 @@
   "s": {},
   "a": {},
   "note": "Gruppengrößen laut Organisationsübersicht. Die Zuordnung zum Gemeinderat ist nicht einzeln geprüft.",
-  "stamp": "16.12.2026",
+  "stamp": "17.12.2026",
   "kind": "Standbild",
   "wahl": {
    "CDU": 8,
@@ -829,7 +830,7 @@
   "s": {},
   "a": {},
   "note": "",
-  "stamp": "16.12.2026",
+  "stamp": "17.12.2026",
   "kind": "Standbild",
   "wahl": {
    "CDU": 2,
@@ -866,7 +867,7 @@
    }
   },
   "note": "",
-  "stamp": "16.12.2026",
+  "stamp": "17.12.2026",
   "kind": "ris",
   "wahl": {
    "Sonstige Wählervereinigungen": 19
@@ -940,7 +941,7 @@
    }
   },
   "note": "",
-  "stamp": "16.12.2026",
+  "stamp": "17.12.2026",
   "kind": "ris",
   "wahl": {
    "CDU": 4,
