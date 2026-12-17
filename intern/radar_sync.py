@@ -104,10 +104,7 @@ def council(name,v,get=fetch):
    return out
   g=groups(top)
   if v['fr']:f=groups(get(v['fr']))
-  expected=set(v['g'])
-  if name=='Neuffen' and g.get('Gemeinsamer Ausschuss')==10:
-   expected.add('Gemeinsamer Ausschuss')
-  require(set(g)==expected and set(f)==set(v['f']),'Verzeichnis geändert')
+  require(set(g)==set(v['g']) and set(f)==set(v['f']),'Verzeichnis geändert')
   a={};s={}
   for h in top.xpath('//h3'):
    title=txt(h)
@@ -164,8 +161,23 @@ def council(name,v,get=fetch):
  require(not s or sum(s.values())<=g['Gemeinderat'],'Sitze')
  return dict(v,g=g,f=f,s=s,a=a,stamp=TODAY)
 
+def plan_fingerprint(raw):
+ # Neuhausen stamps each page with its retrieval time. Preserve all financial data.
+ import hashlib
+ text=subprocess.check_output(['pdftotext','-raw','-','-'],input=raw,timeout=60).decode()
+ text=re.sub(r'geöffnet am [0-9]{2}\.[0-9]{2}\.[0-9]{4} um [0-9]{2}:[0-9]{2} Uhr','',text)
+ require(len(text)>100000,'Unvollständiger Plan')
+ return hashlib.sha256(' '.join(text.split()).encode()).hexdigest()
+
 def refresh_plan(d):
- if not d.get('scan'):return budget(d,fetch(d['url'],True))
+ if not d.get('scan'):
+  if d.get('verifiedPlanText'):
+   raw=subprocess.check_output(['curl','-fsSL','--retry','1','--proto','=https','--max-redirs','4','--max-time','65','--max-filesize','90000000',d['url']])
+   if plan_fingerprint(raw)==d['verifiedPlanText']:
+    return dict(d,stamp=TODAY)
+   d=dict(d)
+   d.pop('verifiedPlanText')
+  return budget(d,fetch(d['url'],True))
  import hashlib
  with tempfile.TemporaryFile() as f:
   subprocess.run(['curl','-fsSL','--proto','=https','--max-redirs','4','--max-time','240','--max-filesize','180000000',d['url']],stdout=f,check=True)

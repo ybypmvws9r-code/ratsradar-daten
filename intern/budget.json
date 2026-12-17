@@ -12734,7 +12734,7 @@
   "cols": 6,
   "total": 45000000,
   "page": 5,
-  "stamp": "16.12.2026",
+  "stamp": "17.12.2026",
   "both": {
    "1114": [
     24003,
@@ -13434,7 +13434,7 @@
     ]
    }
   },
-  "syncFailed": true
+  "verifiedPlanText": "8f11249163623fbe8e73e6f81c0c728200c0bc60c51f0c3d2dfc16bbb4ba0054"
  },
  {
   "id": 31,

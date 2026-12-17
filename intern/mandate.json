@@ -627,6 +627,7 @@
   "fr": "https://neuffen.ris-portal.de/fraktionen",
   "g": {
    "Gemeinderat": 21,
+   "Gemeinsamer Ausschuss": 10,
    "Ortschaftsrat": 6
   },
   "f": {
@@ -648,15 +649,14 @@
    }
   },
   "note": "",
-  "stamp": "16.12.2026",
+  "stamp": "17.12.2026",
   "kind": "ris",
   "wahl": {
    "CDU": 7,
    "SPD": 3,
    "Bündnis 90/Die Grünen": 2,
    "Sonstige Wählervereinigungen": 8
-  },
-  "syncFailed": true
+  }
  },
  "Neuhausen a.d.F.": {
   "url": "https://neuhausen-fildern.ris-portal.de/gremien",

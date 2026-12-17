@@ -58,7 +58,7 @@ function rrCoverage(data,index,calendar,ft,plans,councils,authors){
  info.prepend(audit)
  const {errors,gaps}=rrQuality
  const failed=Object.keys(errors).length
- create(audit,'summary','Quellenprüfung · '+(failed?failed+' Kommunen mit Abrufhinweisen':'Keine gemeldeten Abrufprobleme'))
+ create(audit,'summary','Quellenprüfung · '+(failed?failed+' Kommunen mit Abrufhinweisen':'Keine offenen Abrufhinweise'))
  create(audit,'p','Bei einem Abrufproblem können ältere Angaben sichtbar bleiben. Ein fehlender PDF-Treffer kann auch an einer fehlenden Verknüpfung oder einem nicht lesbaren Dokument liegen.')
  function listIssues(title,entries){
   const names=Object.keys(entries).sort((a,b)=>a.localeCompare(b,'de'))
