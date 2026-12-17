@@ -37,20 +37,24 @@ else:
 docs=json.loads(gzip.decompress((ft/info['records']).read_bytes()))[1]
 assert all(not d[-1] for d in docs)
 s=(app/'index.html').read_text().replace('<link rel="stylesheet" href="./rr/app.css">','<style>'+(app/'rr/app.css').read_text()+'</style>')
-s=re.sub(r'<title>RatsRadar [^<]+</title>','<title>RatsRadar 1.4 · Landkreis Esslingen</title>',s)
-s=s.replace('PDF-Suche für 2026','PDF-Suche ab 2026')
+s=re.sub(r'<title>RatsRadar [^<]+</title>','<title>RatsRadar 1.5 · Landkreis Esslingen</title>',s)
+s=s.replace('PDF-Suche für 2026','PDF-Suche ab 2026').replace('PDF-Suche 2026 · <span','PDF-Suche ab 2026 · <span')
+s=s.replace('Vor 2026 bleibt die Metadatensuche erhalten.', 'Frühere Jahre können im PDF-Archiv ergänzt werden.')
+s=s.replace('<section class="pdfPanel">','<section class="pdfPanel"><details id="rrHistory"></details>')
 s=s.replace('<script src="./rr/config.js"></script>','__PACK__')
 for f in ['authors','search','app','load']:
  code=(app/('rr/'+f+'.js')).read_text().replace('Version 0.8 · Datenstand','Version 0.8 · Lokal · Datenstand')
  if f=='search':
-  code=code.replace('r[4]===2026','r[4]>=2026').replace('Vorgänge 2026','Vorgänge ab 2026')
+  archive=out.with_name('archives15.json')
+  years=json.loads(archive.read_text()) if archive.exists() else []
+  code=code.replace("'use strict'", "'use strict'\nconst rrArchive15="+json.dumps(years).replace('<',r'\u003c')+';',1)
  if f=='app':
   mod=Path(__file__).parent
   mandate=json.dumps(json.loads((mod/'mandate.json').read_text()),ensure_ascii=False,separators=(',',':'))
   hook='factionRadar(data,authorMap,ordered,years,snapshot)'
   assert code.count(hook)==1
   code=code.replace(hook,hook+';startMandate('+mandate+')')
-  code=re.sub(r'Version 0[.]9[.][56]', 'Version 1.4', code)
+  code=re.sub(r'Version 0[.]9[.][56]', 'Version 1.5', code)
   code+='\n'+(mod/'mandate.js').read_text()
   code+='\n'+(mod/'budget.js').read_text()
   code=code.replace(';startMandate(', ';startBudget('+(mod/'budget.json').read_text()+');startMandate(',1)
@@ -68,7 +72,7 @@ for f in ['authors','search','app','load']:
  const rrAdded=rrCombine(data,index,rrMeetings)
  additions.push(...rrAdded.filter(r=>r[1]==='Amtsblatt'))''',1)
   code=code.replace("sumPaper.textContent='Amtsblätter 2026 · '+additions.length+' Einträge aus Wendlingen und Reichenbach'", "sumPaper.textContent='Amtsblätter · '+additions.length+' Einträge aus '+new Set(additions.map(r=>r[0])).size+' Kommunen'")
-  code=code.replace('Amtsblatt · Tagesordnung','Amtsblatt · Termine und Ausgaben').replace('Amtsblatt 2026 ·','Amtsblatt ·').replace('nur für 2026 erfasst','ab 2026 erfasst')
+  code=code.replace('Amtsblatt · Tagesordnung','Amtsblatt · Termine und Ausgaben').replace('Amtsblatt 2026 ·','Amtsblatt ·').replace('nur für 2026 erfasst','ab 2026 und für aktivierte Archivjahre verfügbar')
   code=code.replace("year.value=years.at(-1)", "year.value=years.filter(y=>y<=Number(new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Berlin',year:'numeric'}).format(new Date()))).at(-1)")
   code=code.replace('kRoot.replaceChildren()', "kRoot.replaceChildren();count+=rrRegion(kRoot,rrMeetings._extra?.['Region Stuttgart'],filter,matches)")
   code=code.replace("Kreis 2026 · ","Kreis ab 2026 · ").replace("coverage.textContent='2026 · ","coverage.textContent='Ab 2026 · ")

@@ -45,7 +45,13 @@ function rrCoverage(data,index,calendar,ft,plans,councils,authors){
  const label=create(box,'label','Kommune')
  const sel=create(label,'select');sel.style.width='100%'
  for(const c of towns)sel.add(new Option(c,c))
- const area=create(box,'div')
+ const area=create(box,'div'),loadedYears=new Set()
+ let covered
+ document.addEventListener('rr-current-loaded',e=>{covered=e.detail;sel.onchange()})
+ document.addEventListener('rr-archive-loaded',e=>{
+  loadedYears.add(e.detail.year)
+  sel.onchange()
+ })
  const fmt=d=>d?d.split('-').reverse().join('.'):'offen'
  sel.onchange=()=>{
   area.replaceChildren()
@@ -57,6 +63,20 @@ function rrCoverage(data,index,calendar,ft,plans,councils,authors){
   const committees=ss.filter(s=>/aussch(u|ü)ss/i.test(s.body))
   create(area,'p',ss.length+' Termine · davon '+committees.length+' Ausschusssitzungen · '+ss.filter(s=>s.items?.length).length+' mit Tagesordnung'+(ss.some(s=>s.stale)?' · teilweise veraltet':''))
   create(area,'p',(ft.cities?.[c]?.docs||0)+' Rats-PDFs im Index ab 2026 · '+rs.filter(r=>r[1]==='Amtsblatt').length+' Amtsblatteinträge'+(paper?' · Ausgabenlinks geprüft '+fmt(paper.checked)+(paper.error?' · Abruf offen':''):''))
+  const history=create(area,'details')
+  create(history,'summary','Jahresvergleich der RIS-Einträge')
+  const table=create(history,'table')
+  table.style.cssText='width:100%;font-size:14px;text-align:left'
+  const head=create(table,'tr')
+  for(const name of ['Jahr','Vorgänge','Mit Volltext'])create(head,'th',name)
+  for(const y of [...index.years].reverse()){
+   const n=rs.filter(r=>r[4]===y&&r[1]!=='Nur Tagesordnungstitel'&&r[1]!=='Amtsblatt').length
+   const line=create(table,'tr')
+   create(line,'td',y);create(line,'td',String(n))
+   const found=rs.filter(r=>r[4]===y&&r[1]!=='Amtsblatt'&&covered?.has(r)).length
+   create(line,'td',covered&&(y>=2026||loadedYears.has(y))?String(found):'–')
+  }
+  create(history,'small','Ohne Amtsblätter und reine Tagesordnungstitel. Ein Strich bedeutet, dass der Archivjahrgang nicht geladen ist.')
   create(area,'p','Haushaltsplan 2026 '+(plans.some(p=>p.name===c)?'auswertbar':'nicht ausgewertet')+' · Gremienverzeichnis '+(councils[c]?.g?'vorhanden':'nicht erfasst')+' · '+rs.filter(r=>authors.get(r)?.names?.length).length+' Einträge mit Fraktionsbezug')
   create(area,'small','Sitzungen und Vorlagen können denselben Vorgang betreffen. Ausschussberatungen sind keine zusätzlichen Anträge. Der Trendvergleich nutzt weiterhin seine feste Vergleichsgruppe. Fehlende Daten erlauben keine Aussage über die Tätigkeit des Rats.')
  }

@@ -37,7 +37,7 @@ function fullText(data,el,rerender){
  let meta,docs,records,dictionary,query='',generation=0,timer,hits=new Map(),access=new Map(),error=false,pending=false
 
  const key=r=>JSON.stringify(r.slice(0,6))
- const live=new Map(data.filter(r=>r[4]===2026).map(r=>[key(r),r]))
+ const live=new Map(data.filter(r=>r[4]>=2022).map(r=>[key(r),r]))
  const tokens=s=>s.normalize('NFKC').toLowerCase().replace(/ß/g,'ss').match(/[a-zäöü0-9]+/g)||[]
  function file(name){
   if(!/^(records|terms|hits|text)-[a-f0-9]{16}\.bin$/.test(name))throw Error('Dateiname')
@@ -62,7 +62,7 @@ function fullText(data,el,rerender){
    const tr=table.insertRow()
    for(const v of vals)tr.insertCell().textContent=typeof v==='number'?format(v):v
   }
-  line(['Kommune','Vorgänge 2026','Mit Volltext','PDFs','Ohne Text','Abruf offen'])
+  line(['Kommune','Vorgänge ab 2026','Mit Volltext','PDFs','Ohne Text','Abruf offen'])
   for(const [name,v] of Object.entries(meta.cities).sort(([a],[b])=>a.localeCompare(b,'de')))line([name,v.rows,v.covered,v.docs,v.empty||0,v.missing||0])
   coverage.textContent=format(meta.covered)+' von '+format(meta.rows)+' regulären Vorgängen des Indexstands haben lesbare Dokumente. '+format(meta.sparse)+' Seiten enthalten weniger als 50 Zeichen. '+format(meta.ocr||0)+' Dokumente wurden durch Texterkennung (OCR) erschlossen. Bei Scans können Fehler und Lücken bleiben. Mehrere Vorgänge können dasselbe PDF enthalten. „Abruf offen“ zählt Dateilinks ohne auswertbaren Abruf.'
  }
@@ -82,7 +82,7 @@ function fullText(data,el,rerender){
     }
    })
    for(const r of access.keys()){r[6]=r[7]=""}
-   report()
+   report();archivePanel();document.dispatchEvent(new CustomEvent("rr-current-loaded",{detail:access}))
    if(access.size<meta.covered)coverage.textContent+=' Der aktuelle Metadatenstand weicht ab. '+format(access.size)+' Vorgänge lassen sich noch zuordnen.'
    run()
   }catch(e){
@@ -98,10 +98,103 @@ function fullText(data,el,rerender){
   return 'Weitere Unterlagen'
  }
  function right(id){return !el('ftType').value||typeOf(docs[id][1])===el('ftType').value}
+ // A year is attached only after authentication and complete record validation.
+ const years15=new Map(),loading15=new Map(),controls15=new Map()
+ const archives=typeof rrArchive15==='undefined'?[]:rrArchive15
+ const yearInfo=y=>archives.find(a=>a.year===Number(y))
+ const yearLabel=()=>['ab 2026',...[...years15.keys()].sort().reverse()].join(' · ')
+ async function openYear(a){
+  const res=await fetch('./archiv-'+a.digest+'.bin',{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(120000)})
+  if(!res.ok)throw Error('Archiv fehlt')
+  const body=new Uint8Array(await res.arrayBuffer())
+  if(body.length!==a.size)throw Error('Unvollständiges Archiv')
+  const key15=await crypto.subtle.importKey('raw',Uint8Array.from(atob(a.key),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt'])
+  const raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:body.subarray(0,12),additionalData:new TextEncoder().encode('RatsRadar-Archiv-'+a.year+'-v1')},key15,body.subarray(12))
+  const end=4+new DataView(raw).getUint32(0)
+  const info=JSON.parse(new TextDecoder().decode(new Uint8Array(raw,4,end-4)))
+  if(info.version!==1||info.year!==a.year)throw Error('Archivformat')
+  async function read(name){
+   const [start,stop]=info.offsets[name]
+   const bytes=new Uint8Array(raw,end+start,stop-start)
+   return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).json()
+  }
+  const [refs,entries]=await read(info.records)
+  const rows=refs.map(r=>live.get(JSON.stringify(r)))
+  if(!rows.some(Boolean)||entries.some(d=>!safeLink(d[2])||d[4])||refs.some(r=>r[4]!==a.year))throw Error('Quellenzuordnung')
+  const words=await read(info.vocabulary)
+  const offset=docs.length
+  for(const entry of entries){
+   const id=docs.push(entry)-1
+   for(const n of entry[0]){
+    const r=rows[n];if(!r)continue
+    if(!access.has(r))access.set(r,[])
+    access.get(r).push(id)
+   }
+  }
+  years15.set(a.year,{info,rows,words,read,offset})
+  document.dispatchEvent(new CustomEvent('rr-archive-loaded',{detail:{year:a.year}}))
+  return rows.filter(r=>access.has(r)).length
+ }
+ async function includeYear(y){
+  const a=yearInfo(y)
+  if(!a||years15.has(a.year))return
+  if(loading15.has(a.year))return loading15.get(a.year)
+  const [btn,state]=controls15.get(a.year)
+  btn.disabled=true;state.textContent='Wird geladen …'
+  const task=openYear(a).then(count=>{
+   btn.textContent=a.year+' aktiv'
+   el('rrHistory').querySelector('summary').textContent='PDF-Archiv 2022–2025 · aktiv '+[...years15.keys()].sort().reverse().join(', ')
+   state.textContent=format(count)+' von '+format(a.rows)+' Vorgängen mit Volltext · '+format(a.docs)+' PDFs'
+   run()
+  }).catch(err=>{
+   btn.disabled=false;state.textContent='Laden fehlgeschlagen. Erneut versuchen oder Titel durchsuchen.'
+   throw err
+  }).finally(()=>loading15.delete(a.year))
+  loading15.set(a.year,task)
+  return task
+ }
+ function archivePanel(){
+  const target=el('rrHistory')
+  if(!target)return
+  const head=document.createElement('summary')
+  head.textContent='PDF-Archiv 2022–2025 · '+archives.length+' von 4 Jahrgängen verfügbar'
+  target.append(head)
+  const help=document.createElement('p')
+  help.textContent='Titel sind für alle Jahre verfügbar. Mit der Jahresauswahl oder einem Klick lädst du den jeweiligen PDF-Index für diesen Tab. Das Jahr bezeichnet den Vorgang.'
+  target.append(help)
+  for(const y of [2025,2024,2023,2022]){
+   const a=yearInfo(y),line=document.createElement('div'),btn=document.createElement('button'),state=document.createElement('span')
+   line.className='rrArchiveRow'
+   btn.type='button';btn.disabled=!a
+   btn.textContent=a?y+' laden':String(y)
+   state.setAttribute('role','status')
+   state.textContent=a?format(a.covered)+' von '+format(a.rows)+' Vorgängen mit Volltext · '+format(a.docs)+' PDFs · '+(a.size/1e6).toFixed(1).replace('.',',')+' MB · Stand '+a.stamp.slice(0,10).split('-').reverse().join('.'):'Bisher nur Titel und Metadaten'
+   controls15.set(y,[btn,state])
+   btn.onclick=()=>includeYear(y).catch(()=>{})
+   line.append(btn,state);target.append(line)
+  }
+  el('year').addEventListener('change',()=>{
+   const y=Number(el('year').value)
+   if(y&&y<2026){
+    target.open=true
+    if(mode.value!=='meta')includeYear(y).catch(()=>{})
+   }
+  })
+ }
  async function find(terms,g,plan,independent=false){
+  const results=new Map(),seen=new Set()
+  const indexes=[...years15.values()]
   dictionary??=await file(meta.vocabulary)
-  if(!independent&&g!==generation)return
-  const seen=new Set(),blocks=new Map(),found=terms.map(()=>new Map())
+  for(const source of [{info:meta,rows:records,words:dictionary,read:file,offset:0},...indexes]){
+   if(!independent&&g!==generation)return
+   await scan(source,terms,g,plan,independent,results,seen)
+  }
+  if(seen.size!==terms.length)plan.notes.push('In den aktiven PDF-Jahrgängen nicht gefunden · '+terms.filter((t,j)=>!seen.has(j)).join(', ')+'. Bitte bei Bedarf das PDF-Archiv erweitern.')
+  if(independent)return results
+  if(g===generation)hits=results
+ }
+ async function scan({info:meta,rows:records,words:dictionary,read:file,offset:base},terms,g,plan,independent,results,seen){
+  const localSeen=new Set(),blocks=new Map(),found=terms.map(()=>new Map())
   let b=0
   for(let i=0;i<dictionary.length;i++){
    if(i>=meta.bounds[b])b++
@@ -109,23 +202,20 @@ function fullText(data,el,rerender){
    for(let j=0;j<terms.length;j++){
     const t=terms[j]
     if(plan.sets[j].some(v=>v.length===2?word===v:word.includes(v))){
-     seen.add(j)
+     seen.add(j);localSeen.add(j)
      if(!blocks.has(b))blocks.set(b,[])
      blocks.get(b).push([j,i-(meta.bounds[b-1]||0),word])
     }
    }
   }
-  if(seen.size!==terms.length){
-   plan.notes.push('Im gefilterten PDF-Index nicht enthalten: '+terms.filter((t,j)=>!seen.has(j)).join(', ')+'. Das schließt Fundstellen im Original nicht aus.')
-   return
-  }
+  if(localSeen.size!==terms.length)return
   const queue=[...blocks]
   async function worker(){
    while(queue.length&&(independent||g===generation)){
     const [id,which]=queue.pop(),part=await file(meta.blocks[id])
     if(!independent&&g!==generation)return
     for(const [j,offset,word] of which)for(const code of part[offset]){
-     const doc=Math.floor(code/65536)
+     const doc=base+Math.floor(code/65536)
      if(!independent&&!right(doc))continue
      if(!found[j].has(doc))found[j].set(doc,new Set())
      found[j].get(doc).add(code%65536)
@@ -134,7 +224,6 @@ function fullText(data,el,rerender){
   }
   await Promise.all(Array.from({length:5},worker))
   if(!independent&&g!==generation)return
-  const results=new Map()
   for(const [id,pages] of found[0]){
    if(!found.every(f=>f.has(id)))continue
    const shared=[...pages].filter(n=>found.every(f=>f.get(id).has(n)))
@@ -145,8 +234,6 @@ function fullText(data,el,rerender){
     results.get(r).push([id,list,shared.length,found.length])
    }
   }
-  if(independent)return results
-  hits=results
  }
  function run(){
   clearTimeout(timer);const g=++generation
@@ -262,5 +349,5 @@ function fullText(data,el,rerender){
   const result=await find(plan.words,0,plan,true)
   return [...(result||[])].map(([row,links])=>[row,links.map(([id,pages,shared])=>[docs[id][2],pages,shared])])
  }
- return {lookup,pdfCount,start,run,matches,decorate,reset,tally,waiting:()=>pending||error}
+ return {yearInfo,includeYear,yearLabel,lookup,pdfCount,start,run,matches,decorate,reset,tally,waiting:()=>pending||error}
 }

@@ -132,20 +132,26 @@ async function showSources({text,raw,places,place,party,state,data,authors,snaps
   const b=node(block,'button','„'+query+'“ in Kreis & Region suchen')
   b.onclick=()=>{document.getElementById('extraTab').click();const field=document.getElementById('extraQ');document.getElementById('kSelect').value='';field.value=query;field.dispatchEvent(new Event('input',{bubbles:true}))}
  }
- if(years.length&&!years.some(y=>+y>=2026)||plan.words.some(w=>w.length<2||/\d/.test(w))){
-  node(sources,'small','PDF-Volltext ab 2026 und nur für Wörter ohne Ziffern. Zahlen und Aktenzeichen werden über die Metadaten gesucht.');return
+ if(plan.words.some(w=>w.length<2||/\d/.test(w))){
+  node(sources,'small','PDF-Volltext nur für Wörter ohne Ziffern. Zahlen und Aktenzeichen werden über die Metadaten gesucht.');return
  }
- const pdf=extra(sources,'PDF-Suche ab 2026 läuft …')
+ const pdf=extra(sources,'PDF-Suche läuft …')
  try{
   await ready
   if(seq!==askSequence)return
+  for(const y of new Set(years.filter(y=>+y<2026))){
+   if(!ft.yearInfo(y))node(pdf,'small',y+' · Nur Metadaten verfügbar. ')
+   else try{await ft.includeYear(y)}catch{node(pdf,'small',y+' · PDF-Archiv konnte nicht geladen werden. ')}
+  }
+  if(!years.length)node(pdf,'small','Weitere Jahrgänge unter „Suche & Anträge“ im PDF-Archiv aktivieren.')
   const hits=(await ft.lookup(plan)).filter(([r])=>ok(r))
   if(seq!==askSequence)return
   const distinct=new Set(hits.flatMap(([,links])=>links.map(x=>x[0])))
-  pdf.firstChild.textContent='PDF-Suche ab 2026 · '+distinct.size+' PDFs in '+hits.length+' Vorgängen'
+  const scope=years.length?[...new Set(years)].join(', '):ft.yearLabel()
+  pdf.firstChild.textContent='PDF-Suche '+scope+' · '+distinct.size+(distinct.size===1?' PDF':' PDFs')+' in '+hits.length+(hits.length===1?' Vorgang':' Vorgängen')
   if(query)node(pdf,'small','Der Index enthält Wörter und Fundseiten. Bitte den Zusammenhang im Original prüfen.')
   showRows(pdf,hits,(a,[r,links])=>{
-   node(a,'small',r[0]+' · '+r[2]);node(a,'h4',r[3])
+   node(a,'small',r[0]+' · '+r[4]+' · '+r[2]);node(a,'h4',r[3])
    links.forEach(([u,pages,same],i)=>{
     const row=node(a,'div')
     if(!pages.length){link(row,u,'PDF '+(i+1));return}

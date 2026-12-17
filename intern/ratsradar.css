@@ -247,3 +247,10 @@ body .rrRelated button{display:block;width:100%;text-align:left;background:#e5ef
 #session12 .rrBrief .rrJump{display:inline;padding:0;margin:0;text-decoration:underline;text-underline-offset:3px;color:#075b50;font:inherit;font-weight:650;background:none}
 #session12 .rrBrief small{font-weight:500;letter-spacing:normal}
 #session12 article:focus{outline:2px solid #147568;outline-offset:2px}
+
+#rrHistory{margin:12px 0;padding:13px 16px;border:1px solid #d5e6df;border-radius:12px;background:white}
+#rrHistory summary{font-size:15px;font-weight:650;color:#104e49;cursor:pointer}
+#rrHistory .rrArchiveRow{display:grid;grid-template-columns:115px minmax(0,1fr);align-items:center;gap:12px;padding:8px 0;border-top:1px solid #e4efea;font-size:14px}
+#rrHistory button:disabled{opacity:1;color:#405f59;background:#edf4f1;cursor:default}
+#rrHistory button:enabled{color:#fff;background:#11524c}
+@media(max-width:480px){#rrHistory .rrArchiveRow{grid-template-columns:98px minmax(0,1fr);gap:8px;font-size:13px}}

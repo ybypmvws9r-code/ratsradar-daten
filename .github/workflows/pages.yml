@@ -3,7 +3,7 @@ run-name: ${{ github.event.schedule == '17 4 * * *' && 'RatsRadar · Morgenlauf 
 on:
   push:
     branches: [main]
-    paths: ['intern/supplement.py', 'intern/coverage.js', 'intern/daily.py', 'intern/calendar.js', 'intern/calendar_store.py', 'intern/calendar_sync.py', 'intern/calendars.json', 'intern/lock.py', 'intern/budget.js', 'intern/mandate.js', 'intern/ask.js', 'intern/decisions.py', 'intern/expand.py', 'intern/offline.py', 'intern/sources.js', 'intern/ratsradar.css']
+    paths: ['intern/public/ratsradar/rr/search.js', 'intern/supplement.py', 'intern/coverage.js', 'intern/daily.py', 'intern/calendar.js', 'intern/calendar_store.py', 'intern/calendar_sync.py', 'intern/calendars.json', 'intern/lock.py', 'intern/budget.js', 'intern/mandate.js', 'intern/ask.js', 'intern/decisions.py', 'intern/expand.py', 'intern/offline.py', 'intern/sources.js', 'intern/ratsradar.css']
   schedule:
     - cron: '17 4 * * *'
       timezone: Europe/Berlin
@@ -136,11 +136,35 @@ jobs:
         run: python -m pip install cryptography lxml playwright
       - name: Jahreswechsel und doppelte Beratungen testen
         run: python ../intern/test14.py
+      - name: PDF-Archiv mit Testdaten prüfen
+        if: vars.RATSRADAR_INTERN == '1'
+        run: python ../intern/test15.py
       - name: Geschützten Sitzungsstand laden
         if: vars.RATSRADAR_INTERN == '1'
         env:
           RATSRADAR_KEY: ${{ secrets.RATSRADAR_KEY }}
         run: python ../intern/calendar_store.py
+      - uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/rr15-2025.enc
+          key: rr15-2025-${{ hashFiles('intern/privacy.py','intern/exclude.txt','intern/archive15.py') }}
+      - uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/rr15-2024.enc
+          key: rr15-2024-${{ hashFiles('intern/privacy.py','intern/exclude.txt','intern/archive15.py') }}
+      - uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/rr15-2023.enc
+          key: rr15-2023-${{ hashFiles('intern/privacy.py','intern/exclude.txt','intern/archive15.py') }}
+      - uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/rr15-2022.enc
+          key: rr15-2022-${{ hashFiles('intern/privacy.py','intern/exclude.txt','intern/archive15.py') }}
+      - name: Verfügbare PDF-Jahrgänge für die interne Suche verschlüsseln
+        if: vars.RATSRADAR_INTERN == '1'
+        env:
+          RATSRADAR_KEY: ${{ secrets.RATSRADAR_KEY }}
+        run: python ../intern/archive15.py publish
       - id: meetings
         name: Öffentliche Termine und Tagesordnungen abgleichen
         if: vars.RATSRADAR_INTERN == '1' && (github.event_name == 'schedule' || inputs.refresh)

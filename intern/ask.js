@@ -14,8 +14,8 @@ function startAsk({rows,date},data,authors,snapshot,county,ready,ft,councils,bud
    for(const t of el('tabs').children)t.setAttribute('aria-pressed',String(t===tab))
   }
  })
- root.innerHTML=`<header><div class="askHero"><div><small>LANDKREIS ESSLINGEN · 1.4</small>
- <h1>Frag RatsRadar</h1><p>${towns.length} Kommunen · ${data.length.toLocaleString("de-DE")} Einträge · ${snapshot.docs.toLocaleString("de-DE")} PDFs</p></div>
+ root.innerHTML=`<header><div class="askHero"><div><small>LANDKREIS ESSLINGEN · 1.5</small>
+ <h1>Frag RatsRadar</h1><p>${towns.length} Kommunen · ${data.length.toLocaleString("de-DE")} Einträge · ${snapshot.docs.toLocaleString("de-DE")} PDFs ab 2026</p></div>
  <svg viewBox="0 0 280 128" aria-hidden="true">
  <circle cx="221" cy="58" r="44" fill="#ffd37e"/>
  <path fill="#328477" d="M0 115Q85 31 177 92L280 63V120H0Z"/>
@@ -32,7 +32,7 @@ function startAsk({rows,date},data,authors,snapshot,county,ready,ft,councils,bud
  <form><label for="askQ">Was möchtest du wissen?</label><div><input id="askQ" type="search" autocomplete="off" placeholder="Was wurde zur Stadtbücherei beantragt?"><button type="submit">Fragen</button></div></form></header>
  <div id="askDirect" aria-live="polite"></div><div id="askExamples"></div>
  <details id="planPick"><summary>Haushaltsvergleich · ${Object.keys(labels).length} Produktgruppen</summary><div class="askFilters"><label>Aufgabenbereich<select id="pickGroup"></select></label><label>Kennzahl<select id="pickMetric"><option>Aufwand</option><option>Aufwand je Einwohner</option><option>Erträge</option><option>Deckungslücke</option><option>Kostendeckung</option><option>Nettoressourcenbedarf</option></select></label><button id="pickGo">Vergleichen</button></div></details><div class="askFilters"><label>Kommune<select id="askTown"><option value="">Alle Kommunen</option></select></label><label>Antragsteller<select id="askParty"><option value="">Alle Gruppen</option></select></label><label>Ergebnis<select id="askState"><option value="">Alle Ergebnisse</option></select></label><button id="askReset">Zurücksetzen</button></div>
- <div id="askFacts" aria-live="polite"></div><p class="askNote">Lokale Suche ohne externe KI. Haushaltspläne und Anträge sind keine Belege für tatsächliche Ausgaben. Stand ${date.split("-").reverse().join(".")}. Die Auswertung ist unvollständig. Fehlende Treffer sind kein Nachweis, dass es keine Anträge gab.</p>
+ <div id="askFacts" aria-live="polite"></div><p class="askNote">Lokale Suche ohne externe KI. Eine Jahresangabe lädt den verfügbaren PDF-Index für dieses Jahr. Haushaltspläne und Anträge sind keine Belege für tatsächliche Ausgaben. Stand ${date.split("-").reverse().join(".")}. Die Auswertung ist unvollständig. Fehlende Treffer sind kein Nachweis, dass es keine Anträge gab.</p>
  <details><summary>Abdeckung und Quellen</summary><p>Erfasst werden mögliche Anträge aus RIS-Titeln und Haushaltslisten. Mehrfachberatungen können mehrere Fundstellen erzeugen. Ausschussempfehlungen und Verweisungen belegen keine endgültige Annahme. Der Filter „Abgelehnt“ umfasst auch Teilablehnungen.</p><div id="askCoverage"></div></details><p class="askNote">Für ${rows.filter(r=>r.extracted).length} Fundstellen wurden zusätzliche Angaben automatisch aus öffentlichen Dokumenten gelesen. Bitte vor der Verwendung die verlinkten Originale prüfen.</p><div id="askSources"></div><div id="askMotions"><h3>Anträge und Beratungen</h3><div id="askSummary" role="status"></div><div id="askList"></div></div>`
  const town=el('askTown')
  for(const [k,v] of Object.entries(labels).sort((a,b)=>a[1].localeCompare(b[1],'de')))el('pickGroup').add(new Option(v+' · '+k,k))
