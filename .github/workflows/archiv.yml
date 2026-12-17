@@ -1,0 +1,67 @@
+name: RatsRadar PDF-Archiv
+on:
+  push:
+    branches: [main]
+    paths: ['intern/archive15.py']
+  schedule:
+    - cron: '15 13 * * *'
+      timezone: Europe/Berlin
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: rr-archive15
+  cancel-in-progress: false
+jobs:
+  archive:
+    if: vars.RATSRADAR_INTERN == '1' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 320
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/rr15-2025.enc
+          key: rr15-2025-${{ hashFiles('intern/privacy.py','intern/exclude.txt','intern/archive15.py') }}
+      - uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/rr15-2024.enc
+          key: rr15-2024-${{ hashFiles('intern/privacy.py','intern/exclude.txt','intern/archive15.py') }}
+      - uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/rr15-2023.enc
+          key: rr15-2023-${{ hashFiles('intern/privacy.py','intern/exclude.txt','intern/archive15.py') }}
+      - uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/rr15-2022.enc
+          key: rr15-2022-${{ hashFiles('intern/privacy.py','intern/exclude.txt','intern/archive15.py') }}
+      - id: next
+        name: Nächsten fehlenden Jahrgang wählen
+        run: |
+          for y in 2025 2024 2023 2022; do
+            if ! test -s "$RUNNER_TEMP/rr15-$y.enc"; then
+              echo "year=$y" >> "$GITHUB_OUTPUT"
+              echo "PDF-Archiv $y" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+          done
+          echo "Alle Jahrgänge vorhanden" >> "$GITHUB_STEP_SUMMARY"
+      - if: steps.next.outputs.year
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y poppler-utils tesseract-ocr tesseract-ocr-deu
+          python3 -m pip install cryptography
+      - if: steps.next.outputs.year
+        name: Öffentlich verlinkte PDFs auswerten
+        working-directory: repo
+        env:
+          RATSRADAR_KEY: ${{ secrets.RATSRADAR_KEY }}
+          RR_CACHE: ${{ runner.temp }}/historical
+        run: python3 -u ../intern/archive15.py ${{ steps.next.outputs.year }}
+      - if: steps.next.outputs.year
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/rr15-${{ steps.next.outputs.year }}.enc
+          key: rr15-${{ steps.next.outputs.year }}-${{ hashFiles('intern/privacy.py','intern/exclude.txt','intern/archive15.py') }}
