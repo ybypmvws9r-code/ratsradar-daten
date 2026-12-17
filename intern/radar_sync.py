@@ -7,12 +7,12 @@ ROOT=Path(__file__).resolve().parent
 TODAY=datetime.date.today().strftime('%d.%m.%Y')
 def require(test,reason):
  if not test:raise ValueError(reason)
-def read_plan(d,txt,prior=False):
+def read_plan(d,txt,prior=False,year=2026):
  ps=txt.split('\f');j=d['id'];dotted=j in (10,18,24,27,33,40)
  require(j not in {0,5,9,11,17,19,30,34,37,41,43},'Quelle ausgeschlossen')
  for p,x in enumerate(ps[:65],1):
   m=re.search(r'Gesamtbetrag der ordentlichen Auf(?:w|,ru)endungen von\s*-?\s*([\d.]+)',x,re.I)
-  if m and '2026' in x:
+  if m and str(year) in x:
    total=int(m[1].replace('.',''));break
  else:raise ValueError('Satzung')
  prev=d.get('total',total)
@@ -39,6 +39,7 @@ def read_plan(d,txt,prior=False):
    y=ps[i+1]
    if 'Anteilige ordentliche Erträge' not in y and 'Summe ordentliche Erträge' not in y and 'Nettoressourcenbedarf' in y and not re.search(r'(?m)^\s*\d{4}\s+[A-Za-z]',y[:400]):x+='\n'+y
   years=['2026','2025','2024'] if d['column']==0 else ['2025','2026','2027'] if d['column']==1 else ['2024','2025','2026']
+  years=[str(int(y)+year-2026) for y in years]
   if not re.search(r'\s+'.join(years),x):continue
   if prior and x.count('Ansatz')<2:continue
   def val(code):
