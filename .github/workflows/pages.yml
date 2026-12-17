@@ -170,7 +170,7 @@ jobs:
           RATSRADAR_KEY: ${{ secrets.RATSRADAR_KEY }}
           RR_STAMP: ${{ hashFiles('intern/privacy.py','intern/exclude.txt','intern/archive15.py') }}
         run: |
-          python ../intern/archive_guard.py publish
+          (cd .. && python intern/archive_guard.py publish)
           python ../intern/archive15.py publish
       - id: meetings
         name: Öffentliche Termine und Tagesordnungen abgleichen

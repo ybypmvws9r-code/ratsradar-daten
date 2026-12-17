@@ -169,7 +169,7 @@ function startBudget(data,standalone=false){
   by('hhPeriod').parentElement.hidden=trend!=='hhAlerts'
   by('hhRank').parentElement.hidden=trend!=='hhAlerts'
   for(const id of ['hhTrend','hhAlerts'])by(id).setAttribute('aria-pressed',String(trend===id))
-  warning.textContent=trend?'Ordentlicher Aufwand · 2024 aus Planunterlagen 2024 oder 2025, 2025 und 2026 aus dem Plan 2026. Teilweise Entwürfe. Keine Ist-Ausgaben. '+data.filter(d=>d.year24).length+' Kommunen mit Ansätzen für 2024. '+(by('hhYear').value==='curve'&&!alert?'Kurven je Zeile ab 0, mit eigener Skala. k. A. = kein vergleichbarer Ansatz.':''):normal
+  warning.textContent=trend?'Ordentlicher Aufwand · 2024 aus Planunterlagen 2024 oder 2025, 2025 und 2026 aus dem Plan 2026. Teilweise Entwürfe. Keine Ist-Ausgaben. '+data.filter(d=>d.year24).length+' Kommunen mit Ansätzen für 2024. '+(by('hhYear').value==='curve'&&!alert?'Jede Kurve hat eine eigene Skala ab 0 Euro. Der angegebene Zeitraum zeigt, welche Jahre verglichen werden. k. A. = kein vergleichbarer Ansatz.':''):normal
   by('hhGroup').hidden=profile;by('hhBaseBox').hidden=mode!=='peer'
   by('hhFilter').hidden=profile||mode!=='own' 
   by('hhCount').textContent='▸ Kommunen auswählen · '+sel.length+' von '+data.length
