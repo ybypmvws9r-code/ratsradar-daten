@@ -38,8 +38,17 @@ function rrCombine(data,index,calendar){
 function rrCoverage(data,index,calendar,ft,plans,councils,authors){
  const create=(p,t,v)=>{const a=document.createElement(t);a.textContent=v||'';p.append(a);return a}
  const box=document.createElement('details')
- box.id='rrCoverage';box.style.cssText='margin:10px 0 16px;padding:12px 16px;background:#e4f0e9;border-radius:12px'
- document.getElementById('tabs').after(box)
+ box.id='rrCoverage'
+ const tabs=document.getElementById('tabs')
+ const notice=tabs.nextElementSibling
+ const info=document.createElement('footer')
+ info.id='rrInfo'
+ info.append(box)
+ if(notice?.matches('details')&&notice.querySelector('summary')?.textContent.includes('Datenschutz')){
+  notice.style.removeProperty('margin-bottom')
+  info.append(notice)
+ }
+ tabs.parentElement.append(info)
  const towns=[...new Set([...Object.keys(councils),...data.map(r=>r[0])])].sort((a,b)=>a.localeCompare(b,'de'))
  create(box,'summary','Datenstand und Abdeckung nach Kommune')
  const label=create(box,'label','Kommune')
