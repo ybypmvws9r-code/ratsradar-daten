@@ -79,7 +79,7 @@ function startCalendar(meetings,sources,data,budgets,labels,authors){
   for(const m of list){
    const block=document.createElement('details')
    block.className='rrMeeting'
-   block.innerHTML=`<summary>${fmt(m.day)} · ${esc(m.time||'Zeit offen')} · ${esc(m.body)}${m.note?' · '+esc(m.note):''}${m.items?.length?' · '+m.items.length+' TOP':''}${m.protocol?' · Protokoll':''}${m.stale?' · ungeprüft':''}</summary>`
+   block.innerHTML=`<summary>${fmt(m.day)} · ${esc(m.time||'Zeit offen')} · ${esc(m.body)}${m.note?' · '+esc(m.note):''}${m.items?.length?' · '+m.items.length+' TOP':''}${m.protocol?' · Protokoll':''}</summary>`
    const content=document.createElement('div')
    block.append(content);view.append(block)
    const fill=()=>{if(block.open&&!content.childElementCount)one(m,c,content)}
@@ -179,12 +179,17 @@ function startCalendar(meetings,sources,data,budgets,labels,authors){
   }
   view.append(box)
  }
+ function meetingStatus(m){
+  if(m.fetchFailed || (m.stale && m.day>=today))return 'Aktualisierung fehlgeschlagen · bitte Original prüfen'
+  if(m.day<today)return 'Archiviert'
+  return m.checked===today?'Aktuell':''
+ }
  function one(m,c,view){
+  const status=meetingStatus(m)
   const items=m.items||[],n=items.filter(x=>finance.test(x[1])).length
   view.innerHTML=`<article><small>${esc(m.body)} · ${esc(c)}</small><h2>${fmt(m.day)} · ${esc(m.time||'Uhrzeit offen')}${m.time?' Uhr':''}</h2><p>${esc(m.place)}</p>
   ${m.changed?`<p>Ort oder Zeit geändert am ${fmt(m.changed)}</p>`:''}
-  <p>${link(m.url,m.overview?'Zur Sitzungsübersicht':'Zur Sitzung und den Unterlagen')}${m.protocol?' · '+link(m.protocol,'Öffentliches Protokoll'):''} · Stand ${fmt(m.checked)}</p>
-  ${m.stale||m.checked<today?'<strong>Aktualität ungeprüft · bitte Original prüfen.</strong>':''}
+  <p>${link(m.url,m.overview?'Zur Sitzungsübersicht':'Zur Sitzung und den Unterlagen')}${m.protocol?' · '+link(m.protocol,'Öffentliches Protokoll'):''} <span class="rrMeetingStatus" style="font-size:13px!important;font-weight:400!important;line-height:1.45;color:${m.fetchFailed||m.stale&&m.day>=today?'#864600':'#486361'}">· ${status?status+' · ':''}Stand ${fmt(m.checked)}</span></p>
   <p>${items.length?items.length+' Punkte inkl. Unterpunkten · '+n+' mit Finanzhinweis · '+items.filter(x=>x[2]).length+' mit Unterlagen':m.overview?'Im Kalender angekündigt. Noch keine Tagesordnung verlinkt.':m.items?'Keine öffentlichen Punkte erfasst.':'Tagesordnung nicht ausgelesen. Bitte in der Quelle prüfen.'}</p></article>`
   if(items.length)compact(m,c,view)
   for(const [nr,title,file,u,added,ref] of items){
