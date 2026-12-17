@@ -163,7 +163,7 @@ def collect(pair):
         else:return {}
     except Exception as e:
         print('Kalender nicht bestätigt',c,type(e).__name__)
-        return dict(sessions=[dict(x,stale=True,fetchFailed=True) for x in old.values()]) if old else {}
+        return dict(fetchFailed=True, sessions=[dict(x,stale=True,fetchFailed=True) for x in old.values()])
     result={}
     for r in entries:
         l=r['url']
@@ -180,7 +180,7 @@ def collect(pair):
             result[l]=dict(old.get(l,merge(None,r)),stale=True,fetchFailed=True)
         time.sleep(.25)
     for l,x in old.items():
-        if l not in result and x['day']<today and not x.get('overview'):result[l]=dict(x,stale=False,fetchFailed=False)
+        if l not in result and x['day']<today and not x.get('overview'):result[l]=dict(x,fetchFailed=False)
     return dict(sessions=sorted(result.values(),key=lambda x:(x['day'],x['time'],x['body']))) if result else {}
 def run(old):
     with concurrent.futures.ThreadPoolExecutor(4) as pool:

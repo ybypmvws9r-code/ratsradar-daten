@@ -169,11 +169,12 @@ def sync():
   try:
    result=fn()
    if result is None:return old
+   result.pop('syncFailed',None)
    log.append(name+' ✓')
    return result
   except Exception as e:
    log.append(name+' – bisheriger Stand ('+(str(e) if type(e)==ValueError else type(e).__name__)+')')
-   return old
+   return dict(old,syncFailed=True)
  def plans(d):return update('Haushalt '+d['name'],lambda:refresh_plan(d),d)
  def mandates(pair):
   n,v=pair
@@ -183,7 +184,7 @@ def sync():
    p=ROOT/file;data=json.loads(p.read_text())
    new=list(pool.map(fn,data)) if isinstance(data,list) else dict(pool.map(fn,data.items()))
    if new!=data:p.write_text(json.dumps(new,ensure_ascii=False,indent=1)+'\n')
- report='### RatsRadar 1.0 · Quellenprüfung '+TODAY+'\n\n'+'\n'.join('- '+x for x in sorted(log))+'\n'
+ report='### RatsRadar 1.9 · Quellenprüfung '+TODAY+'\n\n'+'\n'.join('- '+x for x in sorted(log))+'\n'
  print(report)
  if os.getenv('GITHUB_STEP_SUMMARY'):
   with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:f.write(report)

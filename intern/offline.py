@@ -37,7 +37,7 @@ else:
 docs=json.loads(gzip.decompress((ft/info['records']).read_bytes()))[1]
 assert all(not d[-1] for d in docs)
 s=(app/'index.html').read_text().replace('<link rel="stylesheet" href="./rr/app.css">','<style>'+(app/'rr/app.css').read_text()+'</style>')
-s=re.sub(r'<title>RatsRadar [^<]+</title>','<title>RatsRadar 1.8 · Landkreis Esslingen</title>',s)
+s=re.sub(r'<title>RatsRadar [^<]+</title>','<title>RatsRadar 1.9 · Landkreis Esslingen</title>',s)
 s=s.replace('PDF-Suche für 2026','PDF-Suche ab 2026').replace('PDF-Suche 2026 · <span','PDF-Suche ab 2026 · <span')
 s=s.replace('Vor 2026 bleibt die Metadatensuche erhalten.', 'Frühere Jahre können im PDF-Archiv ergänzt werden.')
 s=s.replace('<section class="pdfPanel">','<section class="pdfPanel"><details id="rrHistory"></details>')
@@ -54,7 +54,7 @@ for f in ['authors','search','app','load']:
   hook='factionRadar(data,authorMap,ordered,years,snapshot)'
   assert code.count(hook)==1
   code=code.replace(hook,hook+';startMandate('+mandate+')')
-  code=re.sub(r'Version 0[.]9[.][56]', 'Version 1.8', code)
+  code=re.sub(r'Version 0[.]9[.][56]', 'Version 1.9', code)
   code+='\n'+(mod/'mandate.js').read_text()
   code+='\n'+(mod/'budget.js').read_text().replace('/*BUDGET_HISTORY*/{}',(mod/'budget_history.json').read_text().replace('<',r'\u003c'))
   code=code.replace(';startMandate(', ';startBudget('+(mod/'budget.json').read_text()+');startMandate(',1)
@@ -71,7 +71,9 @@ for f in ['authors','search','app','load']:
   code+='\n'+(mod/'vorgang.js').read_text()+'\n'+(mod/'ask.js').read_text()
   code+='\n'+(mod/'calendar.js').read_text()
   meetings=json.dumps(json.loads((mod/'calendar.local.json').read_text()),ensure_ascii=False).replace('<',r'\u003c')
-  code+='\n'+(mod/'coverage.js').read_text()
+  from daily import review
+  report=review(m,info,json.loads(meetings),json.loads((mod/'budget.json').read_text()),json.loads((mod/'mandate.json').read_text()))
+  code+='\nconst rrQuality='+json.dumps(report).replace('<',r'\u003c')+';\n'+(mod/'coverage.js').read_text()
   code=code.replace(' data.push(...additions)', ''' data.push(...additions)
  const rrMeetings='''+meetings+'''
  const rrAdded=rrCombine(data,index,rrMeetings)
@@ -118,7 +120,7 @@ css=Path(__file__).with_name('ratsradar.css').read_text(encoding='utf-8')
 s=s.replace('<nav>', '<style id="rr-theme">'+css+'</style><nav>',1)
 assert 'id="rr-theme"' in s
 from daily import stamp
-updated=stamp()
+updated=stamp(report)
 if updated:
  assert '</nav>' in s
  s=s.replace('</nav>', '<small style="flex:1 0 100%;text-align:right;font-size:13px;font-weight:500">'+updated+'</small></nav>',1)

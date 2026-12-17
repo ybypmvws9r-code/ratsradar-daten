@@ -22,14 +22,14 @@ def previous():
         stamp = dt.datetime.fromisoformat(value["completed"])
         if stamp.tzinfo is None or not isinstance(value["run"],int):
             raise ValueError("Zeitangabe fehlt")
-        return {"run": value["run"], "completed": stamp.isoformat(timespec="seconds")}
+        return {"run": value["run"], "completed": stamp.isoformat(timespec="seconds"), "retry": value.get("retry") is True}
     except HTTPError as exc:
         if exc.code != 404:
             raise
         return INITIAL
 
 def needed(event, last, now):
-    if event != "schedule" or not last:
+    if event != "schedule" or not last or last.get("retry"):
         return True
     when = dt.datetime.fromisoformat(last["completed"]).astimezone(BERLIN)
     return when.date() != now.astimezone(BERLIN).date() or when > now
@@ -49,7 +49,7 @@ def gate():
     with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:
         print("###", message, file=out)
         if last:
-            print("Letzter erfolgreicher Datenabruf", display(last), file=out)
+            print("Letzter veröffentlichter Datenlauf", display(last), file=out)
     with open(os.environ["GITHUB_OUTPUT"], "a") as out:
         print("run="+str(run).lower(),file=out)
         print("last="+json.dumps(last,separators=(',',':')),file=out)
@@ -57,16 +57,59 @@ def gate():
 def display(record):
     return dt.datetime.fromisoformat(record["completed"]).astimezone(BERLIN).strftime("%d.%m.%Y um %H:%M Uhr")
 
-def stamp():
+def review(index, ft, calendar, plans, councils):
+    """Separate retrieval failures from structural gaps in the current PDF catalog."""
+    errors, gaps = {}, {}
+    def warn(city, reason):
+        errors.setdefault(city, []).append(reason)
+    for row in index["files"]:
+        if row.get("error"):
+            warn(row["city"], "RIS-Abruf offen")
+    for city, entry in calendar.items():
+        if city == "_extra":
+            for name, extra in entry.items():
+                if extra.get("error"):
+                    warn(name.removeprefix("Blatt "), "Amtsblattabruf offen" if name.startswith("Blatt ") else "Zusatzquelle offen")
+            continue
+        failed = sum(bool(x.get("fetchFailed")) for x in entry.get("sessions", []))
+        if entry.get("fetchFailed"):
+            warn(city, "Kalenderabruf offen")
+        elif failed:
+            warn(city, f"{failed} Sitzungstermine unbestätigt")
+    for row in plans:
+        if row.get("syncFailed"):
+            warn(row["name"], "Haushaltsplan nicht bestätigt")
+    for city, row in councils.items():
+        if row.get("syncFailed"):
+            warn(city, "Ratsbesetzung nicht bestätigt")
+    for city, row in ft.get("cities", {}).items():
+        if row.get("missing"):
+            warn(city, f'{row["missing"]} PDF-Abrufe offen')
+        total, covered = row.get("rows", 0), row.get("covered", 0)
+        if total > covered:
+            gaps[city] = f"{covered} von {total} Einträgen mit PDF"
+    return {"errors": errors, "gaps": gaps}
+
+def stamp(report):
     if 'RR_LAST' not in os.environ:
         return ''
     record=json.loads(os.environ["RR_LAST"])
     if os.environ.get('RR_FULL')=='true':
-        record={"run":int(os.environ["GITHUB_RUN_ID"]), "completed":dt.datetime.now(BERLIN).isoformat(timespec="seconds")}
+        retry = bool(report["errors"])
+        if retry:
+            print(f'::warning::Kommunen mit Abrufproblemen: {len(report["errors"])}. Ersatzlauf bleibt zugelassen.')
+        if os.getenv("GITHUB_STEP_SUMMARY"):
+            with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:
+                print("### Quellenprüfung 1.9", file=out)
+                for key, title in [("errors","Abrufprobleme"), ("gaps","PDF-Lücken ab 2026")]:
+                    print(f'**{title} · {len(report[key])} Kommunen**', file=out)
+                    for city, reasons in sorted(report[key].items()):
+                        print("-", city, "·", ", ".join(reasons) if isinstance(reasons,list) else reasons, file=out)
+        record={"retry":retry,"run":int(os.environ["GITHUB_RUN_ID"]), "completed":dt.datetime.now(BERLIN).isoformat(timespec="seconds")}
     # This file goes live atomically with the encrypted app, only if Pages deploys.
     if record:
         Path("public",FILE).write_text(json.dumps(record))
-        return "Letzte erfolgreiche Datenaktualisierung · "+display(record)
+        return ("Datenlauf mit Abrufhinweisen · " if record.get("retry") else "Letzte Datenaktualisierung · ")+display(record)
     return "Letzte erfolgreiche Datenaktualisierung unbekannt"
 
 if __name__=="__main__":
