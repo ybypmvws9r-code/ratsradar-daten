@@ -37,7 +37,7 @@ function startBudget(data,standalone=false){
  #hh100 .lineH{display:flex;justify-content:space-between;gap:8px;align-items:baseline}#hh100 .lineH strong{white-space:nowrap;flex-shrink:0}
  #hh100 .trackH{height:10px;border-radius:6px;background:#edf3ef;margin:7px 0;overflow:hidden}#hh100 .trackH i{display:block;height:100%;background:#167569;border-radius:6px}
  #hh100 a{color:#076452;text-decoration:underline;margin-right:12px}#hh100 .warnH{border-left:3px solid #e5a331;background:#fff8e6;color:#654208;padding:10px 14px;font-size:14px;margin:10px 0}
- #hh100 .rowH[open] summary small:last-child{display:none}#hh100 .innerH{font-size:14px;padding:8px;background:#f4f8f6}#hh100 .innerH div{padding:4px}
+ #hh100 .innerH{font-size:14px;padding:8px;background:#f4f8f6}#hh100 .innerH div{padding:4px}
  #hh100 .heroH svg{position:static;display:block;flex:0 0 27%;width:27%;height:auto;max-width:250px}#hh100 .heroH>div{color:white}#hh100 .heroH b,#hh100 .lineH b{background:none;color:inherit;padding:0} @media(max-width:670px){#hh100 .heroH{display:block}#hh100 .heroH svg{width:144px;margin:12px auto 0}#hh100 .gridH{grid-template-columns:1fr}#hh100 .heroH{padding:16px}#hh100 .lineH{flex-wrap:wrap;font-size:14px}#hh100 .panelH{padding:6px 12px}}
 
  #hh100 #hhResult .rowH,#hh100 #hhResult .rowH summary{margin:0;line-height:1.4}
@@ -50,8 +50,15 @@ function startBudget(data,standalone=false){
  #hh100 #hhResult .lineH small:last-child{margin-left:auto;color:#076452}
  @media(max-width:540px){#hh100 #hhResult .lineH b{font-size:17px!important}#hh100 #hhResult .panelH{padding:6px 12px}}
  #hh100 [hidden]{display:none!important}
- #hh100 #hhResult .rowH{padding:14px 0;border-bottom:1px solid #d6e8e1}
- #hh100 #hhResult .rowH details{margin:8px 0}
+ #hh100 .hhCards{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:14px 0}
+ #hh100 #hhResult .hhCards>.rowH{background:white;border:1px solid #d5e5df;border-radius:14px;padding:clamp(14px,2vw,22px);overflow-wrap:anywhere}
+ #hh100 .hhSources{background:#edf4f6;border-radius:10px;padding:0 14px;margin:12px 0 0}
+ #hh100 #hhResult .hhSources>summary{display:flex;align-items:center;gap:8px;min-height:44px;font:600 14px/1.4 var(--rr-font);color:#104c49}
+ #hh100 .hhSources>summary::before,#hh100 details.rowH>summary small:last-child::before{content:"";display:inline-block;border:5px solid transparent;border-left:7px solid currentColor;border-right:0;margin-right:3px}
+ #hh100 .hhSources[open]>summary::before,#hh100 details.rowH[open]>summary small:last-child::before{transform:rotate(90deg)}
+ #hh100 .hhSources[open]{padding-bottom:10px}
+ #hh100 .hhSources p:last-child{margin-bottom:0}
+ #hh100 .hhSources button{max-width:100%;white-space:normal}
  #hh100 .hhCurve{position:relative;height:100px;margin:12px auto 0;max-width:620px}
  #hh100 .hhCurve svg{width:100%;height:100%;display:block}
  #hh100 .hhCurve i{position:absolute;background:#126e63;border:2px solid white;width:12px;height:12px;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 1px #126e63}
@@ -141,7 +148,7 @@ function startBudget(data,standalone=false){
   const title=single?city.name:topics[n]+' · '+n
   by('hhResult').innerHTML='<h3>'+title+'</h3><p>'+shown.length+' von '+(single?ids.length:sel.length)+' '+(single?'Produktgruppen':'Kommunen')+' mit auswertbaren Werten</p>'+
    (alert?'<p>Größte Ausschläge zuerst, in beide Richtungen. Der Median berücksichtigt alle erfassten Kommunen mit positivem Ausgangswert je Produktgruppe, mindestens drei. Bei einem Ausgangswert von 0 entfällt der Prozentvergleich.</p>':'')+
-   (shown.length?'<div class="panelH">'+shown.map(({d,k,x,y,p,diff,rate,median,size,old,from,to})=>{
+   (shown.length?'<div class="hhCards">'+shown.map(({d,k,x,y,p,diff,rate,median,size,old,from,to})=>{
     const alt=d.original25?.values[k],other=d.year24?.alternate?.values[k]
     const version=({13:'Entwurf 2024/25',31:'Einbringung 2025',28:'Entwurf 2025'})[d.id]||'Planunterlage '+d.year24?.source
     const pp=median!=null&&rate!=null?rate-median:null
@@ -149,7 +156,7 @@ function startBudget(data,standalone=false){
      (year==='curve'?curve24([old,x,y]):year==='2024'?bar(2024,old):alert||year==='both'?bar(from,from===2024?old:x)+bar(to,to===2025?x:y):bar(year,year==='2025'?x:y))+
      (alert&&pp!=null?'<p>Median '+pct(median)+' ('+size+' Kommunen) · Abstand '+sign(pp)+pp.toLocaleString('de-DE',{maximumFractionDigits:2})+' Prozentpunkte</p>':'')+
      '<small>'+d.status+(old!=null?' · 2024 aus '+version:'')+'</small>'+(alt&&alt[0]!==x?'<p class="warnH">Abweichende Fassung 2025 · '+euro(alt[0])+' statt '+euro(x)+' im Vorjahresansatz.</p>':'')+
-     '<details><summary>Quellen und Vorgänge</summary>'+link(d.url,p,'Plan 2026 mit Vorjahresansatz')+
+     '<details class="hhSources"><summary>Quellen und Vorgänge</summary>'+link(d.url,p,'Plan 2026 mit Vorjahresansatz')+
      (old!=null?'<p>'+link(d.year24.url,d.year24.values[k][1],'Ansatz 2024 · '+version)+' · '+euro(old)+'</p>':'')+
      (other?'<p>'+link(d.year24.alternate.url,other[1],d.id===31?'Abweichender Entwurf 2024':'Abweichende Planunterlage 2024')+' · '+euro(other[0])+'</p>':'')+
      (alt&&(old==null||alt[0]!==x||d.year24.source===2024)?'<p>'+link(d.original25.url,alt[1],d.id===28?'Entwurf 2025':'Planunterlage 2025')+' · '+euro(alt[0])+'</p>':'')+
@@ -189,7 +196,7 @@ function startBudget(data,standalone=false){
    '<p><b>'+count+' von '+sel.length+' ausgewählten Kommunen mit Wert</b> · '+topics[n]+'</p>'+
    (count>1?'<div class="gridH"><div class="panelH">Durchschnitt<br><strong>'+amount(avg,m)+'</strong></div><div class="panelH">Median<br><strong>'+amount(median,m)+'</strong></div></div><small>Jede Kommune mit Wert zählt einmal. Kein Kreisdurchschnitt. '+(mode==='peer'?'Die Referenzkommune zählt bei vorhandenem Wert mit.':'')+'</small>':'<small>Für einen Vergleich sind mindestens zwei Werte nötig.</small>')
   by('hhResult').innerHTML=stats+'<br><small>'+notes[m]+'</small>'+(profile?'<p><b>'+city.name+'</b> · Gesamtaufwand '+euro(city.total)+' · '+city.status+'</p>':'')+
-  '<div class="panelH">'+(rows.map(({d,t,p,v,y})=>`<details class="rowH"><summary><div class="lineH"><b>${profile?topics[t]:d.name}</b><strong>${amount(y,m)}</strong></div><div class="trackH"><i style="width:${100*Math.abs(y)/max}%;${y<0?'background:#ce922e':''}"></i></div><div class="lineH"><small>${profile?'Produktgruppe '+t:d.status} · ${m===1?pct(v[0]):euro(v[1])+' Aufwand'}</small><small>Details & Quelle ▾</small></div></summary><div class="innerH">${v.map((q,i)=>'<div class="lineH">'+measures[i]+'<strong>'+amount(q,i)+'</strong></div>').join('')}<div class="lineH">Einwohner 2025<strong>${d.pop.toLocaleString("de-DE")}</strong></div><div class="lineH">Gesamtaufwand der Kommune<strong>${euro(d.total)}</strong></div>${!profile&&count>1?'<div class="lineH">Differenz zum Durchschnitt<strong>'+(m?amount(y-avg,m):((y-avg).toLocaleString('de-DE',{maximumFractionDigits:2})+' Prozentpunkte'))+'</strong></div>':''}<div>Plan ausgelesen am ${d.stamp}</div>${link(d.url+'#page='+p,'Produkt '+t+' · PDF S. '+p)}${link(d.url+'#page='+d.page,'Satzung S. '+d.page)}${d.extra?link(d.extra,'Nachtrag (separat)'):''}${related(d,t)}</div></details>`).join('')||(all.length?'Keine geprüften Werte.':'Bitte mindestens eine Kommune auswählen.'))+'</div>'+(missing.length?'<p>Keine gesicherte Summe für '+missing.join(', ')+'.</p>':'')
+  '<div class="hhCards">'+(rows.map(({d,t,p,v,y})=>`<details class="rowH"><summary><div class="lineH"><b>${profile?topics[t]:d.name}</b><strong>${amount(y,m)}</strong></div><div class="trackH"><i style="width:${100*Math.abs(y)/max}%;${y<0?'background:#ce922e':''}"></i></div><div class="lineH"><small>${profile?'Produktgruppe '+t:d.status} · ${m===1?pct(v[0]):euro(v[1])+' Aufwand'}</small><small>Details & Quelle</small></div></summary><div class="innerH">${v.map((q,i)=>'<div class="lineH">'+measures[i]+'<strong>'+amount(q,i)+'</strong></div>').join('')}<div class="lineH">Einwohner 2025<strong>${d.pop.toLocaleString("de-DE")}</strong></div><div class="lineH">Gesamtaufwand der Kommune<strong>${euro(d.total)}</strong></div>${!profile&&count>1?'<div class="lineH">Differenz zum Durchschnitt<strong>'+(m?amount(y-avg,m):((y-avg).toLocaleString('de-DE',{maximumFractionDigits:2})+' Prozentpunkte'))+'</strong></div>':''}<div>Plan ausgelesen am ${d.stamp}</div>${link(d.url+'#page='+p,'Produkt '+t+' · PDF S. '+p)}${link(d.url+'#page='+d.page,'Satzung S. '+d.page)}${d.extra?link(d.extra,'Nachtrag (separat)'):''}${related(d,t)}</div></details>`).join('')||(all.length?'Keine geprüften Werte.':'Bitte mindestens eine Kommune auswählen.'))+'</div>'+(missing.length?'<p>Keine gesicherte Summe für '+missing.join(', ')+'.</p>':'')
  }
  root.onchange=draw
  by('hhAll').onclick=()=>{checks.forEach(c=>c.checked=true);draw()}
