@@ -7,7 +7,7 @@ ROOT=Path(__file__).resolve().parent
 TODAY=datetime.date.today().strftime('%d.%m.%Y')
 def require(test,reason):
  if not test:raise ValueError(reason)
-def read_plan(d,txt):
+def read_plan(d,txt,prior=False):
  ps=txt.split('\f');j=d['id'];dotted=j in (10,18,24,27,33,40)
  require(j not in {0,5,9,11,17,19,30,34,37,41,43},'Quelle ausgeschlossen')
  for p,x in enumerate(ps[:65],1):
@@ -40,6 +40,7 @@ def read_plan(d,txt):
    if 'Anteilige ordentliche Erträge' not in y and 'Summe ordentliche Erträge' not in y and 'Nettoressourcenbedarf' in y and not re.search(r'(?m)^\s*\d{4}\s+[A-Za-z]',y[:400]):x+='\n'+y
   years=['2026','2025','2024'] if d['column']==0 else ['2025','2026','2027'] if d['column']==1 else ['2024','2025','2026']
   if not re.search(r'\s+'.join(years),x):continue
+  if prior and x.count('Ansatz')<2:continue
   def val(code):
    lines=[l for l in x.splitlines() if re.match(r'^\s*'+str(code)+r'\s+'+(r'' if j==7 else '='),l)]
    require(len(lines)==1,'Zeile')
@@ -48,7 +49,7 @@ def read_plan(d,txt):
    nums=re.findall(r'(?<!\S)-?\d[\d.]*(?:,\d+)?-?(?=\s|$)',l)
    if dotted:nums=nums[-d['cols']:]
    require(len(nums)==d['cols'],'Spalten')
-   a=nums[d['column']]
+   a=nums[1 if prior else d['column']]
    require(re.fullmatch(r'-?(?:\d{1,3}(?:\.\d{3})*|\d+)(?:,00)?-?',a),'Format')
    return int(a.strip('-').replace('.','').split(',')[0])*(-1 if '-' in a else 1)
   try:
@@ -56,7 +57,7 @@ def read_plan(d,txt):
    if j in (7,31):e,r=-e,-r
    elif dotted:b=-b
    else:a,b=-a,-b
-   require(abs(e-a-r)<=1 and 0<=a<=total and 0<=e,'Saldo')
+   require(abs(e-a-r)<=1 and 0<=a and (prior or a<=total) and 0<=e,'Saldo')
    found[n].append([a,e,i+1,b])
   except ValueError:continue
  values={n:vv[0] for n,vv in found.items() if len(vv)==1 and vv[0] and n[2:]!='00'}
@@ -67,6 +68,9 @@ def budget(d,txt):
  require(set(d['values'])<=set(new['values']),'Produktabdeckung')
  topics=json.loads((ROOT/'budget.js').read_text().split(' const topics=',1)[1].splitlines()[0])
  require(set(new['values'])<=set(topics),'Neue Produktgruppe')
+ old=read_plan(d,txt,True)['values']
+ new['both']={k:[old[k][0],v[0],v[2]] for k,v in new['values'].items() if k in old and old[k][2]==v[2]}
+ require(set(d.get('both',{}))<=set(new['both']),'Vorjahresabdeckung')
  return new
 def fetch(u,pdf=False):
  args=['curl','-fsSL','--retry','1','--retry-delay','2','--proto','=https','--max-redirs','4','--max-time','65' if pdf else '18','--max-filesize','90000000' if pdf else '4000000',u]

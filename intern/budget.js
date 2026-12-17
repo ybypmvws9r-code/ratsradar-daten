@@ -49,7 +49,10 @@ function startBudget(data,standalone=false){
  #hh100 #hhResult .lineH small{font-size:13px;font-weight:500;letter-spacing:normal}
  #hh100 #hhResult .lineH small:last-child{margin-left:auto;color:#076452}
  @media(max-width:540px){#hh100 #hhResult .lineH b{font-size:17px!important}#hh100 #hhResult .panelH{padding:6px 12px}}
- </style><div class="heroH"><div><b style="font-size:12px;letter-spacing:1px">PLAN 2026 · LANDKREIS ESSLINGEN</b><h2>Wofür planen die Kommunen Geld ein?</h2>${data.length} Kommunen · ${ids.length} Produktgruppen</div>
+ #hh100 [hidden]{display:none!important}
+ #hh100 #hhResult .rowH{padding:14px 0;border-bottom:1px solid #d6e8e1}
+ #hh100 #hhResult .rowH details{margin:8px 0}
+ </style><div class="heroH"><div><b style="font-size:12px;letter-spacing:1px">PLAN 2025 / 2026 · LANDKREIS ESSLINGEN</b><h2>Wofür planen die Kommunen Geld ein?</h2>${data.length} Kommunen · ${ids.length} Produktgruppen</div>
  <svg viewBox="0 0 260 128" aria-hidden="true">
  <circle cx="185" cy="50" r="42" fill="#ffd38a"/>
  <path d="M0 112Q68 28 146 80L260 48V122H0" fill="#418879"/>
@@ -65,6 +68,8 @@ function startBudget(data,standalone=false){
  <circle cx="209" cy="91" r="32"/><circle cx="209" cy="91" r="26" fill="#ffdb8d"/></g>
  <text x="209" y="104" text-anchor="middle" fill="#945819" style="font:700 39px Georgia">€</text></svg></div>
  <button id="hhCompare" aria-pressed="true">Ortsvergleich</button><button id="hhProfile" aria-pressed="false">Kommunalprofil</button>
+ <button id="hhTrend">Entwicklung</button><button id="hhAlerts">Auffälligkeiten</button>
+ <div class="gridH" id="hhExtra" hidden><label>Ansicht<select id="hhScope"><option value="towns">Ortsvergleich</option><option value="city">Kommunalprofil</option></select></label><label>Planjahr<select id="hhYear"><option value="both">2025 und 2026</option><option>2025</option><option>2026</option></select></label><label>Sortierung nach<select id="hhRank"><option value="euros">Veränderung in Euro</option><option value="rate">Veränderung in Prozent</option><option value="median">Abstand zum Median</option></select></label></div>
  <div class="gridH"><label id="hhTopicLabel">Aufgabenbereich<select id="hhTopic">${Object.entries(groups).map(([g,list])=>'<optgroup label="'+g+'">'+opts(list.filter(n=>ids.includes(n)),n=>topics[n]+' · '+n)+'</optgroup>').join('')}</select></label><label id="hhCityLabel" hidden>Kommune<select id="hhCity">${opts(data.map((_,i)=>i),i=>data[i].name)}</select></label><label>Kennzahl<select id="hhMetric">${opts(measures.map((_,i)=>i),i=>measures[i])}</select></label></div>
  <div id="hhGroup" class="gridH"><label>Vergleichsgruppe<select id="hhMode"><option value="all">Alle verfügbaren Kommunen</option><option value="peer">Ähnliche Größe (±40 %)</option><option value="own">Eigene Auswahl</option></select></label><label id="hhBaseBox" hidden>Referenzkommune<select id="hhBase">${opts(data.map((_,i)=>i),i=>data[i].name+' · '+data[i].pop.toLocaleString('de-DE')+' EW')}</select></label></div>
  <details id="hhFilter"><summary id="hhCount"></summary><div class="gridH">${data.map(d=>'<label><input type="checkbox" checked> '+d.name+'</label>').join('')}</div><button id="hhAll">Alle auswählen</button></details>
@@ -75,14 +80,74 @@ function startBudget(data,standalone=false){
  root.insertAdjacentHTML('beforeend','<details><summary>▸ Haushaltsquellen der 33 berücksichtigten Kommunen · Recherche vom 16.12.2026</summary>'+directory.map(([t,u,l])=>'<p><a rel="noopener noreferrer" target="_blank" href="'+u+'">'+t+' ↗</a>'+l+(covered.has(t)?' · '+covered.get(t)+' Produktgruppen'+(data.find(d=>d.name===t).scan?' · Scan, Teilauswertung':''):['Neckartailfingen','Oberboihingen','Owen','Plochingen'].includes(t)?' · Scan, Tabellen noch nicht verlässlich lesbar':' · vollständige Plantabelle offen')+'</p>').join('')+'</details><p><small>Einwohner am 31.12.2025 laut <a target="_blank" rel="noopener noreferrer" href="https://de.wikipedia.org/wiki/Landkreis_Esslingen#Gemeinden">Gemeindetabellen zum Landkreis Esslingen</a> nach der Bevölkerungsfortschreibung des Landes.</small></p>')
  const amount=(n,m)=>m===5?n.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' €/EW':m?euro(n):pct(n)
  const checks=[...root.querySelectorAll('input')]
+ let trend=''
+ const term=k=>({'3650':'Kita','2110':'Schule','1260':'Feuerwehr','5410':'Straße','6120':'Kredit','6110':'Steuer','5550':'Wald','5530':'Friedhof','5610':'Klima','2720':'Bücherei','5110':'Bebauungsplan'})[k]||topics[k].split(/,| und | bzw\. /)[0]
+ function related(d,k){
+  return standalone?'':'<button type="button" data-place="'+d.id+'" data-topic="'+k+'">Vorgänge zu „'+term(k)+'“ suchen →</button>'
+ }
+ root.addEventListener('click',e=>{
+  const b=e.target.closest('[data-place]')
+  if(!b)return
+  by('caseTab').click();by('caseReset').click()
+  by('caseCity').value=data.find(d=>d.id===+b.dataset.place).name
+  by('caseQ').value=term(b.dataset.topic)
+  by('caseQ').dispatchEvent(new Event('input',{bubbles:true}))
+  by('caseQ').scrollIntoView({block:'center'})
+ })
+ const median18=a=>{a.sort((x,y)=>x-y);return (a[Math.floor(a.length/2)]+a[Math.floor((a.length-1)/2)])/2}
+ function compare18(sel,n,city){
+  const alert=trend==='hhAlerts',single=by('hhScope').value==='city'
+  const rows=[]
+  for(const d of single?[city]:sel)for(const [k,[x,y,p]] of Object.entries(d.both||{})){
+   if(!single&&k!==n)continue
+   const diff=y-x,rate=x?100*diff/x:null
+   const peers=data.map(o=>o.both?.[k]).filter(v=>v?.[0]>0).map(([a,b])=>100*(b-a)/a)
+   const median=peers.length>=3?median18(peers):null
+   rows.push({d,k,x,y,p,diff,rate,median,size:peers.length})
+  }
+  const year=alert?'both':by('hhYear').value
+  const rank=by('hhRank').value
+  const score=r=>rank==='euros'?r.diff:rank==='rate'?r.rate:r.rate==null||r.median==null?null:r.rate-r.median
+  const shown=alert?rows.filter(r=>score(r)!=null):rows
+  shown.sort((a,b)=>alert?Math.abs(score(b))-Math.abs(score(a)):year==='2025'?b.x-a.x:b.y-a.y)
+  const max=Math.max(1,...shown.flatMap(r=>year==='both'?[r.x,r.y]:[year==='2025'?r.x:r.y]))
+  const sign=v=>v>0?'+':''
+  const bar=(year,v)=>'<div class="lineH"><small>'+year+'</small><strong>'+euro(v)+'</strong></div><div class="trackH"><i style="width:'+100*v/max+'%;background:'+(year===2025?'#86b7aa':'#126e63')+'"></i></div>'
+  const link=(url,p,label)=>'<a target="_blank" rel="noopener noreferrer" href="'+url+'#page='+p+'">'+label+' · S. '+p+' ↗</a>'
+  const title=single?city.name:topics[n]+' · '+n
+  by('hhResult').innerHTML='<h3>'+title+'</h3><p>'+shown.length+' von '+(single?ids.length:sel.length)+' '+(single?'Produktgruppen':'Kommunen')+' mit auswertbaren Werten</p>'+
+   (alert?'<p>Größte Ausschläge zuerst, in beide Richtungen. Der Median berücksichtigt alle erfassten Kommunen mit positivem Ausgangswert je Produktgruppe, mindestens drei. Bei einem Ausgangswert von 0 entfällt der Prozentvergleich.</p>':'')+
+   (shown.length?'<div class="panelH">'+shown.map(({d,k,x,y,p,diff,rate,median,size})=>{
+    const alt=d.original25?.values[k]
+    const pp=median!=null&&rate!=null?rate-median:null
+    return '<div class="rowH"><div class="lineH"><b>'+(single?topics[k]+' · '+k:d.name)+'</b><strong>'+(year==='both'?sign(diff)+euro(diff)+(rate==null?' · Basis 0':' · '+sign(rate)+pct(rate)):'')+'</strong></div>'+
+     (year!=='2026'?bar(2025,x):'')+(year!=='2025'?bar(2026,y):'')+
+     (alert&&pp!=null?'<p>Median '+pct(median)+' ('+size+' Kommunen) · Abstand '+sign(pp)+pp.toLocaleString('de-DE',{maximumFractionDigits:2})+' Prozentpunkte</p>':'')+
+     '<small>'+d.status+'</small>'+(alt&&alt[0]!==x?'<p class="warnH">Abweichende Fassung 2025 · '+euro(alt[0])+' statt '+euro(x)+' im Vorjahresansatz.</p>':'')+
+     '<details><summary>Quellen und Vorgänge</summary>'+link(d.url,p,'Plan 2026 mit Vorjahresansatz')+
+     (alt?'<p>'+link(d.original25.url,alt[1],d.id===28?'Entwurf 2025':'Planunterlage 2025')+' · '+euro(alt[0])+'</p>':'')+
+     '<p>'+related(d,k)+'</p></details></div>'
+   }).join('')+'</div>':'<p>Für diese Auswahl fehlen vergleichbare Planwerte.</p>')
+ }
+ for(const id of ['hhTrend','hhAlerts'])by(id).onclick=()=>{trend=id;draw()}
+
+ const warning=root.querySelector('.warnH'),normal=warning.textContent
  function draw(){
   const m=+by('hhMetric').value,city=data[+by('hhCity').value],n=by('hhTopic').value,mode=by('hhMode').value,base=data[+by('hhBase').value]
   const sel=data.filter((d,i)=>mode==='all'||(mode==='own'?checks[i].checked:Math.abs(d.pop-base.pop)<=base.pop*.4))
+  if(trend)profile=by('hhScope').value==='city'
+  by('hhMetric').parentElement.hidden=!!trend
+  by('hhExtra').hidden=!trend
+  by('hhYear').parentElement.hidden=trend==='hhAlerts'
+  by('hhRank').parentElement.hidden=trend!=='hhAlerts'
+  for(const id of ['hhTrend','hhAlerts'])by(id).setAttribute('aria-pressed',String(trend===id))
+  warning.textContent=trend?data.filter(d=>d.both).length+' Kommunen · '+data.reduce((n,d)=>n+Object.keys(d.both||{}).length,0)+' Wertepaare insgesamt. Ordentlicher Aufwand · Ansatz 2025 und Ansatz 2026 aus dem Plan 2026. Teilweise Entwürfe. Keine Ist-Ausgaben. Separate Planunterlagen 2025 dienen zum Abgleich. Fehlende Werte zählen nicht als 0.':normal
   by('hhGroup').hidden=profile;by('hhBaseBox').hidden=mode!=='peer'
   by('hhFilter').hidden=profile||mode!=='own' 
   by('hhCount').textContent='▸ Kommunen auswählen · '+sel.length+' von '+data.length
-  by('hhCompare').setAttribute('aria-pressed',String(!profile));by('hhProfile').setAttribute('aria-pressed',String(profile))
+  by('hhCompare').setAttribute('aria-pressed',String(!trend&&!profile));by('hhProfile').setAttribute('aria-pressed',String(!trend&&profile))
   by('hhTopicLabel').hidden=profile;by('hhCityLabel').hidden=!profile
+  if(trend)return compare18(sel,n,city)
   const all=(profile?ids.filter(t=>city.values[t]).map(t=>[city,t]):sel.map(d=>[d,n]))
   const missing=all.filter(([d,t])=>!d.values[t]).map(([d,t])=>profile?topics[t]:d.name)
   const rows=all.filter(([d,t])=>d.values[t]).map(([d,t])=>{
@@ -96,11 +161,11 @@ function startBudget(data,standalone=false){
    '<p><b>'+count+' von '+sel.length+' ausgewählten Kommunen mit Wert</b> · '+topics[n]+'</p>'+
    (count>1?'<div class="gridH"><div class="panelH">Durchschnitt<br><strong>'+amount(avg,m)+'</strong></div><div class="panelH">Median<br><strong>'+amount(median,m)+'</strong></div></div><small>Jede Kommune mit Wert zählt einmal. Kein Kreisdurchschnitt. '+(mode==='peer'?'Die Referenzkommune zählt bei vorhandenem Wert mit.':'')+'</small>':'<small>Für einen Vergleich sind mindestens zwei Werte nötig.</small>')
   by('hhResult').innerHTML=stats+'<br><small>'+notes[m]+'</small>'+(profile?'<p><b>'+city.name+'</b> · Gesamtaufwand '+euro(city.total)+' · '+city.status+'</p>':'')+
-  '<div class="panelH">'+(rows.map(({d,t,p,v,y})=>`<details class="rowH"><summary><div class="lineH"><b>${profile?topics[t]:d.name}</b><strong>${amount(y,m)}</strong></div><div class="trackH"><i style="width:${100*Math.abs(y)/max}%;${y<0?'background:#ce922e':''}"></i></div><div class="lineH"><small>${profile?'Produktgruppe '+t:d.status} · ${m===1?pct(v[0]):euro(v[1])+' Aufwand'}</small><small>Details & Quelle ▾</small></div></summary><div class="innerH">${v.map((q,i)=>'<div class="lineH">'+measures[i]+'<strong>'+amount(q,i)+'</strong></div>').join('')}<div class="lineH">Einwohner 2025<strong>${d.pop.toLocaleString("de-DE")}</strong></div><div class="lineH">Gesamtaufwand der Kommune<strong>${euro(d.total)}</strong></div>${!profile&&count>1?'<div class="lineH">Differenz zum Durchschnitt<strong>'+(m?amount(y-avg,m):((y-avg).toLocaleString('de-DE',{maximumFractionDigits:2})+' Prozentpunkte'))+'</strong></div>':''}<div>Plan ausgelesen am ${d.stamp}</div>${link(d.url+'#page='+p,'Produkt '+t+' · PDF S. '+p)}${link(d.url+'#page='+d.page,'Satzung S. '+d.page)}${d.extra?link(d.extra,'Nachtrag (separat)'):''}</div></details>`).join('')||(all.length?'Keine geprüften Werte.':'Bitte mindestens eine Kommune auswählen.'))+'</div>'+(missing.length?'<p>Keine gesicherte Summe für '+missing.join(', ')+'.</p>':'')
+  '<div class="panelH">'+(rows.map(({d,t,p,v,y})=>`<details class="rowH"><summary><div class="lineH"><b>${profile?topics[t]:d.name}</b><strong>${amount(y,m)}</strong></div><div class="trackH"><i style="width:${100*Math.abs(y)/max}%;${y<0?'background:#ce922e':''}"></i></div><div class="lineH"><small>${profile?'Produktgruppe '+t:d.status} · ${m===1?pct(v[0]):euro(v[1])+' Aufwand'}</small><small>Details & Quelle ▾</small></div></summary><div class="innerH">${v.map((q,i)=>'<div class="lineH">'+measures[i]+'<strong>'+amount(q,i)+'</strong></div>').join('')}<div class="lineH">Einwohner 2025<strong>${d.pop.toLocaleString("de-DE")}</strong></div><div class="lineH">Gesamtaufwand der Kommune<strong>${euro(d.total)}</strong></div>${!profile&&count>1?'<div class="lineH">Differenz zum Durchschnitt<strong>'+(m?amount(y-avg,m):((y-avg).toLocaleString('de-DE',{maximumFractionDigits:2})+' Prozentpunkte'))+'</strong></div>':''}<div>Plan ausgelesen am ${d.stamp}</div>${link(d.url+'#page='+p,'Produkt '+t+' · PDF S. '+p)}${link(d.url+'#page='+d.page,'Satzung S. '+d.page)}${d.extra?link(d.extra,'Nachtrag (separat)'):''}${related(d,t)}</div></details>`).join('')||(all.length?'Keine geprüften Werte.':'Bitte mindestens eine Kommune auswählen.'))+'</div>'+(missing.length?'<p>Keine gesicherte Summe für '+missing.join(', ')+'.</p>':'')
  }
  root.onchange=draw
  by('hhAll').onclick=()=>{checks.forEach(c=>c.checked=true);draw()}
- by('hhCompare').onclick=()=>{profile=false;draw()}
- by('hhProfile').onclick=()=>{if(by('hhMode').value==='peer')by('hhCity').value=by('hhBase').value;profile=true;draw()}
+ by('hhCompare').onclick=()=>{trend='';profile=false;draw()}
+ by('hhProfile').onclick=()=>{trend='';if(by('hhMode').value==='peer')by('hhCity').value=by('hhBase').value;profile=true;draw()}
  draw()
 }

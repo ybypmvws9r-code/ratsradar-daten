@@ -14,7 +14,7 @@ function startAsk({rows,date},data,authors,snapshot,county,ready,ft,councils,bud
    for(const t of el('tabs').children)t.setAttribute('aria-pressed',String(t===tab))
   }
  })
- root.innerHTML=`<header><div class="askHero"><div><small>LANDKREIS ESSLINGEN · 1.7</small>
+ root.innerHTML=`<header><div class="askHero"><div><small>LANDKREIS ESSLINGEN · 1.8</small>
  <h1>Frag RatsRadar</h1><p>${towns.length} Kommunen · ${data.length.toLocaleString("de-DE")} Einträge · ${snapshot.docs.toLocaleString("de-DE")} PDFs ab 2026</p></div>
  <svg viewBox="0 0 280 128" aria-hidden="true">
  <circle cx="221" cy="58" r="44" fill="#ffd37e"/>
