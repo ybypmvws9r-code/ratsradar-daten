@@ -171,10 +171,12 @@ function startBudget(data,standalone=false){
    const median=peers.length>=3?median18(peers):null
    rows.push({d,k,x,y,p,diff,rate,median,size:peers.length,old,from,to,values,a,b,selected})
   }
-  const rank=by('hhRank').value
+  const alphabetical=trend&&!single
+  const rank=single?by('hhRank').value:'euros'
   const score=r=>rank==='euros'?r.diff:rank==='rate'?r.rate:r.rate==null||r.median==null?null:r.rate-r.median
   const shown=alert?rows.filter(r=>score(r)!=null):rows
-  shown.sort((a,b)=>alert?Math.abs(score(b))-Math.abs(score(a)):(b.selected??b.b)-(a.selected??a.b))
+  if(alphabetical) shown.sort((a,b)=>a.d.name.localeCompare(b.d.name,'de'))
+  else shown.sort((a,b)=>alert?Math.abs(score(b))-Math.abs(score(a)):(b.selected??b.b)-(a.selected??a.b))
   const max=Math.max(1,...shown.flatMap(r=>year==='both'?[r.a,r.b]:[r.selected??r.b]))
   const sign=v=>v>0?'+':''
   const bar=(year,v)=>'<div class="lineH"><small>'+year+'</small><strong>'+euro(v)+'</strong></div><div class="trackH"><i style="width:'+100*v/max+'%;background:'+(year===2025?'#86b7aa':'#126e63')+'"></i></div>'
@@ -182,8 +184,8 @@ function startBudget(data,standalone=false){
   const title=(single?city.name:topics[n]+' · '+n)+(alert?' · '+pair.join(' → '):Number(year)?' · '+year:'')
   const sorted=shown.map(r=>r.selected).filter(Number.isFinite).sort((a,b)=>a-b)
   const stats=!single&&sorted.length>1?'<div class="gridH"><div class="panelH">Durchschnitt<br><strong>'+euro(Math.round(sorted.reduce((a,b)=>a+b,0)/sorted.length))+'</strong></div><div class="panelH">Median<br><strong>'+euro(median18(sorted))+'</strong></div></div>':''
-  by('hhResult').innerHTML='<h3>'+title+'</h3><p>'+shown.length+' von '+(single?ids.length:sel.length)+' '+(single?'Produktgruppen':'Kommunen')+' mit auswertbaren Werten</p>'+
-   stats+(alert?'<p>Größte Ausschläge zuerst, in beide Richtungen. Der Median berücksichtigt alle erfassten Kommunen mit positivem Ausgangswert je Produktgruppe, mindestens drei. Bei einem Ausgangswert von 0 entfällt der Prozentvergleich.</p>':'')+
+  by('hhResult').innerHTML='<h3>'+title+'</h3><p>'+shown.length+' von '+(single?ids.length:sel.length)+' '+(single?'Produktgruppen':'Kommunen')+' mit auswertbaren Werten'+(alphabetical?' · Ortsnamen A–Z':'')+'</p>'+
+   stats+(alert?'<p>'+(single?'Größte Ausschläge zuerst, in beide Richtungen. ':'')+'Der Median berücksichtigt alle erfassten Kommunen mit positivem Ausgangswert je Produktgruppe, mindestens drei. Bei einem Ausgangswert von 0 entfällt der Prozentvergleich.</p>':'')+
    (shown.length?'<div class="hhCards">'+shown.map(({d,k,x,y,p,diff,rate,median,size,old,from,to,values,a,b,selected})=>{
     const alt=d.original25?.values[k],other=d.year24?.alternate?.values[k]
     const version=({13:'Entwurf 2024/25',31:'Einbringung 2025',28:'Entwurf 2025'})[d.id]||'Planunterlage '+d.year24?.source
@@ -230,7 +232,7 @@ function startBudget(data,standalone=false){
    other.value=last&&last!==planYear?last:planYear==='2026'?'2025':'2026'
   }
   other.parentElement.hidden=!alerts
-  by('hhRank').parentElement.hidden=!alerts
+  by('hhRank').parentElement.hidden=!alerts||by('hhScope').value!=='city'
   by('hhScope').parentElement.hidden=!trend
  }
  const warning=root.querySelector('.warnH'),normal=warning.textContent
