@@ -143,14 +143,22 @@ function startCalendar(meetings,sources,data,budgets,labels,authors){
    const named=same.find(d=>authors.get(d)?.names?.length&&['Titel','Dokumenttyp'].includes(authors.get(d).evidence)&&/antrag/i.test(d[1]+' '+d[3]))
    if(named)motions.push('Antrag ('+esc(list.format(authors.get(named).names))+') · '+jump(r))
    else if(/fraktionsantrag|antrag (der|von|des) .*fraktion/i.test(r.t))motions.push('Ein Fraktionsantrag ist unter '+jump(r)+' aufgeführt.')
-   const prior=all.find(p=>p.c===c&&p.day<m.day&&p.items?.some(y=>r.ref&&y[5]===r.ref))
-   if(prior)previous.push('Die Vorlage zu '+jump(r)+' stand bereits am '+link(prior.url,fmt(prior.day))+' auf der Tagesordnung ('+esc(prior.body)+').')
+   const history=prior(c,m,r.x)
+   if(history.length)previous.push({r,history})
    if(r.tag&&similar.length<2){
     const hit=matches(r.t,c,m.day).find(({r:d,score})=>score>=.41&&topics.find(([re])=>re.test(d[3]))?.[1]===r.tag)
     if(hit&&!similar.some(s=>s.includes(esc(hit.r[0]))))similar.push('Zu '+jump(r)+' gibt es einen ähnlichen Eintrag aus '+link(hit.r[5],hit.r[0]+' vom '+fmt(hit.r[8]))+'.')
    }
   }
-  sections.push(...motions.slice(0,2),...previous.slice(0,2),...similar)
+  if(previous.length){
+   const refs=arr=>arr.map(({r})=>jump(r)).join(', ')
+   sections.push('Frühere Termine zur selben Vorlage · '+refs(previous))
+   const recommended=previous.filter(p=>p.history.some(t=>t.info[3]==='vorberatend'&&t.info[4]))
+   if(recommended.length)sections.push('Vorberatung mit Ergebnis · '+refs(recommended))
+   const disputed=previous.filter(p=>p.history.some(t=>against(t.info[4])))
+   if(disputed.length)sections.push('Gegenstimmen dokumentiert · '+refs(disputed))
+  }
+  sections.push(...motions.slice(0,2),...similar)
   const outcomes=new Map()
   for(const r of rows)if(r.fact){
    const key=r.fact.recommend?'Empfehlung an den Gemeinderat':'Beratungsergebnis'
@@ -184,6 +192,71 @@ function startCalendar(meetings,sources,data,budgets,labels,authors){
   if(m.day<today)return 'Archiviert'
   return m.checked===today?'Aktuell':''
  }
+ function prior(c,m,x){
+  return (startCases.history?.(c,x)||[]).filter(t=>t.first<m.day&&t.first<today)
+ }
+ function bodyName(t){
+  return (t.city==='Nürtingen'&&({GR:'Gemeinderat',VA:'Verwaltungsausschuss',BA:'Bau-, Planungs- und Umweltausschuss'})[t.bodyCode])||t.bodyCode||t.ref
+ }
+ function against(v){
+  return /\b[1-9]\d*\s*(?:Gegenstimmen?|Nein[- ]?Stimmen?)\b/i.test(v||'')
+ }
+ function navigation(a,c,m,x){
+  function button(label,fn){
+   const b=document.createElement('button')
+   b.type='button';b.textContent=label;b.onclick=fn;a.append(b)
+  }
+  const steps=prior(c,m,x)
+  if(steps.length){
+   const box=document.createElement('details')
+   box.className='rrBrief'
+   box.innerHTML='<summary>Frühere Termine zur Vorlage · '+steps.length+(steps.some(t=>against(t.info[4]))?' · Gegenstimmen dokumentiert':'')+'</summary>'
+   for(const t of steps){
+    const p=document.createElement('p'),vote=t.info[4],body=bodyName(t)
+    const role=t.info[3]==='vorberatend'?'Vorberatung':t.info[3]==='beschließend'?'Beschlussfassung':t.info[3]
+    p.innerHTML=link(t.url,fmt(t.first)+' · '+body+(t.nr&&t.bodyCode?' · TOP '+t.nr:''))+'<br>'+esc([role,vote||'Auf der Tagesordnung · Ergebnis offen'].filter(Boolean).join(' · '))
+    if(t.session?.protocol)p.innerHTML+=' · '+link(t.session.protocol,'Protokoll')
+    const seats=startCases.councils?.[c]?.a?.[body]
+    if(seats&&Object.keys(seats).length){
+     const line=document.createElement('small')
+     line.textContent='Aktuelle Zuordnung laut Mandatsradar · '+Object.entries(seats).map(([k,n])=>k+' '+n).join(' · ')+' (keine Abstimmungsliste)'
+     p.append(document.createElement('br'),line)
+     const md=document.createElement('button')
+     md.type='button';md.textContent='Zum Mandatsradar'
+     md.onclick=()=>{
+      el('mdTab').click();el('mdPlace').click();el('mdCity').value=c;el('mdNow').click()
+      el('mdCity').dispatchEvent(new Event('change',{bubbles:true}))
+      const target=[...el('mdContent').querySelectorAll('.pair')].find(row=>row.querySelector('span')?.textContent===body)
+      ;(target||el('mdContent')).scrollIntoView({block:'center'})
+     }
+     p.append(md)
+    }
+    box.append(p)
+   }
+   a.append(box)
+   button('Im Vorgangsradar ansehen',()=>startCases.show(c,x,m))
+  }
+  const k=code(x[1]),i=budgets.findIndex(b=>b.name===c)
+  if(k&&Number.isFinite(budgets[i]?.values[k]?.[0])&&el('hhTopic')?.querySelector('option[value="'+k+'"]')){
+   button('Zum Haushaltsvergleich · '+k,()=>{
+    el('hhTab').click();el('hhCompare').click()
+    el('hhMode').value='all';el('hhTopic').value=k;el('hhAll').click()
+    const row=[...el('hhResult').querySelectorAll('.rowH')].find(r=>r.querySelector('b')?.textContent===c)
+    if(row){row.open=true;row.scrollIntoView({block:'center'})}
+   })
+  }
+ }
+ startCalendar.back=(li,t)=>{
+  const m=all.find(p=>p.c===t.city&&p.day===t.first&&(p.url===t.url||p.protocol&&p.protocol===t.url||p.items?.some(x=>x[3]===t.url&&x[1]===t.title)))
+  if(!m)return
+  const b=document.createElement('button')
+  b.textContent='Im Sitzungsradar öffnen';b.type='button'
+  b.onclick=()=>{go(m);requestAnimationFrame(()=>{
+   const i=m.items?.findIndex(x=>String(x[0])===t.nr||x[1]===t.title)
+   if(i>=0)el('sessionView').querySelectorAll('.rrMeeting[open] article')[i+1]?.scrollIntoView({block:'center'})
+  })}
+  li.append(' · ',b)
+ }
  function one(m,c,view){
   const status=meetingStatus(m)
   const items=m.items||[],n=items.filter(x=>finance.test(x[1])).length
@@ -192,11 +265,13 @@ function startCalendar(meetings,sources,data,budgets,labels,authors){
   <p>${link(m.url,m.overview?'Zur Sitzungsübersicht':'Zur Sitzung und den Unterlagen')}${m.protocol?' · '+link(m.protocol,'Öffentliches Protokoll'):''} <span class="rrMeetingStatus" style="font-size:13px!important;font-weight:400!important;line-height:1.45;color:${m.fetchFailed||m.stale&&m.day>=today?'#864600':'#486361'}">· ${status?status+' · ':''}Stand ${fmt(m.checked)}</span></p>
   <p>${items.length?items.length+' Punkte inkl. Unterpunkten · '+n+' mit Finanzhinweis · '+items.filter(x=>x[2]).length+' mit Unterlagen':m.overview?'Im Kalender angekündigt. Noch keine Tagesordnung verlinkt.':m.items?'Keine öffentlichen Punkte erfasst.':'Tagesordnung nicht ausgelesen. Bitte in der Quelle prüfen.'}</p></article>`
   if(items.length)compact(m,c,view)
-  for(const [nr,title,file,u,added,ref] of items){
+  for(const x of items){
+   const [nr,title,file,u,added,ref]=x
    const a=document.createElement('article')
    a.innerHTML=`<small>TOP ${esc(nr)} ${esc(ref)} ${added?' · Ergänzt oder geändert · erkannt '+fmt(added):''}</small><h3>${esc(title)}</h3>
    ${finance.test(title)?'<span>Finanzhinweis</span>':''} ${m.facts?.[nr]?'<span>'+esc((m.facts[nr].recommend?'Empfehlung · ':'')+m.facts[nr].vote)+'</span>':/beschluss|vergabe|genehmigung/i.test(title)?'<span>Entscheidung prüfen</span>':''}
    ${link(u,file?'Vorlage und Unterlagen':'Zum Tagesordnungspunkt')}${plan(title,c)}${compare(title,c,m.day)}`
+   navigation(a,c,m,x)
    view.append(a)
   }
  }

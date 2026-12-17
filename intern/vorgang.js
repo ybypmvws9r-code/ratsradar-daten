@@ -162,19 +162,20 @@ function startCases(rows,data,authors,meetings){
    const ol=add(d,'ol')
    for(const t of r.timeline){
     const li=add(ol,'li'),[uid,no,date,role,vote,excerpt,url]=t.info
-    const body=t.city==='Nürtingen'&&({GR:'Gemeinderat',VA:'Verwaltungsausschuss',BA:'Bauausschuss'})[t.bodyCode]
+    const body=t.session?.body||(t.city==='Nürtingen'&&({GR:'Gemeinderat',VA:'Verwaltungsausschuss',BA:'Bau-, Planungs- und Umweltausschuss'})[t.bodyCode])
     add(li,'b',[fmt(t.first),body||'',t.ref].filter(Boolean).join(' · '))
     if(t.title!==r.title)add(li,'p',t.title)
     add(li,'p',[role==='vorberatend'?'Vorberatung':role==='beschließend'?'Beschlussfassung':role,vote||'Ergebnis nicht ausgewertet'].filter(Boolean).join(' · '))
     if(excerpt&&excerpt!==vote)add(li,'p',excerpt.startsWith(vote)?excerpt.slice(vote.length).trim():excerpt)
     source(li,t.url,'Zur Sitzung')
+    startCalendar.back?.(li,t)
     if(url){li.append(' · ');source(li,url,'Vorlage')}
    }
    return
   }
   if(r.stage===4){
    const code=(r.ref||'').split(' · ').at(-1)
-   const body=r.city==='Nürtingen'?({GR:'Gemeinderat',VA:'Verwaltungsausschuss',BA:'Bauausschuss'}[code]||''):''
+   const body=r.city==='Nürtingen'?({GR:'Gemeinderat',VA:'Verwaltungsausschuss',BA:'Bau-, Planungs- und Umweltausschuss'}[code]||''):''
    add(box,'small',[r.city,fmt(r.first)||r.period,body,r.ref].filter(Boolean).join(' · '))
    add(box,'h3',r.title)
    add(box,'span',r.scope,'caseBadge caseLevel1')
@@ -207,6 +208,7 @@ function startCases(rows,data,authors,meetings){
     const step=add(flow,'li');add(step,'b',[fmt(day),g].filter(Boolean).join(' · '))
     if(vote)add(step,'p',vote)
     source(step,u,'Zur Beratung')
+    startCalendar.back?.(step,{city:r.city,url:u,first:day,title:r.title})
    }
    const final=add(flow,'li')
    add(final,'b',[r.state,r.date].filter(Boolean).join(' · '))
@@ -218,7 +220,62 @@ function startCases(rows,data,authors,meetings){
   }
  }
  let records,limit=15
+ // Shared index for the calendar and the case view. Never join on topic words.
+ let history
+ function indexHistory(){
+  const groups=new Map()
+  function key(city,ref,title){
+   const id=String(ref||'').trim()
+   if(/^\d{10,22}$/.test(id))return JSON.stringify([city,id])
+   if(/^(?:Vorlage )?(?:\d{1,5}\/20\d\d|20\d\d\/\d{1,5})$/.test(id))return JSON.stringify([city,id,title])
+   if(/^[A-Z]{1,6}[ /-]\d{1,6}\/20\d\d$/i.test(id))return JSON.stringify([city,id])
+  }
+  function put(k,t){
+   if(!k)return
+   if(!groups.has(k))groups.set(k,[])
+   const a=groups.get(k)
+   const prev=a.find(p=>p.first===t.first&&p.url===t.url&&String(p.nr||'').replace(/[.]$/,'')===String(t.nr||'').replace(/[.]$/,''))
+   if(!prev)a.push(t)
+   else if(t.session){
+    prev.session=t.session
+    prev.bodyCode=t.bodyCode
+    if(!prev.info[4]&&t.info[4])prev.info.splice(3,2,...t.info.slice(3,5))
+   }
+  }
+  for(const r of catalog())for(const t of r.timeline||[]){
+   const nr=(/TOP ([^ ·]+)/.exec(t.ref)||[])[1]
+   put(key(t.city,t.info[0]||t.ref.split(' · ').at(-1),t.title),{...t,nr,info:[...t.info]})
+  }
+  for(const [city,v] of Object.entries(meetings)){
+   for(const m of v.sessions||[])for(const [nr,title,,link,,id] of m.items||[]){
+    const fact=m.facts?.[nr]
+    const info=[id,'','',fact?.recommend?'vorberatend':'',fact?.vote||'','','']
+    put(key(city,id,title),{city,title,first:m.day,url:m.url,ref:'TOP '+nr,nr:String(nr),bodyCode:m.body,info,session:m})
+   }
+  }
+  for(const a of groups.values())a.sort((x,y)=>x.first.localeCompare(y.first))
+  return (city,x)=>groups.get(key(city,x[5],x[1]))||[]
+ }
+ function catalog(){return records??=rrCases(rows,data,authors,meetings)}
+ startCases.history=(city,x)=>(history??=indexHistory())(city,x)
+ startCases.show=(city,x,m)=>{
+  const timeline=startCases.history(city,x).filter(t=>t.first<m.day||t.first===m.day&&t.url===m.url)
+  if(!timeline.length)return
+  tab.click()
+  el('caseReset').click()
+  el('caseCity').value=city
+  q.value=x[1]
+  list.replaceChildren()
+  stages.hidden=true
+  more.hidden=true
+  el('caseCount').textContent='Einzelansicht bis '+fmt(m.day)+' · Filter ändern oder zurücksetzen für die Suche'
+  card({...timeline.at(-1),info:timeline.find(t=>t.info[1])?.info||timeline.at(-1).info,timeline,state:'Beratungsverlauf',stage:2})
+  list.querySelector('details').open=true
+  list.scrollIntoView({block:'start'})
+ }
+
  function draw(){
+  stages.hidden=false
   const terms=rrNorm(q.value.trim()).split(/\s+/).filter(Boolean)
   const showAgenda=terms.length>0&&!el('caseParty').value&&!el('caseState').value
   stages.lastElementChild.hidden=!showAgenda
@@ -238,7 +295,7 @@ function startCases(rows,data,authors,meetings){
  }
  function resetLimit(){limit=15;draw()}
  function init(){
-  records=rrCases(rows,data,authors,meetings)
+  catalog()
   rrStages.forEach((text,i)=>{
    const button=add(stages,'button',text)
    button.type='button';add(button,'span')
