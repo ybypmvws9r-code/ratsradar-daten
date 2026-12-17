@@ -389,7 +389,7 @@ function startCalendar(meetings,sources,data,budgets,labels,authors){
  const match=(v,words)=>words.every(w=>normal(v).includes(normal(w)))
  const council=panel('mdContent','Sitzungen dieser Kommune',()=>all.filter(m=>m.c===val('mdCity')).map(m=>({m})))
  const motions=panel('frNote','Antragshinweise in Tagesordnungen',()=>flat.filter(({m,x})=>(!val('frCity')||m.c===val('frCity'))&&(!+val('frYear')||m.day.startsWith(val('frYear')))&&/\bantrag\b|fraktionsantrag|haushaltsantrag/i.test(x[1])),true)
- const budget=panel('hhResult','Beratungen mit Haushaltsbezug',()=>flat.filter(({m,x})=>el('hhTopicLabel').hidden?m.c===budgets[+val('hhCity')]?.name&&(finance.test(x[1])||code(x[1])):code(x[1])===val('hhTopic')))
+ const budget=panel('hhResult','Beratungen mit Haushaltsbezug',()=>flat.filter(({m,x})=>el('hhTopicLabel').hidden?m.c===el('hhCity')?.selectedOptions[0]?.text&&(finance.test(x[1])||code(x[1])):code(x[1])===val('hhTopic')))
  const search=panel('count','Passende öffentliche Tagesordnungspunkte',()=>{
   const words=val('q').trim().split(/\s+/).filter(Boolean)
   if(val('kind')||val('actor')||val('scope')||val('certainty'))return []
