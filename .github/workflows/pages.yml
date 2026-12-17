@@ -168,7 +168,10 @@ jobs:
         if: vars.RATSRADAR_INTERN == '1'
         env:
           RATSRADAR_KEY: ${{ secrets.RATSRADAR_KEY }}
-        run: python ../intern/archive15.py publish
+          RR_STAMP: ${{ hashFiles('intern/privacy.py','intern/exclude.txt','intern/archive15.py') }}
+        run: |
+          python ../intern/archive_guard.py publish
+          python ../intern/archive15.py publish
       - id: meetings
         name: Öffentliche Termine und Tagesordnungen abgleichen
         if: vars.RATSRADAR_INTERN == '1' && (github.event_name == 'schedule' || inputs.refresh)
