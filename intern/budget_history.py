@@ -12,7 +12,7 @@ sites=dict(zip(towns,('aichwald altbach altdorf-es altenriet bempflingen beuren 
 excluded=(ROOT/'exclude.txt').read_text()
 def safe(u):
  p=urlsplit(u)
- return p.scheme=='https' and p.hostname and p.hostname.endswith('.de') and not p.username and not p.port and not re.search(r"""[\s"'<>]""",u) and u not in excluded
+ return p.scheme=='https' and p.hostname and (p.hostname.endswith('.de') or p.hostname=='filderstadt.gremien.info') and not p.username and not p.port and not re.search(r"""[\s"'<>]""",u) and u not in excluded
 def get(u,pdf=False):
  if not safe(u):return b''
  r=subprocess.run(['curl','-fsSL','--proto','=https','--max-redirs','4','--max-time','40' if pdf else '10','--max-filesize','95000000' if pdf else '4000000',u],capture_output=True)
@@ -37,7 +37,7 @@ def website(city):
    host=urlsplit(link).hostname
    if host!=domain and not host.endswith('.'+domain) and host!='daten2.verwaltungsportal.de':continue
    desc=unquote(link)+' '+label
-   if not re.search('haushalt|finanzen|finanzverwaltung|kaemmerei|kämmerei|doppelhaushalt',desc,re.I):continue
+   if not re.search('formulare-satzungen|haushalt|finanzen|finanzverwaltung|kaemmerei|kämmerei|doppelhaushalt',desc,re.I):continue
    if re.search(r'\.pdf\b|download|/get/documents',link,re.I):
     if re.search('202[2-6]|haushaltsplan',desc,re.I) and not re.search('nachtrag|rede|jahresabschluss|wirtschaftsplan des|verband',desc,re.I):docs[link]=label[:180]
    elif link not in todo and len(link)<400:
@@ -63,6 +63,8 @@ def indexes(tmp,public,ft):
  meta=json.loads((ft/'status.json').read_text())
  yield meta['year'],json.loads(gzip.decompress((ft/meta['records']).read_bytes()))
 
+EXTRA={'Filderstadt': ['https://filderstadt.gremien.info/api.php?document_type_id=14&document_relation_id=ni_2025-1-278%7Czt_0%7C1%7C20251124190729-0_zt_0_1.pdf&agenda_item_attachment_id=ni_2025-1-278%7Czt_0%7C1%7C20251124190729-0_zt_0_1.pdf&id=69&json=1&platform=web&system=ris', 'https://filderstadt.gremien.info/api.php?document_type_id=14&document_relation_id=ni_2023-1-253%7Czt_0%7C1%7C20231024093312-2_zt_0_1.pdf&agenda_item_attachment_id=ni_2023-1-253%7Czt_0%7C1%7C20231024093312-2_zt_0_1.pdf&id=69&json=1&platform=web&system=ris'], 'Leinfelden-Echterdingen': ['https://www.leinfelden-echterdingen.sitzung-online.de/wicket/resource/org.apache.wicket.Application/doc103585.pdf'], 'Kohlberg': ['https://www.kohlberg.de/fileadmin/Dateien/Webseite/Dateien/Formulare_und_Satzungen/Satzungen/ab_2026/26-03-16-Haushaltsplan_2026_-_Gemeinde_Kohlberg-r.pdf'], 'Köngen': ['https://www.koengen.de/fileadmin/Dateien/Website/Dateien/Haushaltsplan_und_Satzungen/Haushaltsplan_2025.pdf']}
+
 def sources(web,archives):
  candidates={}
  def include(city,u,title,origin):
@@ -72,6 +74,8 @@ def sources(web,archives):
   if origin=='Web' and re.search(r'20[012]\d',name) and not re.search('202[2-6]',name):return
   if origin=='Web' and re.search('stellungnahme|ferienkalender|beteiligungsbericht|antrag|jahresrechnung|rechenschaftsbericht|präsentation',name,re.I):return
   candidates.setdefault(u,(city,origin,title))
+ for c,docs in EXTRA.items():
+  for u in docs:include(c,u,'','RIS')
  for city,docs in web.items():
   for u,label in docs.items():include(city,u,label,'Web')
  for y,(refs,docs) in archives:
@@ -106,6 +110,9 @@ def extract(city,text):
  raw=re.search(r'(?:Haushaltsplan|Haushaltssatzung|Haushaltsjahr|Planjahr).{0,95}?(202[2-7])',cover,re.I)
  if not raw:return {}
  year=int(raw[1])
+ if city in ('Leinfelden-Echterdingen','Filderstadt'):
+  if not re.search(fr'{year}\s*/\s*{year+1}',cover):return {}
+  return special(city,text,year)
  if text.count('Nettoressourcenbedarf')<5:return {}
  seed=next((x for x in json.loads((ROOT/'budget.json').read_text()) if x['name']==city),{})
  profile=seed.get('id',1)
@@ -167,11 +174,17 @@ def special(city,text,year):
     page+='\n'+continuation
     source_page=n+1
   h=' '.join(page[:1450].split())
+  if city=='Filderstadt' and re.search(r'(?m)^\s*\d{4}[-.]\d',page[:520]):continue
   if 'Teilergebnishaushalt' not in h or re.search('Kostenstelle|Schlüsselprodukt',h):continue
   ids=set(re.findall(r'(?m)^\s*(\d{4})\s+[A-Za-zÄÜÖ]',page[:440]))&TOPICS.keys()
   if len(ids)!=1 or re.search(r'(?m)^\s*\d{5,}',page[:520]):continue
   k=ids.pop()
-  if city=='Plochingen' and 'Doppelhaushalt' in h and f'Ansatz Ansatz Ansatz Ergebnis {year-1} {year} {year+1}' in h:
+  start=1
+  if city=='Filderstadt' and f'Ansatz Ansatz Ansatz {year-1} {year} {year+1}' in h:
+   cols=3;start=0;years=[year-1,year,year+1]
+  elif city=='Leinfelden-Echterdingen' and 'Ergebnis Ansatz Ansatz Ansatz' in h and f'{year-2} {year-1} {year} {year+1}' in h:
+   cols=7;years=[year-1,year,year+1]
+  elif city=='Plochingen' and 'Doppelhaushalt' in h and f'Ansatz Ansatz Ansatz Ergebnis {year-1} {year} {year+1}' in h:
    cols=4;years=[year-1,year,year+1]
   elif city=='Oberboihingen' and f'vorl. Ansatz Ansatz Finanzplanung Ergebnis {year-1} {year}' in h:
    cols=6;years=[year-1,year]
@@ -188,7 +201,7 @@ def special(city,text,year):
    return re.findall(r'(?<!\S)-?\d[\d.]*(?:,\d+)?-?(?=\s|$)',lines[0])
   rows=[row(code) for code in (11,19,20)]
   if any(len(line)!=cols for line in rows):continue
-  for i,t in enumerate(years,1):
+  for i,t in enumerate(years,start):
    if t not in YEARS:continue
    cells=[r[i] for r in rows]
    if not all(re.fullmatch(r'-?(?:\d{1,3}(?:\.\d{3})*|\d+)(?:,00)?-?',a) for a in cells):continue
@@ -196,7 +209,35 @@ def special(city,text,year):
    if a<=0<=e and e+a==r:result.setdefault(t,{})[k]=[-a,source_page]
  return {y:v for y,v in result.items() if len(v)>=5}
 
+# The verified page mapping applies only to this scan, including the two
+# separately printed products for 3650. Each subtotal was visually checked.
+KOE_DIGEST='154dc50ced32b5c4b695e3f1400b4f536bc4b70c741dbd2fec987e4d09999b6e'
+KOE_ROWS={'1122':[(75,585100,625700)],'1126':[(80,338600,313200)],
+ '3160':[(84,196200,196200)],'1260':[(111,539000,535900)],
+ '3650':[(162,47600,45500),(166,6226300,6794300)],
+ '2720':[(182,281300,331600)],'5410':[(252,1129300,1150900)]}
+
+def koengen(path):
+ # Confirm row 190 in a fresh OCR pass. An incomplete group is never added.
+ verified={}
+ for k,parts in KOE_ROWS.items():
+  for page,prior,plan in parts:
+   for scale in (2700,2300,3000):
+    text=scan_text(path,page,scale)
+    lines=[line for line in text.splitlines() if re.match(r'^\W*190\D',line)]
+    if len(lines)!=1:continue
+    nums=re.findall(r'\d{1,3}(?:[.,]\d{3})+|\d+',lines[0])
+    clean=[int(re.sub(r'\D','',v)) for v in nums]
+    if any([prior,plan]==clean[i:i+2] for i in range(1,len(clean)-1)):
+     verified[page]=True
+     break
+ return {y:{k:[sum(part[j] for part in parts),parts[0][0]]
+            for k,parts in KOE_ROWS.items() if all(part[0] in verified for part in parts)}
+         for j,y in enumerate((2024,2025),1)}
+
 def ocr_values(path,city,seed):
+ if city=='Köngen' and hashlib.sha256(path.read_bytes()).hexdigest()==KOE_DIGEST:
+  return koengen(path)
  # Two readings, checked against the already reviewed plan and its product page.
  if not seed.get('scan') or hashlib.sha256(path.read_bytes()).hexdigest()!=seed['scan']:return {}
  def read(k,v,scale):
@@ -267,7 +308,7 @@ def process(candidates,folder,dest,local=False):
  output={}
  for city in towns:
   for doc in old.get(city,[]):
-   if safe(doc['url']):
+   if safe(doc['url']) or (not doc['url'] and re.fullmatch('[a-f0-9]{64}',doc.get('digest',''))):
     output.setdefault(city,[]).append(doc)
     for k,(v,p) in doc['values'].items():existing.setdefault((city,doc['year'],k),v)
  conflicts=set()
@@ -282,6 +323,27 @@ def process(candidates,folder,dest,local=False):
     existing[key]=v
     add[k]=[v,p]
    if add:output.setdefault(city,[]).append(dict(year=y,url=url,label=label,values=add))
+ # Filderstadt: the later double budget reports the previous year's appropriation.
+ # Preserve the older draft separately where the numbers differ.
+ if 'Filderstadt' in output:
+  docs=output['Filderstadt']
+  newer,older=EXTRA['Filderstadt']
+  for draft,_,url,city,label,years in parsed:
+   if url!=newer or city!='Filderstadt' or 2025 not in years:continue
+   previous=next((d for d in docs if d['year']==2025 and d['url']==older),None)
+   if not previous:continue
+   current=next((d for d in docs if d['year']==2025 and d['url']==newer),None)
+   if not current:
+    current=dict(year=2025,url=newer,label=label,values={})
+    docs.append(current)
+   for k,v in years[2025].items():
+    if k not in previous['values']:continue
+    old_value=previous['values'].pop(k)
+    current['values'][k]=v
+    if old_value[0]!=v[0]:
+     current.setdefault('alternate',dict(url=older,values={}))['values'][k]=old_value
+   if not previous['values']:docs.remove(previous)
+   if not current['values']:docs.remove(current)
  print(len(parsed),'Planquellen, abweichende Werte zur Prüfung:',len(conflicts))
  if conflicts:print('Abweichungen (Kommune, Jahr, Produktgruppe)',sorted(conflicts))
  if not local:
