@@ -93,6 +93,11 @@ async function request(url){
 css=Path(__file__).with_name('ratsradar.css').read_text(encoding='utf-8')
 s=s.replace('<nav>', '<style id="rr-theme">'+css+'</style><nav>',1)
 assert 'id="rr-theme"' in s
+from daily import stamp
+updated=stamp()
+if updated:
+ assert '</nav>' in s
+ s=s.replace('</nav>', '<small style="flex:1 0 100%;text-align:right;font-size:13px;font-weight:500">'+updated+'</small></nav>',1)
 before,after=s.split('__PACK__')
 with out.open('w') as stream:
  stream.write(before)

@@ -1,10 +1,14 @@
 name: RatsRadar
+run-name: ${{ github.event.schedule == '17 4 * * *' && 'RatsRadar · Morgenlauf 04:17' || github.event.schedule == '37 7 * * *' && 'RatsRadar · Ersatzlauf 07:37' || github.event_name == 'push' && 'RatsRadar · Oberfläche' || 'RatsRadar · Manuell' }}
 on:
   push:
     branches: [main]
-    paths: ['intern/calendar.js', 'intern/calendar_store.py', 'intern/calendar_sync.py', 'intern/calendars.json', 'intern/lock.py', 'intern/budget.js', 'intern/mandate.js', 'intern/ask.js', 'intern/decisions.py', 'intern/expand.py', 'intern/offline.py', 'intern/sources.js', 'intern/ratsradar.css']
+    paths: ['intern/daily.py', 'intern/calendar.js', 'intern/calendar_store.py', 'intern/calendar_sync.py', 'intern/calendars.json', 'intern/lock.py', 'intern/budget.js', 'intern/mandate.js', 'intern/ask.js', 'intern/decisions.py', 'intern/expand.py', 'intern/offline.py', 'intern/sources.js', 'intern/ratsradar.css']
   schedule:
-    - cron: '27 4 * * *'
+    - cron: '17 4 * * *'
+      timezone: Europe/Berlin
+    - cron: '37 7 * * *'
+      timezone: Europe/Berlin
   workflow_dispatch:
     inputs:
       ui_only:
@@ -65,8 +69,28 @@ jobs:
         env:
           RATSRADAR_KEY: ${{ secrets.RATSRADAR_KEY }}
           RATSRADAR_PASSWORD: ${{ secrets.RATSRADAR_PASSWORD }}
-  build:
+  daily:
     if: "!inputs.probe && !inputs.check_key && github.ref == 'refs/heads/main'"
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      run: ${{ steps.check.outputs.run }}
+      last: ${{ steps.check.outputs.last }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: intern/daily.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Heutige Veröffentlichung prüfen
+        id: check
+        run: python3 intern/daily.py
+  build:
+    needs: daily
+    if: needs.daily.outputs.run == 'true'
+    env:
+      RR_LAST: ${{ needs.daily.outputs.last }}
     defaults:
       run:
         working-directory: repo
@@ -74,7 +98,7 @@ jobs:
     permissions:
       contents: write
     outputs:
-      refresh: ${{ steps.refresh.outcome }}
+      incomplete: ${{ steps.refresh.outcome == 'failure' || steps.meetings.outcome == 'failure' || steps.councils.outcome == 'failure' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -115,7 +139,8 @@ jobs:
         env:
           RATSRADAR_KEY: ${{ secrets.RATSRADAR_KEY }}
         run: python ../intern/calendar_store.py
-      - name: Öffentliche Termine und Tagesordnungen abgleichen
+      - id: meetings
+        name: Öffentliche Termine und Tagesordnungen abgleichen
         if: vars.RATSRADAR_INTERN == '1' && (github.event_name == 'schedule' || inputs.refresh)
         timeout-minutes: 6
         continue-on-error: true
@@ -128,7 +153,8 @@ jobs:
             git commit -m "RatsRadar 1.2 – Termine aktualisiert" -- ../intern/calendar.enc
             git push
           fi
-      - name: Haushaltsradar und Mandatsradar aktualisieren
+      - id: councils
+        name: Haushaltsradar und Mandatsradar aktualisieren
         if: vars.RATSRADAR_INTERN == '1' && (github.event_name == 'schedule' || inputs.refresh)
         timeout-minutes: 18
         continue-on-error: true
@@ -182,6 +208,9 @@ jobs:
           RR_OCR: '1'
         run: |
           python ../intern/refresh.py
+          if [[ "${{ steps.refresh.outcome }}" == success && "${{ steps.meetings.outcome }}" == success && "${{ steps.councils.outcome }}" == success ]]; then
+            export RR_FULL=true
+          fi
           python ../intern/offline.py public "$RUNNER_TEMP/app.html" "$RUNNER_TEMP/ft" --web public
       - name: Testversion und Sachwortcache verschlüsseln
         if: vars.RATSRADAR_INTERN == '1' && !inputs.ui_only && github.event_name != 'push' && !inputs.county
@@ -298,7 +327,7 @@ jobs:
     steps:
       - id: pages
         uses: actions/deploy-pages@v4
-      - if: needs.build.outputs.refresh == 'failure'
+      - if: needs.build.outputs.incomplete == 'true'
         run: |
           echo "::error::Abruf unvollständig. Letzten verfügbaren Stand veröffentlicht. Siehe Protokoll."
           exit 1
