@@ -294,5 +294,5 @@ def process(candidates,folder,dest,local=False):
 
 if __name__=='__main__':
  tmp=Path(os.environ['RUNNER_TEMP'])
- with tempfile.TemporaryDirectory() as work:
+ with tempfile.TemporaryDirectory(dir=tmp) as work:
   process(sources(websites(),indexes(tmp,Path('public'),tmp/'ft')),Path(work),ROOT/'budget_history.json')
