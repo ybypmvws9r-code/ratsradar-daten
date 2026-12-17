@@ -38,7 +38,7 @@ function startBudget(data,standalone=false){
  #hh100 .trackH{height:10px;border-radius:6px;background:#edf3ef;margin:7px 0;overflow:hidden}#hh100 .trackH i{display:block;height:100%;background:#167569;border-radius:6px}
  #hh100 a{color:#076452;text-decoration:underline;margin-right:12px}#hh100 .warnH{border-left:3px solid #e5a331;background:#fff8e6;color:#654208;padding:10px 14px;font-size:14px;margin:10px 0}
  #hh100 .rowH[open] summary small:last-child{display:none}#hh100 .innerH{font-size:14px;padding:8px;background:#f4f8f6}#hh100 .innerH div{padding:4px}
- #hh100 .heroH svg{position:static;display:block;flex:0 0 27%;width:27%;height:auto;max-width:250px}#hh100 .heroH>div{color:white}#hh100 .heroH b,#hh100 .lineH b{background:none;color:inherit;padding:0} @media(max-width:670px){#hh100 .heroH{display:block}#hh100 .heroH svg{width:144px;margin:5px 0 -10px auto}#hh100 .gridH{grid-template-columns:1fr}#hh100 .heroH{padding:16px}#hh100 .lineH{flex-wrap:wrap;font-size:14px}#hh100 .panelH{padding:6px 12px}}
+ #hh100 .heroH svg{position:static;display:block;flex:0 0 27%;width:27%;height:auto;max-width:250px}#hh100 .heroH>div{color:white}#hh100 .heroH b,#hh100 .lineH b{background:none;color:inherit;padding:0} @media(max-width:670px){#hh100 .heroH{display:block}#hh100 .heroH svg{width:144px;margin:12px auto 0}#hh100 .gridH{grid-template-columns:1fr}#hh100 .heroH{padding:16px}#hh100 .lineH{flex-wrap:wrap;font-size:14px}#hh100 .panelH{padding:6px 12px}}
 
  #hh100 #hhResult .rowH,#hh100 #hhResult .rowH summary{margin:0;line-height:1.4}
  #hh100 #hhResult .rowH summary{padding:0}
