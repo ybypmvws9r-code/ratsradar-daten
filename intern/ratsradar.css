@@ -315,3 +315,7 @@ body .rrRelated button{display:block;width:100%;text-align:left;background:#e5ef
 }
 body #md97>#mdContent+details{margin:24px 0 0}
 main:has(>#md97:not([hidden]))>#rrInfo{margin-top:8px}
+
+body .rrEvidence{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;background:#edf5f2;color:#144941;border-radius:10px;padding:10px 14px;margin:6px 0 12px;line-height:1.5;overflow-wrap:anywhere}
+body .rrEvidence b{font:600 14px/1.5 var(--rr-font);color:#144941;background:transparent;padding:0}
+body .rrEvidence a{font-size:14px;color:#075b50;text-decoration:underline}

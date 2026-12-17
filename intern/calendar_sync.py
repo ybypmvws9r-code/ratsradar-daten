@@ -59,7 +59,10 @@ def ris_result(r,h,a,nr):
 
 def ris_detail(r,h):
     items=[]
-    for a in h.xpath('//div[contains(@class,"rp-top-list-wrapper")][starts-with(normalize-space(.),"Öffentlicher Teil")]//div[@class="top-item-link"]/a'):
+    public=[w for w in h.xpath('//div[contains(@class,"rp-top-list-wrapper")]')
+            if w.xpath('./h3') and text(w.xpath('./h3')[0]).lower().rstrip(':') in
+            ('öffentlicher teil','öffentliche beratungen','öffentlich','tagesordnung öffentlich')]
+    for a in (a for w in public for a in w.xpath('.//div[@class="top-item-link"]/a')):
         m=re.search(r'Detailseite des ([\d.]+) Tagesordnungspunkts (.+) öffnen',text(a))
         if m:
             ris_result(r,h,a,m[1])
@@ -80,7 +83,7 @@ def ess_detail(r,h):
         n,t,ref,docs=tr.xpath('./td')[:4]
         if not re.match(r'^\d',text(n)):
             public=text(t).lower() in ('öffentliche sitzung','öffentlicher teil')
-        elif public and text(t):
+        elif (public or re.search(r'\(öffentlich\)',text(docs),re.I) and not re.search('nicht.?öffentlich',text(tr),re.I)) and text(t):
             items.append([text(n),text(t),bool(docs.xpath('.//a[contains(@href,"/sdnetrim/")]')),r['url'],None,text(ref)])
     r['protocol']=public_protocol(r['url'],h)
     if items or 'keine Tagesordnung' in text(h):r['items']=items
@@ -107,9 +110,14 @@ def grem_detail(r):
     j=json.loads(fetch(url.urljoin(l,api)))
     if j.get('datum')!=r['day'] or not accepted(j.get('titel','')):raise ValueError()
     r['place']=(j.get('room') or {}).get('Bezeichnung','')
+    from flow_store import compact
+    info=compact(j)[1]
     items=[]
     for x in j.get('agenda_items') or []:
         if x.get('status')==1 and x.get('title') and re.match(r'^\d',str(x.get('number',''))) and not re.search('nicht.?öffentlicher teil',x['title'],re.I):
+            k=str(x['number'])+'|'+re.sub(r'\s+',' ',x['title']).strip()
+            if k in info and info[k][4]:
+                r.setdefault('facts',{})[str(x['number'])]={'vote':info[k][4],'recommend':info[k][3]=='vorberatend' or 'empfehlung' in info[k][4].lower()}
             items.append([str(x['number']),text(html.fragment_fromstring(x['title'],create_parent=True)),bool(x.get('has_documents')),l,None,x.get('vorlagennummer') or ''])
     if items or j.get('agenda_items')==[]:r['items']=items
     for doc in j.get('documents') or []:

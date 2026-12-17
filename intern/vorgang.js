@@ -42,7 +42,7 @@ function rrStage(r){
 function rrCases(rows,data,authors,meetings){
  const norm=s=>rrNorm(String(s||'')).replace(/[^a-z0-9äöü]/g,'')
  const key=(c,y,ref,t)=>JSON.stringify([c,y,rrNorm(String(ref||'')).replace(/\s/g,''),norm(t)])
- const result=[],lookup=new Map()
+ const result=[],lookup=new Map(),claimed=new Set()
  for(const r of rows){
   const item={...r,period:2026,steps:[...r.history],detail:true}
   result.push(item)
@@ -52,6 +52,7 @@ function rrCases(rows,data,authors,meetings){
  for(const r of data){
   const [city,type,ref,title,period,url,,,day]=r,a=authors.get(r)
   if(type==='Amtsblatt')continue
+  const event=rrEvidence.get?.(r)
   const k=key(city,period,ref,title)
   let item=lookup.get(k)
   if(!item&&!lookup.has(k)&&a?.related){
@@ -61,10 +62,13 @@ function rrCases(rows,data,authors,meetings){
   }
   if(!item){
    if(!lookup.has(k)&&!a?.related&&title&&/^https:\/\//.test(url)){
-    result.push({city,ref,title,period,url,first:day,scope:type,stage:4,sort:day||String(period),search:rrNorm([title,ref,city].join(' '))})
+    if(event&&claimed.has(event))continue
+    if(event)claimed.add(event)
+    result.push({events:event?[event]:[],city,ref,title,period,url,first:day,scope:type,stage:4,sort:day||String(period),search:rrNorm([title,ref,city].join(' '))})
    }
    continue
   }
+  if(event&&!claimed.has(event)){(item.events??=[]).push(event);claimed.add(event)}
   if(day&&(!item.first||day<item.first))item.first=day
   if(item.url!==url&&url&&!item.steps.some(h=>h[2]===url))item.steps.push([day||'','RIS-Eintrag',url])
  }
@@ -89,7 +93,23 @@ function rrCases(rows,data,authors,meetings){
   r.sort=[iso(r.date),r.first||'',...r.steps.map(h=>h[0])].sort().at(-1)||String(r.period)
   r.search=rrNorm([r.city,r.title,r.ref,r.party,r.body,r.why,r.pos,r.money,r.decision,r.state,...r.steps.map(s=>s[1])].join(' '))
  }
- return rrJoin(result).sort((a,b)=>Number(a.stage===4)-Number(b.stage===4)||b.period-a.period||b.stage-a.stage||Number(!!b.detail)-Number(!!a.detail)||b.sort.localeCompare(a.sort)||a.city.localeCompare(b.city,'de'))
+ for(const event of rrEvidence.events||[]){
+  if(claimed.has(event))continue
+  const {city,title,m,nr}=event,ref='TOP '+nr+' · '+m.body
+  result.push({city,title,ref,events:[event],first:m.day,url:m.url,period:+m.day.slice(0,4),stage:4,sort:m.day,scope:'Tagesordnungspunkt',search:rrNorm([city,title,ref].join(' '))})
+ }
+ const joined=rrJoin(result)
+ for(const r of joined){
+  const events=r.timeline?r.timeline.flatMap(t=>t.events||[]):r.events||[]
+  if(!events.length)continue
+  r.events=[...new Set(events)].sort((a,b)=>a.m.day.localeCompare(b.m.day))
+  const best=r.events.filter(e=>e.stage===3).at(-1)||r.events.at(-1)
+  if(r.stage===4||r.stage<best.stage||r.state==='Ergebnis offen'&&!r.decision){
+   r.stage=best.stage;r.state=best.state
+  }
+  r.search+=' '+rrNorm(r.events.map(e=>e.m.body+' '+e.state+' '+e.vote).join(' '))
+ }
+ return joined.sort((a,b)=>Number(a.stage===4)-Number(b.stage===4)||b.period-a.period||b.stage-a.stage||Number(!!b.detail)-Number(!!a.detail)||b.sort.localeCompare(a.sort)||a.city.localeCompare(b.city,'de'))
 }
 function startCases(rows,data,authors,meetings){
  const el=id=>document.getElementById(id)
@@ -109,7 +129,7 @@ function startCases(rows,data,authors,meetings){
  <p>Bei einer Suche nach Thema oder Aktenzeichen erscheinen zusätzlich passende Tagesordnungspunkte und Vorlagen. Sie belegen für sich allein weder einen Antrag noch einen Beschluss. Sitzungen mit gemeinsamer Vorlagenkennung werden nach Möglichkeit als eine Fundstelle gezählt. Gleiche Titel allein reichen dafür nicht. Zu einem Antrag können mehrere Fundstellen gehören.</p>
  <p><b>Antrag erkannt</b> · Der Titel oder das Dokument weist auf einen Antrag hin. Eine Beratung ist hier noch nicht belegt.</p>
  <p><b>Beratungsverlauf ermittelt</b> · Mindestens eine Beratung oder ein zugehöriges Protokoll ist verknüpft. Dazu zählen auch Empfehlungen, Verweisungen und Kenntnisnahmen.</p>
- <p><b>Entscheidung dokumentiert</b> · Ein datiertes Protokoll oder ein veröffentlichtes Beschlussergebnis liegt vor. Auch Ablehnungen, Ausschussbeschlüsse und Verwaltungsaufträge zählen dazu. Ein Auftrag zur Prüfung ist keine Zusage zur Umsetzung.</p>
+ <p><b>Entscheidung dokumentiert</b> · Ein datiertes Protokoll oder ein veröffentlichtes Beschlussergebnis liegt vor. Ein Beschluss-PDF allein belegt keine Zustimmung. Auch Ablehnungen, Ausschussbeschlüsse und Verwaltungsaufträge zählen dazu. Ein Auftrag zur Prüfung ist keine Zusage zur Umsetzung.</p>
  <p>Die vertiefte Antragsauswertung betrifft bisher 2026. Ein fehlender Nachweis lässt offen, was der Rat entschieden hat. Beträge im Antrag belegen keine tatsächlichen Ausgaben.</p></details>
  <button id="caseReset" type="button">Zurücksetzen</button></div>
  <p id="caseCount" role="status"></p><div id="caseList"></div><button id="caseMore">Weitere Fundstellen</button>`
@@ -150,6 +170,28 @@ function startCases(rows,data,authors,meetings){
    add(part,'br');add(part,'small','Gemeinsame Wörter · '+common.join(', '))
   }
  }
+ function outcomes(box,r){
+  for(const e of r.events||[]){
+   const line=add(box,'div')
+   add(line,'small',fmt(e.m.day)+' · '+e.m.body+' · TOP '+e.nr)
+   rrResult(line,e)
+   startCalendar.back?.(line,{city:e.city,first:e.m.day,url:e.m.url,title:e.title,nr:e.nr})
+  }
+  // Common, distinctive project stem only. These remain separate cases.
+  const stem=t=>rrNorm(t.split(/\s+[–—-]\s+/)[0]).trim()
+  const name=stem(r.title)
+  if(name.length<32||name.split(/\s+/).length<4||name===rrNorm(r.title))return
+  const related=records.filter(t=>t.city===r.city&&t.title!==r.title&&stem(t.title)===name&&t.url!==r.url)
+  if(!related.length)return
+  const d=add(box,'details')
+  add(d,'summary','Möglicherweise verwandte Beratungen · '+related.length)
+  add(d,'small','Gleicher Titelanfang · eigenständige Vorlagen')
+  for(const t of related){
+   const line=add(d,'p')
+   source(line,t.url,(fmt(t.first)||t.period)+' · '+t.title)
+   for(const e of t.events||[])rrResult(line,e)
+  }
+ }
  function card(r){
   const box=add(list,'article')
   if(r.timeline){
@@ -157,6 +199,7 @@ function startCases(rows,data,authors,meetings){
    add(box,'small',[r.city,r.info[1],created&&'Vorlage vom '+fmt(created)].filter(Boolean).join(' · '))
    add(box,'h3',r.title)
    add(box,'span',r.state||r.scope,'caseBadge caseLevel'+r.stage)
+   outcomes(box,r)
    const d=add(box,'details')
    add(d,'summary','Verlauf und Quellen · '+r.timeline.length+' Station'+(r.timeline.length===1?'':'en'))
    const ol=add(d,'ol')
@@ -173,13 +216,14 @@ function startCases(rows,data,authors,meetings){
    }
    return
   }
-  if(r.stage===4){
+  if(r.stage===4||r.events?.length&&!r.steps){
    const code=(r.ref||'').split(' · ').at(-1)
    const body=r.city==='Nürtingen'?({GR:'Gemeinderat',VA:'Verwaltungsausschuss',BA:'Bau-, Planungs- und Umweltausschuss'}[code]||''):''
    add(box,'small',[r.city,fmt(r.first)||r.period,body,r.ref].filter(Boolean).join(' · '))
    add(box,'h3',r.title)
    add(box,'span',r.scope,'caseBadge caseLevel1')
-   add(box,'p','Antragsteller und Ergebnis sind hier nicht gesondert ausgewertet.','caseNote')
+   outcomes(box,r)
+   if(!r.events?.length)add(box,'p','Antragsteller und Ergebnis sind hier nicht gesondert ausgewertet.','caseNote')
    source(box,r.url,'Zur Originalquelle')
    return
   }
@@ -189,6 +233,7 @@ function startCases(rows,data,authors,meetings){
   add(line,'span',rrStages[r.stage],'caseBadge caseLevel'+r.stage)
   if(r.state!=='Ergebnis offen')add(line,'span',r.state)
   add(line,'span',r.party)
+  outcomes(box,r)
   if(r.warning)add(box,'p',r.warning,'caseNote')
   const d=add(box,'details')
   add(d,'summary','Verlauf und Quellen')
@@ -270,7 +315,7 @@ function startCases(rows,data,authors,meetings){
   more.hidden=true
   el('caseCount').textContent='Einzelansicht bis '+fmt(m.day)+' · Filter ändern oder zurücksetzen für die Suche'
   card({...timeline.at(-1),info:timeline.find(t=>t.info[1])?.info||timeline.at(-1).info,timeline,state:'Beratungsverlauf',stage:2})
-  list.querySelector('details').open=true
+  list.querySelectorAll('details')[list.querySelectorAll('details').length-1].open=true
   list.scrollIntoView({block:'start'})
  }
 

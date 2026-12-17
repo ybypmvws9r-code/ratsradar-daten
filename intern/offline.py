@@ -75,6 +75,7 @@ for f in ['authors','search','app','load']:
   code=code.replace(' data.push(...additions)', ''' data.push(...additions)
  const rrMeetings='''+meetings+'''
  const rrAdded=rrCombine(data,index,rrMeetings)
+ rrEvidence(data,rrMeetings)
  additions.push(...rrAdded.filter(r=>r[1]==='Amtsblatt'))''',1)
   code=code.replace("sumPaper.textContent='Amtsblätter 2026 · '+additions.length+' Einträge aus Wendlingen und Reichenbach'", "sumPaper.textContent='Amtsblätter · '+additions.length+' Einträge aus '+new Set(additions.map(r=>r[0])).size+' Kommunen'")
   code=code.replace('Amtsblatt · Tagesordnung','Amtsblatt · Termine und Ausgaben').replace('Amtsblatt 2026 ·','Amtsblatt ·').replace('nur für 2026 erfasst','ab 2026 und für aktivierte Archivjahre verfügbar')

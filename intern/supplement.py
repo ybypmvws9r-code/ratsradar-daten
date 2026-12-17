@@ -48,14 +48,14 @@ def documents(c,b):
             if a.tag!='a':
                 d=day(text(a));continue
             label=re.split(r'PDF-Dokument|\(PDF',text(a))[0].strip()
-            if not recent(d) or not re.search('DSÖ|Einladung|Vorlage',label) or '.pdf' not in a.get('href').lower():continue
+            if not recent(d,90) or not re.search('DSÖ|Einladung|Vorlage',label) or '.pdf' not in a.get('href').lower():continue
             link=local(u,a.get('href'))
             title=url.unquote(link.split('/')[-1][:-4]).replace('_',' ') if c=='Altenriet' else label
             yield row(c,d,'Sitzungsunterlage',label[:60],title,link)
     elif c=='Hochdorf':
         for a in page(b).xpath('//h3'):
             d=day(text(a))
-            if recent(d):
+            if recent(d,90):
                 sub=a.xpath('following::strong[preceding::h3[1]=$h]',h=[a])
                 yield row(c,d,'Sitzungsbericht',c,' · '.join([text(a)]+[text(x) for x in sub if 14<len(text(x))<120]),b)
     else:
@@ -65,7 +65,7 @@ def documents(c,b):
             if c=='Kohlberg':
                 m=re.search(r'vom-(\d\d)(\d\d)(20\d\d)',a.get('href'))
                 if m:d=day('.'.join(m.groups()))
-            if recent(d) and re.search('sitzung|gemeinderat',a.get('href'),re.I):
+            if recent(d,90) and re.search('sitzung|gemeinderat',a.get('href'),re.I):
                 yield row(c,d,'Sitzungsbericht',c,'Gemeinderatssitzung '+d if c=='Kohlberg' else text(a),local(u,a.get('href')))
 def lichtenwald(b):
     from playwright.sync_api import sync_playwright
@@ -159,7 +159,7 @@ def refresh(calendar,previous):
             else:checked=today
             print(name,len(rows),'Einträge',len(sessions),'Sitzungen',flush=True)
             # Archive confirmed metadata without retaining withdrawn future events.
-            past=[r for r in older.get('rows',[]) if r[8]<today and not recent(r[8])]
+            past=[r for r in older.get('rows',[]) if r[8]<today and not recent(r[8],90 if name in EXTRA else 45)]
             saved=[r for r in older.get('sessions',[]) if r['day']<today and not recent(r['day'],90 if name in ('Aichwald','Lenningen','Lichtenwald') else 45)]
             return dict(rows=past+list({(r[8],r[5]):r for r in rows}.values()),sessions=saved+sessions,checked=checked)
         except Exception as e:

@@ -320,7 +320,7 @@ const tags=document.createElement('div');tags.className='tags'
 for(const label of topics.get(dataRow))tags.append(button(label,()=>selectTopic(label)))
 if(tags.childElementCount)card.lastChild.before(tags)
 if(t!=='Amtsblatt')card.querySelector('h2').after(attribution(authorMap.get(dataRow)))
-ft.decorate(card,dataRow);list.append(card)
+ft.decorate(card,dataRow);if(typeof rrResult==='function')rrResult(card,rrEvidence.get?.(dataRow));list.append(card)
 }}
 function update(){limit=20;render()}
 el('more').onclick=()=>{limit+=30;render()}
@@ -470,10 +470,12 @@ function draw(){
   const counts=new Map()
   found.forEach(r=>counts.set(r[0],(counts.get(r[0])||0)+1))
   items.textContent=found.length?[...counts].map(([city,k])=>city+' ('+k+')').join(' · '):'Keine Titel mit diesem Begriff erfasst.'
-  for(const [city,type,ref,title,y,url] of found){
+  for(const trendRow of found){
+   const [city,type,ref,title,y,url]=trendRow
    const link=document.createElement('a'),caption=document.createElement('small')
    caption.textContent=city+' · '+type+' · '+ref
    link.append(caption,title+' ↗');link.href=url;link.target='_blank';link.rel='noopener noreferrer';items.append(link)
+   if(typeof rrResult==='function')rrResult(items,rrEvidence.get?.(trendRow))
   }
   ;[...bars.children].forEach((btn,j)=>btn.setAttribute('aria-pressed',i===j))
  }
@@ -744,6 +746,7 @@ function factionRadar(data,authors,cities,years,snapshot){
    }
    for(const r of x.rows){
     const link=document.createElement('a');link.textContent=(r[2]||r[1])+' ↗';link.title=r[3];link.href=r[5];link.target='_blank';link.rel='noopener noreferrer';card.append(link)
+    if(typeof rrResult==='function')rrResult(card,rrEvidence.get?.(r))
    }
    box.append(card)
   }

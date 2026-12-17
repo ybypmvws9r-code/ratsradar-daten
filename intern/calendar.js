@@ -1,3 +1,58 @@
+// One evidence index across modules. Ambiguous agenda matches are discarded.
+function rrEvidence(data,meetings){
+ const clean=s=>String(s||'').normalize('NFC').replace(/\s+/g,' ').trim().toLowerCase()
+ const key=(c,d,t)=>JSON.stringify([c,d,clean(t)])
+ const index=new Map(),rows=new WeakMap(),events=[]
+ const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Berlin'}).format(new Date())
+ for(const [city,v] of Object.entries(meetings)){
+  if(city==='_extra')continue
+  for(const m of v.sessions||[]){
+   if(m.day>today||Date.parse(today)-Date.parse(m.day)>90*86400000)continue
+   for(const x of m.items||[]){
+    const [nr,title]=x,f=m.facts?.[nr],pdf=m.resolutions?.[nr]
+    const vote=f?.vote||'',recommend=!!f?.recommend
+    const yes=/^(?:Einstimmig zugestimmt|Zugestimmt|Mehrheitlich angenommen|(?:un)?geändert beschlossen)\b/i.test(vote)
+    const no=/^(?:Mehrheitlich )?abgelehnt\b/i.test(vote)
+    const documented=/^(?:Einstimmiger|Mehrheitlicher) Beschluss\b/i.test(vote)
+    const state=recommend?'Ausschussempfehlung':yes?'Angenommen':no?'Abgelehnt':/kenntnis/i.test(vote)?'Kenntnisnahme':documented?'Beschluss dokumentiert':vote?'Abstimmung dokumentiert':pdf?'Beschluss-PDF verfügbar':''
+    const e={city,m:{...m,c:city},x,title,nr,pdf,vote,state,recommend,stage:!recommend&&(yes||no||documented)?3:2}
+    const k=key(city,m.day,title)
+    if(!index.has(k))index.set(k,[])
+    index.get(k).push(e)
+    if(state)events.push(e)
+   }
+  }
+ }
+ for(const r of data){
+  if(r[1]==='Amtsblatt')continue
+  const candidates=index.get(key(r[0],r[8],r[3]))
+  if(!candidates)continue
+  const top=/\bTOP\s+(\d+(?:\.\d+)*)/i.exec(r[2])
+  const matches=candidates.filter(e=>{
+   if(top&&String(e.nr).replace(/\.$/,'')!==top[1])return false
+   const id=u=>/[?&]sitzungId=(\d+)/.exec(u)?.[1]
+   if(id(r[5])&&id(e.m.url))return id(r[5])===id(e.m.url)
+   return r[5]===e.m.url||r[5]===e.x[3]||!!(e.x[5]&&String(e.x[5])===r[2])
+  })
+  if(matches.length===1&&matches[0].state)rows.set(r,matches[0])
+ }
+ rrEvidence.get=r=>rows.get(r)
+ rrEvidence.events=events
+}
+function rrResult(parent,e){
+ if(!e)return
+ const box=document.createElement('div')
+ box.className='rrEvidence'
+ const b=document.createElement('b')
+ b.textContent=(e.recommend?'Empfehlung · ':'')+(e.vote||e.state)
+ box.append(b)
+ for(const [u,label] of [[e.pdf,'Beschluss (PDF)'],[e.m.protocol,'Protokoll']]){
+  if(!/^https:\/\//.test(u))continue
+  const a=document.createElement('a')
+  a.href=u;a.textContent=label+' ↗';a.target='_blank';a.rel='noopener noreferrer';box.append(' ',a)
+ }
+ parent.append(box)
+}
 function startCalendar(meetings,sources,data,budgets,labels,authors){
  const el=id=>document.getElementById(id)
  const root=document.createElement('section'),tab=document.createElement('button')
@@ -77,6 +132,14 @@ function startCalendar(meetings,sources,data,budgets,labels,authors){
   if(past)list.reverse()
   view.innerHTML=''
   if(!list.length)view.innerHTML=`<article><h2>${esc(c)}</h2>Für diese Auswahl ist kein Termin erfasst. ${link(sources[c],'Kommunale Quelle prüfen')}</article>`
+  if(past&&!body.value){
+   const links=(meetings._extra?.[c]?.rows||[]).filter(r=>r[8]>=since&&r[8]<today&&['Sitzungsbericht','Sitzungsunterlage'].includes(r[1])).sort((a,b)=>b[8].localeCompare(a[8]))
+   if(links.length){
+    const reports=document.createElement('article')
+    reports.innerHTML='<h3>Veröffentlichte Sitzungsberichte und Unterlagen</h3>'+links.map(r=>'<p>'+link(r[5],fmt(r[8])+' · '+r[3])+'</p>').join('')
+    view.append(reports)
+   }
+  }
   for(const m of list){
    const block=document.createElement('details')
    block.className='rrMeeting'
@@ -305,6 +368,12 @@ function startCalendar(meetings,sources,data,budgets,labels,authors){
      const b=document.createElement('button')
      b.textContent=m.c+' · '+fmt(m.day)+' · '+m.body+(x?' · TOP '+x[0]+' '+x[1]:'')+(m.protocol?' · Protokoll':'')
      b.onclick=()=>{go(m);if(x)requestAnimationFrame(()=>el('sessionView').querySelectorAll('details[open] article')[1+m.items.indexOf(x)]?.scrollIntoView({block:'center'}))};box.append(b)
+     const fact=x&&m.facts?.[x[0]],pdf=x&&m.resolutions?.[x[0]]
+     if(fact||pdf)rrResult(box,{m,pdf,vote:fact?.vote,recommend:fact?.recommend,state:'Beschluss-PDF verfügbar'})
+     if(!x){
+      const count=Object.keys(m.facts||{}).length,docs=Object.keys(m.resolutions||{}).length
+      if(count||docs)b.textContent+=' · '+count+' Ergebnisse · '+docs+' Beschluss-PDFs'
+     }
     }
     n+=12
     if(hits.length>n){
@@ -328,12 +397,16 @@ function startCalendar(meetings,sources,data,budgets,labels,authors){
  })
  const questions=panel('askDirect','Sitzungen und Tagesordnungen',()=>{
   const q=normal(val('askQ')).replace(/\bl-e\b/g,'leinfelden-echterdingen')
-  if(!q||val('askParty')||val('askState'))return []
+  if(!q||val('askParty'))return []
   const c=val('askTown')||cities.find(t=>q.includes(normal(t.split(' am ')[0])))||''
-  const words=q.replace(normal(c.split(' am ')[0]),'').split(/[^a-z0-9]+/).filter(w=>w.length>=4&&!/^(tagt|termin.*|findet|welche|wann|welche.*|nachst.*|sitzung.*|gremien|wurde.*|behandelt|gibt|tagesordnung.*|beraten|schon|kommende.*|steht|thema|beschlossen|uber|einen|letzte.*|findet|statt|haben|dieses|offentlich.*)$/.test(w)).map(w=>w.replace(/(es|en)$/,''))
+  const words=q.replace(normal(c.split(' am ')[0]),'').split(/[^a-z0-9]+/).filter(w=>w.length>=4&&!/^(tagt|termin.*|findet|welche|wann|welche.*|nachst.*|sitzung.*|gremien|wurde.*|behandelt|abgestimmt|abstimmung.*|ergebnis.*|beschluss.*|beschlusse|angenommen|abgelehnt|entschieden|stimmen|dazu|gibt|tagesordnung.*|beraten|schon|kommende.*|steht|thema|beschlossen|uber|einen|letzte.*|findet|statt|haben|dieses|offentlich.*)$/.test(w)).map(w=>w.replace(/(es|en)$/,''))
   const check=m=>!c||m.c===c
-  if(!words.length&&!/sitzung|termin|tagesordnung|gremien/.test(q))return []
+  if(!words.length&&!/sitzung|termin|tagesordnung|gremien|abstimm|beschloss|beschluss/.test(q))return []
   const when=m=>/nachst|kommend|wann/.test(q)?m.day>=today:/letzte|wurde/.test(q)?m.day<today:true
+  const required=val('askState')||(/abgelehnt/.test(q)?'Abgelehnt':/angenommen/.test(q)?'Angenommen':'')
+  if(required||/abgestimmt|abstimm|beschloss|entschieden|beschluss|stimmen/.test(q)){
+   return (rrEvidence.events||[]).filter(e=>check(e.m)&&when(e.m)&&(!required||required===e.state)&&match([e.title,e.m.body,e.m.day,e.x[5]].join(' '),words)).sort((a,b)=>b.m.day.localeCompare(a.m.day))
+  }
   return all.filter(m=>check(m)&&when(m)).flatMap(m=>match(m.body+' '+(m.note||'')+' '+m.day,words)?[{m}]:(m.items||[]).filter(x=>match(m.body+' '+m.day+' '+x[1],words)).map(x=>({m,x})))
  },true)
  const trends=panel('trendList','Aktuelle Ausschussthemen',()=>flat.filter(({m,x})=>/ausschuss/i.test(m.body)&&!routine.test(x[1])&&match(x[1],[val('findTerm')||''])))
