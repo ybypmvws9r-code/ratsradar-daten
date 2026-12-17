@@ -209,7 +209,7 @@ def protocol_facts(r,raw):
     return facts
 
 def add_protocol(r):
-    link=r.get('protocol','')
+    link=r.get('protocol') or ''
     if not link.startswith('https://ris.esslingen.de/sdnetrim/') or not link.endswith('.pdf'):return
     try:
         pdf=subprocess.check_output(['curl','-fsS','--max-time','12','--max-filesize','8000000',link],timeout=15)

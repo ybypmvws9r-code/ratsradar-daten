@@ -44,7 +44,7 @@ process.stdout.write(JSON.stringify(rrCombine(rows,{years:[]},cal)))'''
 def items(r,t):
  c,typ,ref,title,y,u=r[:6]
  if not page(u):
-  if 'einladung' not in ref.lower():yield u,ref
+  if 'einladung' not in ref.lower() or (c=='Altenriet' and typ=='Sitzungsunterlage'):yield u,ref
  elif '/vorgang/' in u or 'vo020?' in u:
   yield from links_of(u,t)
  elif '.ris-portal.de' in u:
@@ -57,7 +57,9 @@ def items(r,t):
      yield html.unescape(url).replace(':443/','/'),kind.replace('SitzungsunterlageTOP','Sitzungsunterlage')
  elif '.gremien.info' in u:
   for item in json.loads(t)['agenda_items']:
-   if ref.split(' · ')[0]!='TOP '+str(item['number']) or norm(clean(item.get('title') or ''))!=norm(title):continue
+   number=str(item['number']).strip()
+   if ref.split(' · ')[0]!=('TOP '+number).strip() or not norm(title) or norm(clean(item.get('title') or ''))!=norm(title):continue
+   if not number and sum(norm(clean(i.get('title') or ''))==norm(title) for i in json.loads(t)['agenda_items'])!=1:continue
    for x in item.get('documents') or []:yield x['documentUrl'],x['documentType']['name']
  elif 'aichwald.de' in u:
   for part in t.split('class="tofnum">')[1:]:
@@ -68,7 +70,9 @@ def items(r,t):
    if 'TOP '+clean(part.split('</td>')[0])!=ref:continue
    for x in re.findall(r'href="([^"]+/download\?[^"]*)"',part):
     x=html.unescape(x)
-    if 'einladung' not in x.lower():yield urljoin(u,x),unquote(x.split('file=')[-1])
+    if c=='Lenningen' and ref=='TOP 00' and norm(title)=='einladung':
+     if 'einladung' in x.lower():yield urljoin(u,x),'Einladung'
+    elif 'einladung' not in x.lower():yield urljoin(u,x),unquote(x.split('file=')[-1])
  elif 'lichtenwald.de' in u:
   for v in json.loads(t)['data']['entry']['topics']:
    if v['visibility']==1 and 'TOP '+str(v['numeration'])==ref and norm(v['label'])==norm(title):
@@ -81,11 +85,28 @@ def items(r,t):
  elif 'kohlberg.de/' in u:
   for x in re.findall(r'href="([^"]+\.pdf)"',t,re.I):
    if str(r[4]) in x and 'bericht' in x.lower():yield urljoin(u,x),'Sitzungsbericht'
+def public_files():
+ local=Path(__file__).with_name('calendar.local.json')
+ files=defaultdict(list)
+ if local.exists():
+  for session in json.loads(local.read_text()).get('_extra',{}).get('Lichtenwald',{}).get('sessions',[]):
+   for nr,title,link in session.get('publicFiles',[]):
+    if not link.startswith('councilservice/') or not link.lower().endswith('.pdf'):continue
+    if any(v in unquote(link) for v in ('..','?', '#',chr(92),chr(10),chr(13))):continue
+    files[page(session['url']),nr,norm(title)].append('https://lichtenwald.mein-intra.net/data/file/'+link)
+ return files
+
 def catalog(rows):
+ files=public_files()
  result={};errors=Counter();texts={}
  for i,r in enumerate(rows):
   u=page(r[5])
   try:
+   if r[0]=='Lichtenwald' and u and urlsplit(u).hostname=='lichtenwald.mein-intra.net':
+    nr=r[2].split(' · ')[0].removeprefix('TOP ')
+    for link in files.get((u,nr,norm(r[3])),[]):
+     result.setdefault(link,['Sitzungsunterlage',set()])[1].add(i)
+    continue
    if u and u not in texts:texts[u]=fetch.read(u,False)
    for link,label in items(r,texts.get(u,'')):
     if urlsplit(link).hostname!=urlsplit(u or r[5]).hostname or not link.startswith('https://'):continue

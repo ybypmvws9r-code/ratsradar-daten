@@ -52,4 +52,29 @@ class Quality(unittest.TestCase):
     self.assertTrue(json.loads(write.call_args.args[0])['retry'])
     daily.stamp({'errors':{},'gaps':{'B':'0 von 5'}})
     self.assertFalse(json.loads(write.call_args.args[0])['retry'])
+
+class PublicSources(unittest.TestCase):
+ def test_no_protocol(self):
+  import calendar_sync
+  calendar_sync.add_protocol({'protocol':None})
+ def test_unnumbered(self):
+  row=['Plochingen','Tagesordnungspunkt','TOP · 1','Gedenken',2026,'https://plochingen.gremien.info/meeting/1081']
+  item={'number':'','title':'Gedenken','documents':[{'documentUrl':'https://plochingen.gremien.info/a.pdf','documentType':{'name':'Beschluss'}}]}
+  def matches(items):return list(catalog.items(row,json.dumps({'agenda_items':items})))
+  self.assertEqual(len(matches([item])),1)
+  self.assertFalse(matches([item,item]))
+  self.assertFalse(matches([dict(item,number='1')]))
+ def test_invitation(self):
+  row=['Lenningen','Tagesordnungspunkt','TOP 00','Einladung',2026,'https://meeting-mobile.de/mm/a']
+  page='<td class="meetingSubNoC">00</td><a href="/a/download?file=Einladung.pdf">'
+  self.assertEqual(len(list(catalog.items(row,page))),1)
+  row[3]='Bauantrag'
+  self.assertFalse(list(catalog.items(row,page)))
+ def test_topic_files(self):
+  u='https://www.lichtenwald.de/ris.html#/councilservice/entry/view/36/2026-11-24'
+  row=['Lichtenwald','Tagesordnungspunkt','TOP 3','Wald',2026,u]
+  session={'url':u,'publicFiles':[['3','Wald','councilservice/a.pdf'],['3','Wald','councilservice/../b.pdf'],['4','Wald','councilservice/c.pdf']]}
+  with patch.object(Path,'exists',return_value=True),patch.object(Path,'read_text',return_value=json.dumps({'_extra':{'Lichtenwald':{'sessions':[session]}}})):
+   results=catalog.catalog([row,row[:3]+['Anderes',2026,u]])
+   self.assertEqual(results,{'https://lichtenwald.mein-intra.net/data/file/councilservice/a.pdf':['Sitzungsunterlage',{0}]})
 if __name__=='__main__':unittest.main()

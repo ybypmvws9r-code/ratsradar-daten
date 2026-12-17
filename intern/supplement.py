@@ -88,7 +88,16 @@ def lichtenwald(b):
                 a.evaluate('(hash)=>location.hash=hash',u.split('#')[1])
             topics=response.value.json()['data']['entry']['topics']
             items=[[str(t['numeration']),t['label'],bool(t.get('documents-topic')),u,None,''] for t in topics if t['visibility']==1 and t['label']]
-            if items:yield council(d,u,items)
+            if items:
+                session=council(d,u,items)
+                # Retain only public document paths from the rendered agenda.
+                session['publicFiles']=[
+                    [str(t['numeration']),t['label'],doc['link']]
+                    for t in topics if t['visibility']==1 and t['label']
+                    for doc in (t.get('documents-topic') or [])
+                    if (doc.get('link') or '').startswith('councilservice/')
+                    and doc['link'].lower().endswith('.pdf')]
+                yield session
 def agendas(c,b):
     if c=='Lichtenwald':
         yield from lichtenwald(b);return
@@ -153,7 +162,15 @@ def refresh(calendar,previous):
             elif name=='Leinfelden-Echterdingen':
                 sessions=[s for s in calendar.get(name,{}).get('sessions',[]) if s.get('items') and not s.get('stale')]
             else:rows=list(documents(name,sources[name]))
-            if not rows and not sessions:raise ValueError('Keine aktuellen Angaben')
+            if not rows and not sessions:
+                if name!='Dettingen u.T.':raise ValueError('Keine aktuellen Angaben')
+                # Only a recognisable, dated archive can confirm a publication gap.
+                archive=page(local(sources[name],'aus_dem_gemeinderat.html'))
+                years=[int(m[1]) for a in archive.xpath('//a[@href]')
+                       if (m:=re.fullmatch(r'Berichte aus den Sitzungen (20[0-9]{2})',text(a)))]
+                if not years or max(years)>=int(today[:4]):raise ValueError('Archiv prüfen')
+                return dict(rows=older.get('rows',[]),sessions=older.get('sessions',[]),
+                            checked=today,archiveThrough=max(years))
             if name=='Leinfelden-Echterdingen':
                 checked=max((s.get('checked','') for s in sessions),default='')
             else:checked=today

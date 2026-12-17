@@ -87,7 +87,16 @@ def review(index, ft, calendar, plans, councils):
             warn(city, f'{row["missing"]} PDF-Abrufe offen')
         total, covered = row.get("rows", 0), row.get("covered", 0)
         if total > covered:
-            gaps[city] = f"{covered} von {total} Einträgen mit PDF"
+            details = []
+            if "linked" in row and total > row["linked"]:
+                details.append(f'{total-row["linked"]} ohne zugeordneten PDF-Link')
+            if row.get("excluded"):
+                details.append(f'{row["excluded"]} Dokumente vom Datenschutzfilter ausgeschlossen')
+            if row.get("empty"):
+                details.append(f'{row["empty"]} Dokumente ohne lesbaren Text')
+            if city == "Hochdorf":
+                details.append("Kurzberichte auch als Webtext verfügbar")
+            gaps[city] = " · ".join([f"{covered} von {total} Einträgen mit PDF", *details])
     return {"errors": errors, "gaps": gaps}
 
 def stamp(report):
