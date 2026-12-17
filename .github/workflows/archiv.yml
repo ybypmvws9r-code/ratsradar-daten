@@ -7,6 +7,12 @@ on:
     - cron: '15 21 * * *'
       timezone: Europe/Berlin
   workflow_dispatch:
+    inputs:
+      jahr:
+        description: Archivjahr
+        type: choice
+        options: ['alle', '2024', '2023', '2022', '2025']
+        default: 'alle'
 permissions:
   contents: write
 concurrency:
@@ -20,7 +26,9 @@ jobs:
       max-parallel: 1
       fail-fast: false
       matrix:
-        year: [2025, 2024, 2023, 2022]
+        year: ${{ fromJSON(github.event.head_commit.message == 'RatsRadar PDF-Archiv – Einzelimport 2024 starten' && '[2024]' || inputs.jahr && inputs.jahr != 'alle' && format('[{0}]', inputs.jahr) || '[2025,2024,2023,2022]') }}
+    env:
+      IMPORT: ${{ github.event_name != 'push' || github.event.head_commit.message == 'RatsRadar PDF-Archiv – Einzelimport 2024 starten' }}
     timeout-minutes: 320
     steps:
       - uses: actions/checkout@v4
@@ -36,11 +44,11 @@ jobs:
           RATSRADAR_KEY: ${{ secrets.RATSRADAR_KEY }}
           RR_STAMP: ${{ hashFiles('intern/privacy.py','intern/exclude.txt','intern/archive15.py') }}
         run: python3 intern/archive_guard.py check ${{ matrix.year }}
-      - if: steps.guard.outputs.ready != 'true' && github.event_name != 'push'
+      - if: steps.guard.outputs.ready != 'true' && env.IMPORT == 'true'
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y poppler-utils tesseract-ocr tesseract-ocr-deu
-      - if: steps.guard.outputs.ready != 'true' && github.event_name != 'push'
+      - if: steps.guard.outputs.ready != 'true' && env.IMPORT == 'true'
         name: Öffentlich verlinkte PDFs auswerten
         working-directory: repo
         env:
@@ -48,17 +56,29 @@ jobs:
           RR_CACHE: ${{ runner.temp }}/historical
         run: python3 -u ../intern/archive15.py ${{ matrix.year }}
       - name: Geprüften Jahresindex verschlüsselt sichern
-        if: steps.guard.outputs.ready == 'true' || github.event_name != 'push'
+        if: steps.guard.outputs.ready == 'true' || env.IMPORT == 'true'
         env:
           RATSRADAR_KEY: ${{ secrets.RATSRADAR_KEY }}
           RR_STAMP: ${{ hashFiles('intern/privacy.py','intern/exclude.txt','intern/archive15.py') }}
         run: python3 intern/archive_guard.py save ${{ matrix.year }}
       - name: Ausstehendes Archivjahr melden
-        if: steps.guard.outputs.ready != 'true' && github.event_name == 'push'
+        if: steps.guard.outputs.ready != 'true' && env.IMPORT != 'true'
         run: echo "${{ matrix.year }} · Import im nächsten Nachtlauf" >> "$GITHUB_STEP_SUMMARY"
-      - if: steps.restore.outputs.cache-hit != 'true' && (steps.guard.outputs.ready == 'true' || github.event_name != 'push')
+      - if: steps.restore.outputs.cache-hit != 'true' && (steps.guard.outputs.ready == 'true' || env.IMPORT == 'true')
         continue-on-error: true
         uses: actions/cache/save@v4
         with:
           path: ${{ runner.temp }}/rr15-${{ matrix.year }}.enc
           key: rr15-${{ matrix.year }}-${{ hashFiles('intern/privacy.py','intern/exclude.txt','intern/archive15.py') }}
+
+  publish_single:
+    needs: archive
+    if: github.ref == 'refs/heads/main' && (github.event.head_commit.message == 'RatsRadar PDF-Archiv – Einzelimport 2024 starten' || (github.event_name == 'workflow_dispatch' && inputs.jahr != 'alle'))
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Geprüftes Archiv in die Suche übernehmen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref main -f ui_only=true
