@@ -264,7 +264,7 @@ function startCases(rows,data,authors,meetings){
    compare(d,r)
   }
  }
- let records,limit=15
+ let records,limit=15,filtersReady=false
  // Shared index for the calendar and the case view. Never join on topic words.
  let history
  function indexHistory(){
@@ -363,6 +363,6 @@ function startCases(rows,data,authors,meetings){
   if(root.hidden)return
   for(const id of ['trends','searchPage','fr','extraPage','hh100','md97','ask11','session12'])if(el(id))el(id).hidden=true
   for(const t of el('tabs').children)t.setAttribute('aria-pressed',String(t===tab))
-  if(!records)init()
+  if(!filtersReady){init();filtersReady=true}
  })
 }
