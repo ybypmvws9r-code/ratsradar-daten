@@ -98,7 +98,7 @@ jobs:
     permissions:
       contents: write
     outputs:
-      incomplete: ${{ steps.refresh.outcome == 'failure' || steps.meetings.outcome == 'failure' || steps.councils.outcome == 'failure' }}
+      incomplete: ${{ steps.refresh.outcome == 'failure' || steps.meetings.outcome == 'failure' || steps.councils.outcome == 'failure' || steps.history.outcome == 'failure' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -241,7 +241,36 @@ jobs:
           RR_OCR: '1'
         run: |
           python ../intern/refresh.py
-          if [[ "${{ steps.refresh.outcome }}" == success && "${{ steps.meetings.outcome }}" == success && "${{ steps.councils.outcome }}" == success ]]; then
+      - name: Geprüfte Quelladressen wiederverwenden
+        if: vars.RATSRADAR_INTERN == '1' && !inputs.ui_only && github.event_name != 'push' && !inputs.county
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/budget-checked.json
+          key: hh5-${{ hashFiles('intern/budget_history.py','intern/radar_sync.py','intern/exclude.txt') }}-${{ github.run_id }}
+          restore-keys: hh5-${{ hashFiles('intern/budget_history.py','intern/radar_sync.py','intern/exclude.txt') }}-
+      - id: history
+        name: Haushaltspläne 2022–2026 aus Archiv und Gemeindeseiten prüfen
+        if: vars.RATSRADAR_INTERN == '1' && !inputs.ui_only && github.event_name != 'push' && !inputs.county
+        continue-on-error: true
+        timeout-minutes: 30
+        run: |
+          python -m pip install numpy pillow
+          python ../intern/budget_history.py
+          python ../intern/test_budget_history.py
+          git add ../intern/budget_history.json
+          if ! git diff --cached --quiet -- ../intern/budget_history.json; then
+            git commit -m "Haushaltsradar – belegte Planwerte ergänzen" -- ../intern/budget_history.json
+            git push
+          fi
+      - uses: actions/cache/save@v4
+        if: steps.history.outcome == 'success'
+        with:
+          path: ${{ runner.temp }}/budget-checked.json
+          key: hh5-${{ hashFiles('intern/budget_history.py','intern/radar_sync.py','intern/exclude.txt') }}-${{ github.run_id }}
+      - name: Interne Anwendung mit Haushaltsvergleich erstellen
+        if: vars.RATSRADAR_INTERN == '1' && !inputs.ui_only && github.event_name != 'push' && !inputs.county
+        run: |
+          if [[ "${{ steps.history.outcome }}" == success && "${{ steps.refresh.outcome }}" == success && "${{ steps.meetings.outcome }}" == success && "${{ steps.councils.outcome }}" == success ]]; then
             export RR_FULL=true
           fi
           python ../intern/offline.py public "$RUNNER_TEMP/app.html" "$RUNNER_TEMP/ft" --web public
