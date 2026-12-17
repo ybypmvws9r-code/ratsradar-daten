@@ -22,21 +22,47 @@ def meeting(d,t,p,l,items=None):
 def accepted(name):
     return re.search('gemeinderat|ausschuss|ausschüss|ortschaftsrat|jugendrat|bezirksbeirat|stadtrat',name,re.I) and not re.search(r'nicht[ -]?öffentlich|abgesagt|entfällt|klausur|fraktionssitzung',name,re.I)
 def window(d):
-    return -30 <= (dt.date.fromisoformat(d)-dt.date.fromisoformat(today)).days <= 100
+    return -90 <= (dt.date.fromisoformat(d)-dt.date.fromisoformat(today)).days <= 100
 def public_protocol(base,h):
     for a in h.xpath('//a[@href]'):
         if re.search(r'(beschlussprotokoll|niederschrift|protokoll)\s+öffentlich\b',text(a),re.I) and not re.search('nicht|gesamt',text(a),re.I):
             return local(base,a.get('href'))
 def ris(base):
     for a in html.fromstring(fetch(base)).xpath('//a[contains(@href,"sitzungId=")]'):
-        m=re.search(r'(\S+:\S+) Sitzung (.+?) am (\d\d\.\d\d\.\d{4})\s*(.*)',text(a.getparent().getparent()))
+        m=re.search(r'(\d{1,2}:\d{2})(?:\s*[-–—]\s*\d{1,2}:\d{2})? Sitzung (.+?) am (\d\d\.\d\d\.\d{4})\s*(.*)',text(a.getparent().getparent()))
         if m and accepted(m[2]) and window(date(m[3])) and not re.search('abgesagt|entfällt',text(a),re.I):
             yield dict(meeting(date(m[3]),m[1],m[4].replace('Schriftstücke vorhanden','').strip(),local(base,a.get('href'))),body=m[2])
+def ris_result(r,h,a,nr):
+    # Only use the vote panel referenced by this exact public agenda item.
+    blocks=a.xpath('ancestor::div[@class="top-item"][1]')
+    if len(blocks)!=1:return
+    block=blocks[0]
+    docs=block.xpath('.//*[@data-type="Sitzungsbeschluss"]/@data-href')
+    if len(docs)==1 and 'singleDocument' in docs[0]:
+        try:r.setdefault('resolutions',{})[nr]=local(r['url'],docs[0])
+        except ValueError:pass
+    targets=block.xpath('.//*[starts-with(@aria-controls,"offcanvas-abstimmung")]/@aria-controls')
+    if len(targets)!=1 or not re.fullmatch(r'offcanvas-abstimmung\d+',targets[0]):return
+    panels=h.xpath('//*[@id=$id]',id=targets[0])
+    if len(panels)!=1:return
+    raw=text(panels[0])
+    if not re.search(r'Tagesordnungspunkt '+re.escape(nr)+r'\s',raw):return
+    hits=re.findall(r'Anzahl abgegebener Stimmen: (\d+) (?:Abstimmungstext: (.{1,120}?) )?Ergebnis: Ja (\d+) Nein (\d+) Enthalten (\d+)',raw)
+    if len(hits)!=1:return
+    total,status,yes,no,abstain=hits[0]
+    if not int(total) or int(total)!=int(yes)+int(no)+int(abstain):return
+    label={'Dem Beschluss wurde zugestimmt.':'Zugestimmt',
+           'Dem Beschluss wurde einstimmig zugestimmt.':'Einstimmig zugestimmt',
+           'Der Beschluss wurde abgelehnt.':'Abgelehnt'}.get(status,'Abstimmung')
+    vote=f'{label} · Ja {yes} · Nein {no} · Enthaltungen {abstain}'
+    r.setdefault('facts',{})[nr]={'vote':vote}
+
 def ris_detail(r,h):
     items=[]
     for a in h.xpath('//div[contains(@class,"rp-top-list-wrapper")][starts-with(normalize-space(.),"Öffentlicher Teil")]//div[@class="top-item-link"]/a'):
         m=re.search(r'Detailseite des ([\d.]+) Tagesordnungspunkts (.+) öffnen',text(a))
         if m:
+            ris_result(r,h,a,m[1])
             items.append([m[1],m[2],'Sitzungsvorlage' in text(a.getparent().getparent()),local(r['url'],a.get('href'))])
     if items or 'Tagesordnungspunkte noch nicht vorhanden' in text(h):r['items']=items
     r['protocol']=public_protocol(r['url'],h)
@@ -223,13 +249,17 @@ def le_calendar(base):
         p.goto(url.urljoin(base,'si010'),wait_until='domcontentloaded')
         p.wait_for_selector('.calendar tr td')
         entries=[]
-        for i in range(-1,5):
-            if i>=4:
+        start=dt.date.fromisoformat(today)-dt.timedelta(days=90)
+        back=int(today[:4])*12+int(today[5:7])-start.year*12-start.month
+        for i in [*range(-back,0),*range(0,back+4)]:
+
+            if i>=back+3:
                 end=dt.date.fromisoformat(today)+dt.timedelta(days=100)
                 if (end.year*12+end.month)-(int(today[:4])*12+int(today[5:7]))<4:break
             old=p.locator('#selMonth').inner_text()
-            p.locator('#prevMonth' if i==-1 else '#nextMonth').evaluate('e=>e.click()')
+            p.locator('#prevMonth' if i<0 else '#nextMonth').evaluate('e=>e.click()')
             p.wait_for_function("""old=>document.querySelector('#selMonth')?.innerText!==old && document.querySelector('.calendar tr td')""",arg=old)
+            if i<-1:continue
             entries.extend(le_month(base,html.fromstring(p.content())))
         browser.close()
     if not entries:raise ValueError('Keine Kalenderdaten')

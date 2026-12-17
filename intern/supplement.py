@@ -13,8 +13,8 @@ if today[:4]>'2026':
 def day(s):
     m=re.search(r'(\d{1,2})\.\s*(\d{1,2})\.\s*(20\d\d)',s)
     if m:return dt.date(int(m[3]),int(m[2]),int(m[1])).isoformat()
-def recent(d):
-    return d and d>='2026-01-01' and -45<=(dt.date.fromisoformat(d)-dt.date.fromisoformat(today)).days<=100
+def recent(d,days=45):
+    return d and d>='2026-01-01' and -days<=(dt.date.fromisoformat(d)-dt.date.fromisoformat(today)).days<=100
 def page(u):
     return html.fromstring(fetch(u))
 def row(c,d,t,ref,title,u):
@@ -81,7 +81,7 @@ def lichtenwald(b):
             a.get_by_text('Alle vergangenen Einträge',exact=True).last.click()
         for e in res.value.json()['data']['entries']:
             d=e['recurrence_start']
-            if not recent(d):continue
+            if not recent(d,90):continue
             path=str(int(e['id']))+'/'+d
             u=b+'#/councilservice/entry/view/'+path
             with a.expect_response(lambda r:'/entry/fetch/id/'+path.replace('/','/start/') in r.url and r.request.method!='OPTIONS') as response:
@@ -95,7 +95,9 @@ def agendas(c,b):
     aich=c=='Aichwald'
     if aich:
         first=dt.date.fromisoformat(today).replace(day=1)
-        months=[first-dt.timedelta(days=1),first,first+dt.timedelta(days=32)]
+        months=[first,first+dt.timedelta(days=32)]
+        while months[0]>dt.date.fromisoformat(today)-dt.timedelta(days=90):
+            months.insert(0,(months[0]-dt.timedelta(days=1)).replace(day=1))
         pages=[b+d.strftime('?__cjahr=%Y&__cmonat=')+str(d.month)+'&__canz=1&__cselect=0' for d in months]
     else:pages=[local(b,'meeting_period_overview_doc.xsp')]
     seen=set()
@@ -110,11 +112,11 @@ def agendas(c,b):
             if not aich:
                 parent=a.xpath('ancestor::tr[1]')
                 d=day(text(parent[0])) if parent else None
-                if not recent(d) or 'öffentlich' not in text(a).lower() or 'nicht' in text(a).lower():continue
+                if not recent(d,90) or 'öffentlich' not in text(a).lower() or 'nicht' in text(a).lower():continue
             h=page(u)
             dates=h.xpath('//title' if aich else '//*[contains(@id,":StartDate")]')
             if aich:d=day(text(dates[0])) if dates else None
-            if not recent(d):continue
+            if not recent(d,90):continue
             items=[]
             for n in h.xpath('//td[@class="tofnum" or @class="meetingSubNoC"]'):
                 tr=n.getparent()
@@ -158,7 +160,7 @@ def refresh(calendar,previous):
             print(name,len(rows),'Einträge',len(sessions),'Sitzungen',flush=True)
             # Archive confirmed metadata without retaining withdrawn future events.
             past=[r for r in older.get('rows',[]) if r[8]<today and not recent(r[8])]
-            saved=[r for r in older.get('sessions',[]) if r['day']<today and not recent(r['day'])]
+            saved=[r for r in older.get('sessions',[]) if r['day']<today and not recent(r['day'],90 if name in ('Aichwald','Lenningen','Lichtenwald') else 45)]
             return dict(rows=past+list({(r[8],r[5]):r for r in rows}.values()),sessions=saved+sessions,checked=checked)
         except Exception as e:
             print('::warning::',name,'keine aktuellen Daten bestätigt',type(e).__name__,flush=True)

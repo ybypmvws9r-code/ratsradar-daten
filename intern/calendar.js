@@ -56,9 +56,9 @@ function startCalendar(meetings,sources,data,budgets,labels,authors){
  root.innerHTML=`<header><svg viewBox="0 0 170 110" aria-hidden="true"><circle cx="128" cy="48" r="37" fill="#ffd385"/><rect x="14" y="16" width="115" height="88" rx="12" fill="#b9e5d4"/><path stroke="#104c49" stroke-width="8" d="M14 41H129M40 5V29M103 5V29"/><path fill="none" stroke="#14685f" stroke-width="8" d="M43 69L62 85L97 53"/><circle cx="129" cy="80" r="26" fill="#ffdb90"/><path stroke="#104c49" fill="none" stroke-width="5" d="M129 62V80L143 87"/></svg><small>LANDKREIS ESSLINGEN · GREMIEN</small><h1>Meine Sitzungen</h1>Öffentliche Tagesordnungen und Vergleiche</header>
  <label for="sessionCity">Meine Kommune</label><select id="sessionCity">${cities.map(c=>`<option>${esc(c)}</option>`).join('')}</select>
  <label for="sessionBody">Gremium</label><select id="sessionBody"></select>
- <label for="sessionDate">Zeitraum</label><select id="sessionDate"><option value="future">Ab heute</option><option value="past">Vergangene Sitzungen · bis zu 30 Tage</option></select>
+ <label for="sessionDate">Zeitraum</label><select id="sessionDate"><option value="future">Ab heute</option><option value="short">Vergangene Sitzungen · 30 Tage</option><option value="past">Vergangene Sitzungen · 90 Tage</option></select>
  <div id="sessionList"></div><div id="sessionView"></div>
- <details><summary>Quellen und Grenzen</summary>Öffentliche Kalenderauszüge bis zu 100 Tage im Voraus. Portale können Termine auslassen. Ein Termin allein bestätigt keine öffentliche Sitzung. Protokolle nur bei eindeutiger Veröffentlichung. Jahreslisten sind vorläufig. Änderungen werden ab dem zweiten erfolgreichen Vergleich derselben Sitzung erkannt. Hinweise zu Finanzen und Produktgruppen beruhen auf Titelbegriffen. Ähnliche Titel aus anderen Kommunen sind Recherchehilfen und belegen keine Beschlüsse. Maßgeblich ist die Einladung der Kommune. Die Ortswahl bleibt, soweit möglich, in diesem Browser.</details>`
+ <details><summary>Quellen und Grenzen</summary>Öffentliche Kalenderauszüge bis zu 90 Tage zurück und 100 Tage im Voraus. Abstimmungen und Beschlüsse erscheinen nur bei eindeutiger Zuordnung. Portale können Termine auslassen. Ein Termin allein bestätigt keine öffentliche Sitzung. Protokolle nur bei eindeutiger Veröffentlichung. Jahreslisten sind vorläufig. Änderungen werden ab dem zweiten erfolgreichen Vergleich derselben Sitzung erkannt. Hinweise zu Finanzen und Produktgruppen beruhen auf Titelbegriffen. Ähnliche Titel aus anderen Kommunen sind Recherchehilfen und belegen keine Beschlüsse. Maßgeblich ist die Einladung der Kommune. Die Ortswahl bleibt, soweit möglich, in diesem Browser.</details>`
  const select=el('sessionCity'),body=el('sessionBody'),period=el('sessionDate')
  const all=cities.flatMap(c=>(meetings[c]?.sessions||[]).map(m=>({...m,c}))).sort((a,b)=>(a.day+a.time).localeCompare(b.day+b.time))
  function bodies(name=''){
@@ -71,8 +71,9 @@ function startCalendar(meetings,sources,data,budgets,labels,authors){
  try{const c=localStorage.getItem('rr-town');if(cities.includes(c))select.value=c}catch{}
  bodies()
  function renderSession(target){
-  const c=select.value,view=el('sessionView'),past=period.value==='past'
-  const list=all.filter(m=>m.c===c&&(!body.value||m.body===body.value)&&(m.day<today)===past)
+  const c=select.value,view=el('sessionView'),past=period.value!=='future'
+  const since=new Date(Date.parse(today)-(period.value==='short'?30:90)*86400000).toISOString().slice(0,10)
+  const list=all.filter(m=>m.c===c&&(!body.value||m.body===body.value)&&m.day>=since&&(m.day<today)===past)
   if(past)list.reverse()
   view.innerHTML=''
   if(!list.length)view.innerHTML=`<article><h2>${esc(c)}</h2>Für diese Auswahl ist kein Termin erfasst. ${link(sources[c],'Kommunale Quelle prüfen')}</article>`
@@ -270,7 +271,7 @@ function startCalendar(meetings,sources,data,budgets,labels,authors){
    const a=document.createElement('article')
    a.innerHTML=`<small>TOP ${esc(nr)} ${esc(ref)} ${added?' · Ergänzt oder geändert · erkannt '+fmt(added):''}</small><h3>${esc(title)}</h3>
    ${finance.test(title)?'<span>Finanzhinweis</span>':''} ${m.facts?.[nr]?'<span>'+esc((m.facts[nr].recommend?'Empfehlung · ':'')+m.facts[nr].vote)+'</span>':/beschluss|vergabe|genehmigung/i.test(title)?'<span>Entscheidung prüfen</span>':''}
-   ${link(u,file?'Vorlage und Unterlagen':'Zum Tagesordnungspunkt')}${plan(title,c)}${compare(title,c,m.day)}`
+   ${link(u,file?'Vorlage und Unterlagen':'Zum Tagesordnungspunkt')}${m.resolutions?.[nr]?' · '+link(m.resolutions[nr],'Beschluss (PDF)'):''}${plan(title,c)}${compare(title,c,m.day)}`
    navigation(a,c,m,x)
    view.append(a)
   }
