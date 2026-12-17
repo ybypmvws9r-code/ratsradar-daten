@@ -37,7 +37,7 @@ else:
 docs=json.loads(gzip.decompress((ft/info['records']).read_bytes()))[1]
 assert all(not d[-1] for d in docs)
 s=(app/'index.html').read_text().replace('<link rel="stylesheet" href="./rr/app.css">','<style>'+(app/'rr/app.css').read_text()+'</style>')
-s=re.sub(r'<title>RatsRadar [^<]+</title>','<title>RatsRadar 1.5 · Landkreis Esslingen</title>',s)
+s=re.sub(r'<title>RatsRadar [^<]+</title>','<title>RatsRadar 1.6 · Landkreis Esslingen</title>',s)
 s=s.replace('PDF-Suche für 2026','PDF-Suche ab 2026').replace('PDF-Suche 2026 · <span','PDF-Suche ab 2026 · <span')
 s=s.replace('Vor 2026 bleibt die Metadatensuche erhalten.', 'Frühere Jahre können im PDF-Archiv ergänzt werden.')
 s=s.replace('<section class="pdfPanel">','<section class="pdfPanel"><details id="rrHistory"></details>')
@@ -54,16 +54,19 @@ for f in ['authors','search','app','load']:
   hook='factionRadar(data,authorMap,ordered,years,snapshot)'
   assert code.count(hook)==1
   code=code.replace(hook,hook+';startMandate('+mandate+')')
-  code=re.sub(r'Version 0[.]9[.][56]', 'Version 1.5', code)
+  code=re.sub(r'Version 0[.]9[.][56]', 'Version 1.6', code)
   code+='\n'+(mod/'mandate.js').read_text()
   code+='\n'+(mod/'budget.js').read_text()
   code=code.replace(';startMandate(', ';startBudget('+(mod/'budget.json').read_text()+');startMandate(',1)
   from expand import expand
-  pilot=json.dumps(expand(src,m,ft,info,app),ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')
+  saved=out.with_name('cases.json')
+  cases=json.loads(saved.read_text()) if saved.exists() else expand(src,m,ft,info,app)
+  assert cases['date']==m['date'] and isinstance(cases['rows'],list)
+  pilot=json.dumps(cases,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')
   labels=(mod/'budget.js').read_text().split(' const topics=',1)[1].splitlines()[0]
-  code=code.replace('render();ft.start()', 'render();const ready=ft.start();startAsk('+pilot+',data,authorMap,snapshot,request("kreis.json").then(r=>r.json()).catch(()=>null),ready,ft,'+mandate+','+(mod/'budget.json').read_text()+','+labels+')',1)
+  code=code.replace('render();ft.start()', 'render();const ready=ft.start();startAsk('+pilot+',data,authorMap,snapshot,request("kreis.json").then(r=>r.json()).catch(()=>null),ready,ft,'+mandate+','+(mod/'budget.json').read_text()+','+labels+',rrMeetings)',1)
   code+='\n'+(mod/'sources.js').read_text()
-  code+='\n'+(mod/'ask.js').read_text()
+  code+='\n'+(mod/'vorgang.js').read_text()+'\n'+(mod/'ask.js').read_text()
   code+='\n'+(mod/'calendar.js').read_text()
   meetings=json.dumps(json.loads((mod/'calendar.local.json').read_text()),ensure_ascii=False).replace('<',r'\u003c')
   code+='\n'+(mod/'coverage.js').read_text()

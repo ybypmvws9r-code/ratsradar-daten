@@ -3,7 +3,7 @@ run-name: ${{ github.event.schedule == '17 4 * * *' && 'RatsRadar · Morgenlauf 
 on:
   push:
     branches: [main]
-    paths: ['intern/public/ratsradar/rr/search.js', 'intern/supplement.py', 'intern/coverage.js', 'intern/daily.py', 'intern/calendar.js', 'intern/calendar_store.py', 'intern/calendar_sync.py', 'intern/calendars.json', 'intern/lock.py', 'intern/budget.js', 'intern/mandate.js', 'intern/ask.js', 'intern/decisions.py', 'intern/expand.py', 'intern/offline.py', 'intern/sources.js', 'intern/ratsradar.css']
+    paths: ['intern/vorgang.js', 'intern/public/ratsradar/rr/search.js', 'intern/supplement.py', 'intern/coverage.js', 'intern/daily.py', 'intern/calendar.js', 'intern/calendar_store.py', 'intern/calendar_sync.py', 'intern/calendars.json', 'intern/lock.py', 'intern/budget.js', 'intern/mandate.js', 'intern/ask.js', 'intern/decisions.py', 'intern/expand.py', 'intern/offline.py', 'intern/sources.js', 'intern/ratsradar.css']
   schedule:
     - cron: '17 4 * * *'
       timezone: Europe/Berlin
@@ -331,6 +331,13 @@ jobs:
           folder.mkdir(mode=0o700)
           for name, data in files.items():
               (folder / name).write_bytes(data)
+          # UI-only deployments keep the existing reviewed evidence linked to this snapshot.
+          marker = b'startAsk({"towns"'
+          if marker in html:
+              offset = html.index(marker)+len(b'startAsk(')
+              cases, _ = json.JSONDecoder().raw_decode(html[offset:].decode())
+              if cases.get("date")==meta["date"] and cases.get("rows"):
+                  (tmp / "cases.json").write_text(json.dumps(cases))
           app = tmp / "app.html"
           subprocess.run([sys.executable, "../intern/offline.py", folder, app, folder], check=True)
           if unpack(app.read_bytes()) != files:

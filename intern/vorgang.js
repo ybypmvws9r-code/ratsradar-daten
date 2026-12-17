@@ -1,0 +1,165 @@
+// Only join matching records within a municipality. Topic matches stay separate.
+function rrCases(rows,data,authors,meetings){
+ const norm=s=>rrNorm(String(s||'')).replace(/[^a-z0-9äöü]/g,'')
+ const key=(c,y,ref,t)=>JSON.stringify([c,y,rrNorm(String(ref||'')).replace(/\s/g,''),norm(t)])
+ const result=[],lookup=new Map()
+ for(const r of rows){
+  const item={...r,period:2026,steps:[...r.history],detail:true}
+  result.push(item)
+  const k=key(r.city,2026,r.ref,r.title)
+  lookup.set(k,lookup.has(k)?null:item)
+ }
+ for(const r of data){
+  const [city,type,ref,title,period,url,,,day]=r,a=authors.get(r)
+  if(type==='Amtsblatt')continue
+  const k=key(city,period,ref,title)
+  let item=lookup.get(k)
+  if(!item&&!lookup.has(k)&&a?.related){
+   item={city,ref,title,period,url,party:a.names.join(' + ')||'Nicht zugeordnet',state:'Ergebnis offen',steps:[],scope:type,warning:'Hinweis aus den Metadaten. Antragstellung und Urheberschaft in der Quelle prüfen.'}
+   result.push(item)
+   if(/\d{4}\/\d+|\d+\/\d{4}/.test(ref))lookup.set(k,item)
+  }
+  if(!item)continue
+  if(day&&(!item.first||day<item.first))item.first=day
+  if(item.url!==url&&url&&!item.steps.some(h=>h[2]===url))item.steps.push([day||'','RIS-Eintrag',url])
+ }
+ for(const [city,v] of Object.entries(meetings)){
+  if(city==='_extra')continue
+  for(const m of v.sessions||[])for(const [nr,title,,link,,ref] of m.items||[]){
+   if(!ref||!/[0-9]/.test(ref))continue
+   const item=lookup.get(key(city,Number(m.day.slice(0,4)),ref,title))
+   if(!item)continue
+   const fact=m.facts?.[nr]
+   item.steps.push([m.day,m.body+' · TOP '+nr,m.protocol||link||m.url,fact?.vote?(fact.recommend?'Empfehlung · ':'')+fact.vote:''])
+  }
+ }
+ const iso=d=>/^\d\d\.\d\d\.\d{4}$/.test(d)?d.split('.').reverse().join('-'):/^\d{4}-\d\d-\d\d$/.test(d)?d:''
+ for(const r of result){
+  r.steps=r.steps.map(([d,...rest])=>[iso(d),...rest])
+  if(r.final&&!r.steps.some(h=>h[2]===r.final))r.steps.push([iso(r.date),'Beschlussprotokoll',r.final])
+  r.steps=r.steps.filter((h,i,l)=>l.findIndex(v=>v[2]===h[2]&&v[1]===h[1]&&v[0]===h[0])===i)
+   .sort((a,b)=>(a[0]||'z').localeCompare(b[0]||'z'))
+  r.sort=[iso(r.date),r.first||'',...r.steps.map(h=>h[0])].sort().at(-1)||String(r.period)
+  r.search=rrNorm([r.city,r.title,r.ref,r.party,r.body,r.why,r.pos,r.money,r.decision,r.state,...r.steps.map(s=>s[1])].join(' '))
+ }
+ return result.sort((a,b)=>b.period-a.period||Number(!!b.detail)-Number(!!a.detail)||b.sort.localeCompare(a.sort)||a.city.localeCompare(b.city,'de'))
+}
+function startCases(rows,data,authors,meetings){
+ const el=id=>document.getElementById(id)
+ function add(p,t,str,cls){const n=document.createElement(t);if(str)n.textContent=str;if(cls)n.className=cls;p.append(n);return n}
+ const tab=add(el('tabs'),'button','Vorgangsradar');tab.id='caseTab';tab.setAttribute('aria-pressed','false')
+ const root=document.createElement('section');root.id='cases16';root.hidden=true;el('extraPage').before(root)
+ root.innerHTML=`<header><small>LANDKREIS ESSLINGEN · ANTRÄGE UND BERATUNGEN</small>
+ <h1>Vom Antrag zum Beschluss</h1><div>Was wurde wo beraten und wie ging es aus?</div>
+ <svg viewBox="0 0 220 124" aria-hidden="true"><circle cx="158" cy="58" r="52" fill="#ffda88"/>
+ <g transform="rotate(-10 75 55)"><rect x="30" y="12" width="82" height="102" rx="8" fill="#78bca6"/><path stroke="#10544e" stroke-width="5" d="M45 33h48M45 47h32"/></g>
+ <rect x="69" y="16" width="86" height="104" rx="8" fill="#d9f3e8"/><path stroke="#448e80" stroke-linecap="round" stroke-width="6" d="M86 37h43M86 53h51M86 69h36M86 85h24"/>
+ <circle cx="156" cy="87" r="33" fill="#0b443f"/><path d="M139 87l12 11 22-24" stroke="#ffda88" stroke-width="7" stroke-linecap="round" fill="none"/></svg></header>
+ <label>Thema oder Aktenzeichen<input id="caseQ" type="search" placeholder="z. B. Grundsteuer C, Bücherei oder HA/063/2026"></label>
+ <div class="caseFilters"><label>Kommune<select id="caseCity"></select></label><label>Jahr<select id="caseYear"></select></label><label>Fraktion oder Gruppe<select id="caseParty"></select></label><label>Beratungsstand<select id="caseState"></select></label></div>
+ <div class="caseTools"><label><input id="caseDetails" type="checkbox" checked> Nur ausgewertete Fundstellen</label><button id="caseReset">Zurücksetzen</button></div>
+ <details><summary>Was ist belegt?</summary><p>Die vertiefte Auswertung betrifft 2026. Ohne den Haken werden auch Antragshinweise aus älteren und aktuellen RIS-Titeln angezeigt. Mehrere Fundstellen können zum selben Antrag gehören. Eine Ausschussempfehlung ist kein Ratsbeschluss. Beträge im Antrag belegen weder eine Aufnahme in den Haushalt noch tatsächliche Ausgaben.</p></details>
+ <p id="caseCount" role="status"></p><div id="caseList"></div><button id="caseMore">Weitere Fundstellen</button>`
+ const q=el('caseQ'),more=el('caseMore'),list=el('caseList'),detail=el('caseDetails')
+ const filters=[['caseCity','city','Alle Kommunen'],['caseYear','period','Alle Jahre'],['caseParty','party','Alle Gruppen'],['caseState','state','Alle Ergebnisse']]
+ const fmt=d=>d?d.split('-').reverse().join('.'):''
+ function source(p,u,label){
+  if(!/^https:\/\//.test(u))return
+  const a=add(p,'a',label+' ↗');a.href=u;a.target='_blank';a.rel='noopener noreferrer'
+ }
+ function field(p,label,value){
+  if(!value||value==='-')return
+  add(p,'h4',label);add(p,'p',value)
+ }
+ // Suggest other towns by title, never append these as stages of the same case.
+ function compare(parent,r){
+  const skip=new Set('antrag anträge fraktion gemeinderat gemeinderats haushaltsantrag haushaltsanträge haushalt haushaltsplan gemeinde stadt beschluss beratung beschlussfassung grünen grüne freie wähler gemeinderatssitzung durch einer eines über sowie weiteren weitere einen betreff'.split(' '))
+  const words=t=>[...new Set((rrNorm(t).match(/[a-zäöü]+/g)||[]).filter(w=>w.length>=5&&!skip.has(w)))]
+  const terms=words(r.title)
+  if(!terms.length)return
+  const best=new Map()
+  for(const other of records){
+   if(other.city===r.city)continue
+   const common=words(other.title).filter(w=>terms.includes(w))
+   if(common.length<2&&!common.some(w=>w.length>=9))continue
+   const score=common.reduce((n,w)=>n+w.length,0)
+   if(score>(best.get(other.city)?.score||0))best.set(other.city,{other,score,common})
+  }
+  if(!best.size)return
+  const similar=add(parent,'details')
+  add(similar,'summary','Ähnliche Titel in anderen Kommunen ('+best.size+')')
+  add(similar,'p','Je Kommune ein Vergleich nach Titelwörtern, auch außerhalb der Filter. Die Vorgänge sind eigenständig.')
+  for(const {other,common} of [...best.values()].sort((a,b)=>b.score-a.score)){
+   const part=add(similar,'p')
+   add(part,'b',other.city+' · '+other.period+' · '+(other.detail?other.state:'Hinweis aus RIS-Titel'))
+   add(part,'br');source(part,other.url,other.title)
+   add(part,'br');add(part,'small','Gemeinsame Wörter · '+common.join(', '))
+  }
+ }
+ function card(r){
+  const box=add(list,'article')
+  add(box,'small',[r.city,r.period,r.ref].filter(Boolean).join(' · '))
+  add(box,'h3',r.title)
+  const line=add(box,'div',null,'caseLine')
+  add(line,'span',r.state,'caseBadge');add(line,'span',r.party)
+  if(r.warning)add(box,'p',r.warning,'caseNote')
+  const d=add(box,'details')
+  add(d,'summary','Verlauf und Quellen')
+  d.ontoggle=()=>{
+   if(!d.open||d.children.length>1)return
+   const flow=add(d,'ol')
+   const initial=add(flow,'li')
+   add(initial,'b',r.first?'RIS-Eintrag · '+fmt(r.first):'Ausgangsdokument')
+   field(initial,'Antrag · Auszug',r.body);field(initial,'Begründung · Auszug',r.why)
+   source(initial,r.url,'Originalquelle')
+   if(r.pos||r.money&&r.money!=='-'){
+    const budget=add(initial,'div',null,'caseMoney')
+    field(budget,'Haushaltsstelle laut Antrag',r.pos);field(budget,'Finanzielle Auswirkungen laut Antrag',r.money)
+    add(budget,'small','Ob der Betrag in den Haushaltsplan übernommen wurde, ist hier nicht belegt.')
+   }
+   for(const [day,g,u,vote] of r.steps){
+    const step=add(flow,'li');add(step,'b',[fmt(day),g].filter(Boolean).join(' · '))
+    if(vote)add(step,'p',vote)
+    source(step,u,'Zur Beratung')
+   }
+   const final=add(flow,'li')
+   add(final,'b',[r.state,r.date].filter(Boolean).join(' · '))
+   if(r.state==='Ergebnis offen')add(final,'p','Es liegt keine eindeutige Entscheidung vor.')
+   if(r.decision)add(final,'p',r.decision)
+   field(final,'Abstimmung über den Beschlusstext',r.vote)
+   source(final,r.final,'Beschlussprotokoll')
+   compare(d,r)
+  }
+ }
+ let records,limit=15
+ function draw(){
+  const terms=rrNorm(q.value.trim()).split(/\s+/).filter(Boolean)
+  const matches=records.filter(r=>(!detail.checked||r.detail)&&filters.every(([id,k])=>!el(id).value||el(id).value===String(r[k]))&&terms.every(w=>w.length===1?r.search.split(/[^a-zäöü0-9]+/).includes(w):r.search.includes(w)))
+  const n=matches.length,cities=new Set(matches.map(r=>r.city)).size
+  el('caseCount').textContent=n?n+' Fundstelle'+(n===1?'':'n')+' in '+cities+' Kommune'+(cities===1?'':'n'):'Keine Fundstelle für diese Auswahl. Filter ändern oder auch Hinweise aus RIS-Titeln einbeziehen.'
+  list.replaceChildren();matches.slice(0,limit).forEach(card);more.hidden=n<=limit
+ }
+ function resetLimit(){limit=15;draw()}
+ function init(){
+  records=rrCases(rows,data,authors,meetings)
+  for(const [id,k,label] of filters){
+   const menu=el(id);menu.add(new Option(label,''))
+   const values=[...new Set(records.map(r=>String(r[k]||'')).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'de'))
+   if(k==='period')values.reverse()
+   for(const v of values)menu.add(new Option(v,v))
+   menu.onchange=()=>{if(menu.value&&!records.some(r=>r.detail&&String(r[k])===menu.value))detail.checked=false;resetLimit()}
+  }
+  detail.onchange=()=>{if(detail.checked&&el('caseYear').value!=='2026')el('caseYear').value='';resetLimit()}
+  q.oninput=resetLimit;more.onclick=()=>{limit+=15;draw()}
+  el('caseReset').onclick=()=>{q.value='';for(const [id] of filters)el(id).value='';detail.checked=true;resetLimit()}
+  draw()
+ }
+ el('tabs').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return
+  root.hidden=b!==tab;tab.setAttribute('aria-pressed',String(!root.hidden))
+  if(root.hidden)return
+  for(const id of ['trends','searchPage','fr','extraPage','hh100','md97','ask11','session12'])if(el(id))el(id).hidden=true
+  for(const t of el('tabs').children)t.setAttribute('aria-pressed',String(t===tab))
+  if(!records)init()
+ })
+}

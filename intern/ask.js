@@ -1,4 +1,4 @@
-function startAsk({rows,date},data,authors,snapshot,county,ready,ft,councils,budgets,labels){
+function startAsk({rows,date},data,authors,snapshot,county,ready,ft,councils,budgets,labels,meetings){
  const towns=Object.keys(councils).sort((a,b)=>a.localeCompare(b,'de'))
  const count=t=>data.filter(r=>r[0]===t).length
  const el=id=>document.getElementById(id)
@@ -14,7 +14,7 @@ function startAsk({rows,date},data,authors,snapshot,county,ready,ft,councils,bud
    for(const t of el('tabs').children)t.setAttribute('aria-pressed',String(t===tab))
   }
  })
- root.innerHTML=`<header><div class="askHero"><div><small>LANDKREIS ESSLINGEN · 1.5</small>
+ root.innerHTML=`<header><div class="askHero"><div><small>LANDKREIS ESSLINGEN · 1.6</small>
  <h1>Frag RatsRadar</h1><p>${towns.length} Kommunen · ${data.length.toLocaleString("de-DE")} Einträge · ${snapshot.docs.toLocaleString("de-DE")} PDFs ab 2026</p></div>
  <svg viewBox="0 0 280 128" aria-hidden="true">
  <circle cx="221" cy="58" r="44" fill="#ffd37e"/>
@@ -160,8 +160,8 @@ function startAsk({rows,date},data,authors,snapshot,county,ready,ft,councils,bud
   refresh()
  }
  draw()
- // All eight views have registered their buttons at this point.
- const order=['sessionTab','searchTab','askTab','trendTab','hhTab','frTab','mdTab','extraTab']
+ startCases(rows,data,authors,meetings)
+ const order=['sessionTab','searchTab','caseTab','askTab','trendTab','hhTab','frTab','mdTab','extraTab']
  el('searchTab').textContent='Suche & Anträge'
  el('tabs').append(...order.map(el))
  // Activate once the base app has initialized its search view.

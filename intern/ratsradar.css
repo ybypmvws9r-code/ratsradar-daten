@@ -254,3 +254,33 @@ body .rrRelated button{display:block;width:100%;text-align:left;background:#e5ef
 #rrHistory button:disabled{opacity:1;color:#405f59;background:#edf4f1;cursor:default}
 #rrHistory button:enabled{color:#fff;background:#11524c}
 @media(max-width:480px){#rrHistory .rrArchiveRow{grid-template-columns:98px minmax(0,1fr);gap:8px;font-size:13px}}
+
+/* Vorgangsradar */
+#cases16 header{position:relative;padding:28px 25% 28px 26px;margin:18px 0}
+#cases16 header svg{position:absolute;width:22%;right:2%;top:50%;transform:translateY(-50%)}
+#cases16 label{display:block;min-width:0}
+#cases16 :is(select,input[type=search]){width:100%;margin-top:5px}
+#cases16 .caseFilters{display:grid;grid-template-columns:1.2fr .65fr 1fr 1.2fr;gap:12px;margin:12px 0}
+#cases16 :is(.caseLine,.caseTools){display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:15px}
+#cases16 .caseTools{justify-content:space-between;margin-bottom:12px}
+#cases16 .caseBadge{background:#e2f1e9;color:#114f49;font-weight:650;border-radius:7px;padding:4px 9px}
+#caseCount{color:#143f3c;font-weight:650}
+#caseList article{background:#fff;border:1px solid #d5e5df;border-radius:15px;margin-bottom:12px;padding:18px 20px;overflow-wrap:anywhere}
+#caseList h3{margin:8px 0}
+#caseList summary{margin-top:14px}
+#caseList ol{list-style:none;padding:0 0 0 6px}
+#caseList li{border-left:2px solid #acd9cb;position:relative;padding:0 0 18px 20px}
+#caseList li:last-child{padding-bottom:0;border-left-color:transparent}
+#caseList li:before{content:"";position:absolute;left:-7px;top:5px;background:#156a60;width:12px;height:12px;border-radius:50%}
+#caseList li>b{display:block;font-size:16px!important;color:#104b45}
+#caseList :is(p,a,.caseNote){font-size:15px;line-height:1.5;margin:6px 0}
+#caseList h4{font-size:15px!important;margin:12px 0 0}
+#caseList .caseMoney{border-radius:10px;background:#eff7f3;padding:3px 14px 12px;margin:12px 0}
+@media(max-width:850px){#cases16 .caseFilters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){
+ #cases16 header{padding:20px 16px}
+ #cases16 header svg{position:static;transform:none;display:block;width:135px;margin:10px auto 0}
+ #caseList article{padding:14px}
+ #tabs #extraTab{grid-column:1/-1}
+}
+@media(min-width:721px){body #tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}}
