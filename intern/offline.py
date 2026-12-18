@@ -17,7 +17,7 @@ if set(sources)!={item['city'] for item in m['files']}:
 database=snapshot(src,ft,out,m,info,Path('public'),sources)
 def module_json(name):
  return database['intern/'+name].decode()
-from quality22 import validate, reviewed_plans
+from quality22 import validate, reviewed_plans, confirmed_plans
 quality22=validate(src,ft,m,info,module_json)
 files=[src/'index.json',src/m['analysis']['file'],*(src/x['file'] for x in m['files']),ft/'status.json',ft/info['records']]
 county=ft/'kreis.json'
@@ -72,7 +72,8 @@ for f in ['authors','search','app','load']:
   code+='\n'+(mod/'mandate.js').read_text()
   code+='\n'+(mod/'debt.js').read_text().replace('/*DEBT*/{}',(mod/'debt.json').read_text().replace('<',r'\u003c'))+'\n'
   checked=reviewed_plans(json.loads(module_json('budget.json')),json.loads(module_json('budget_history.json')))
-  code+='\n'+(mod/'budget.js').read_text().replace('/*CHECKS22*/{}',json.dumps(checked).replace('<',r'\u003c')).replace('/*BUDGET_HISTORY*/{}',module_json('budget_history.json').replace('<',r'\u003c'))
+  decisions=confirmed_plans(json.loads(module_json('budget.json')),checked)
+  code+='\n'+(mod/'budget.js').read_text().replace('/*DECISIONS*/[]',json.dumps(decisions).replace('<',r'\u003c')).replace('/*CHECKS22*/{}',json.dumps(checked).replace('<',r'\u003c')).replace('/*BUDGET_HISTORY*/{}',module_json('budget_history.json').replace('<',r'\u003c'))
   code=code.replace(';startMandate(', ';startBudget('+module_json('budget.json')+');startMandate(',1)
   from expand import expand
   saved=out.with_name('cases.json')

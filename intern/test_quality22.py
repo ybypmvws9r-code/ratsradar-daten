@@ -52,6 +52,25 @@ class QualityTests(unittest.TestCase):
                 self.assertEqual(reviewed_plans([plan],{}),{})
                 plan['values']['5110'][idx] -= 1
 
+    def test_decision_priority(self):
+        from quality22 import confirmed_plans
+        rows = json.loads((ROOT/'plan_decisions.json').read_text())
+        self.assertEqual(len({(r['city'],r['product'],r['year']) for r in rows}),10)
+        for r in rows:
+            k,y,n = r['product'],r['year'],r['city']
+            values = {k:[r['amount']]}
+            doc = {'url':r['source'],'values':values,'both':values}
+            plan = dict(doc,name=n) if y==2025 else {'name':n,'year'+str(y-2000):doc}
+            checked = {n:{k:{y:True}}}
+            self.assertEqual(confirmed_plans([plan],checked),[r])
+            self.assertEqual(confirmed_plans([plan],{}),[])
+            values[k][0]+=1
+            self.assertEqual(confirmed_plans([plan],checked),[])
+            values[k][0]=r['prior']
+            (plan if y==2025 else doc)['url']=r['priorUrl']
+            with self.assertRaises(ValueError):
+                confirmed_plans([plan],checked)
+
     def test_shared_document(self):
         js = (ROOT/'public/ratsradar/rr/search.js').read_text().split('const rrStops')[0]
         subprocess.run(['node','-e',js+"""

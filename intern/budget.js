@@ -116,7 +116,29 @@ function startBudget(data,standalone=false){
   const a=point(d,k,y-1),b=point(d,k,y)
   if(jump(a,b))jumps22.push({sources:[evidence(d,k,y-1),evidence(d,k,y)],year:y-1,label:d.name+' · '+topics[k]+' · '+(y-1)+'–'+y+' · '+euro(a)+' → '+euro(b)})
  }
- startBudget.qa22={checks:jumps22}
+ const decisions=/*DECISIONS*/[]
+ const decisionFor=(d,k,y)=>decisions.find(c=>c.city===d.name&&c.product===k&&c.year===y)
+ function decisionCard(c){
+  const block=document.createElement('div')
+  block.className='rrPlanDecision'
+  const title=document.createElement('strong')
+  title.textContent=c.city+' · '+topics[c.product]+' · '+c.year
+  block.append(title)
+  const detail=document.createElement('p')
+  detail.textContent=c.label+' · '+euro(c.amount)+' statt '+euro(c.prior)+'. '+c.note
+  block.append(detail)
+  for(const [text,href] of [...c.links,['Frühere Fassung',c.priorUrl+'#page='+c.priorPage]]){
+   const a=document.createElement('a')
+   if(!href.startsWith('https://'))continue
+   a.href=href
+   a.target='_blank'
+   a.rel='noopener noreferrer'
+   a.textContent=text+' ↗'
+   block.append(a)
+  }
+  return block
+ }
+ startBudget.qa22={checks:jumps22,decisions,decisionCard}
  const current=allCities.filter((d,i)=>availability[i][4])
  const coverage=years.map((y,i)=>y+': '+availability.filter(row=>row[i]).length).join(' · ')
  by('hhRegular').insertAdjacentHTML('beforeend','<details class="hhSources" id="hhCoverage"><summary>Planwerte nach Kommune und Jahr · 2022–2026</summary><p>Anzahl der Produktgruppen mit belegtem ordentlichem Aufwand unter „Entwicklung“. Ein Strich bedeutet, dass bisher kein vergleichbarer Ansatz vorliegt.</p><div style="overflow:auto"><table style="width:100%;font-size:14px"><thead><tr><th scope="col">Kommune</th>'+years.map(y=>'<th scope="col">'+y+'</th>').join('')+'</tr></thead><tbody>'+allCities.map((d,i)=>'<tr><th scope="row" style="text-align:left">'+d.name+'</th>'+availability[i].map(v=>'<td style="text-align:center;padding:5px">'+(v||'–')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div></details>')
@@ -216,21 +238,22 @@ function startBudget(data,standalone=false){
     return '<div class="rowH"><div class="lineH"><b>'+(single?topics[k]+' · '+k:d.name)+'</b><strong>'+(from===to&&year==='curve'?'Nur '+from:year==='both'||year==='curve'?from+' → '+to+' · '+sign(diff)+euro(diff)+(rate==null?' · Basis 0':' · '+sign(rate)+pct(rate)):'')+'</strong></div>'+
      (year==='curve'?curve5(values):year==='both'?bar(from,a)+bar(to,b):bar(year,selected))+
      (alert&&pp!=null?'<p>Median '+pct(median)+' ('+size+' Kommunen) · Abstand '+sign(pp)+pp.toLocaleString('de-DE',{maximumFractionDigits:2})+' Prozentpunkte</p>':'')+
-     [22,23].filter(y=>includesYear(y+2000)).map(y=>d['year'+y]?.alternative?.values[k]?'<p class="warnH">Abweichende Fassung 20'+y+' unter „Quellen und Vorgänge“.</p>':'').join('')+
+     years.filter(includesYear).map(y=>decisionFor(d,k,y)).filter(Boolean).map(c=>decisionCard(c).outerHTML).join('')+
+     [22,23].filter(y=>includesYear(y+2000)).map(y=>!decisionFor(d,k,2000+y)&&d['year'+y]?.alternative?.values[k]?'<p class="warnH">Abweichende Fassung 20'+y+' unter „Quellen und Vorgänge“.</p>':'').join('')+
      (jump(a,b)?'<p class="rrFlag">'+(checked?'Starke Veränderung · beide Beträge mit den Planunterlagen abgeglichen.':'Prüfhinweis · starke Veränderung. Planfassung und Zuordnung prüfen.')+'</p>':'')+
      (notes.length?'<p>'+notes.join(' · ')+'</p>':'')+
-     '<small>'+(includesYear(2026)&&d.status?'2026 · '+d.status+' ':'')+(includesYear(2024)&&old!=null?'2024 aus '+version:'')+'</small>'+(includesYear(2025)&&alt&&alt[0]!==x?'<p class="warnH">Abweichende Fassung 2025 · '+euro(alt[0])+' statt '+euro(x)+' im Vorjahresansatz.</p>':'')+
+     '<small>'+(includesYear(2026)&&d.status?'2026 · '+d.status+' ':'')+(includesYear(2024)&&old!=null?'2024 aus '+version:'')+'</small>'+(includesYear(2025)&&!decisionFor(d,k,2025)&&alt&&alt[0]!==x?'<p class="warnH">Abweichende Fassung 2025 · '+euro(alt[0])+' statt '+euro(x)+' im Vorjahresansatz.</p>':'')+
      '<details class="hhSources"><summary>Quellen und Vorgänge</summary>'+(p&&(includesYear(2026)||includesYear(2025)&&d.both?.[k])?link(d.url,p,d.both?.[k]?'Plan 2026 mit Vorjahresansatz':'Plan 2026'):'')+
      (archive[d.name]||[]).filter(doc=>includesYear(doc.year)&&doc.values[k]&&doc.values[k][0]===point(d,k,doc.year)).map(doc=>sourceNote(doc,k)).join('')+
      [2022,2023].filter(includesYear).map(yr=>{
       const doc=d['year'+(yr-2000)],entry=doc?.values[k]
       const altDoc=doc?.alternative,altEntry=altDoc?.values[k]
       return entry?'<p>'+link(doc.url,entry[1],'Ansatz '+yr+' · '+doc.label)+' · '+euro(entry[0])+'</p>'+
-       (altEntry?'<p>'+link(altDoc.url,altEntry[1],'Abweichender Ansatz '+yr+' · '+altDoc.label)+' · '+euro(altEntry[0])+'</p>':''):''
+       (altEntry&&!decisionFor(d,k,yr)?'<p>'+link(altDoc.url,altEntry[1],'Abweichender Ansatz '+yr+' · '+altDoc.label)+' · '+euro(altEntry[0])+'</p>':''):''
      }).join('')+
      (includesYear(2024)&&old!=null?'<p>'+link(d.year24.url,evidence(d,k,2024)?.[1]??d.year24.values[k][1],'Ansatz 2024 · '+version)+' · '+euro(old)+'</p>':'')+
-     (includesYear(2024)&&other?'<p>'+link(d.year24.alternate.url,other[1],d.id===31?'Abweichender Entwurf 2024':'Abweichende Planunterlage 2024')+' · '+euro(other[0])+'</p>':'')+
-     (includesYear(2025)&&alt&&(old==null||alt[0]!==x||d.year24.source===2024)?'<p>'+link(d.original25.url,alt[1],d.id===28?'Entwurf 2025':'Planunterlage 2025')+' · '+euro(alt[0])+'</p>':'')+
+     (includesYear(2024)&&other&&!decisionFor(d,k,2024)?'<p>'+link(d.year24.alternate.url,other[1],d.id===31?'Abweichender Entwurf 2024':'Abweichende Planunterlage 2024')+' · '+euro(other[0])+'</p>':'')+
+     (includesYear(2025)&&!decisionFor(d,k,2025)&&alt&&(old==null||alt[0]!==x||d.year24.source===2024)?'<p>'+link(d.original25.url,alt[1],d.id===28?'Entwurf 2025':'Planunterlage 2025')+' · '+euro(alt[0])+'</p>':'')+
      '<p>'+related(d,k)+'</p></details></div>'
    }).join('')+'</div>':'<p>Für diese Auswahl fehlen vergleichbare Planwerte.</p>')
  }

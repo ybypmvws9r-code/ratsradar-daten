@@ -105,3 +105,30 @@ def reviewed_plans(plans, history):
                     if key in audit:
                         matches.setdefault(name,{}).setdefault(k,{})[year] = [doc['url'],*audit[key]]
     return matches
+
+
+def confirmed_plans(plans, checked):
+    decisions = json.loads(Path(__file__).with_name('plan_decisions.json').read_text())
+    result = []
+    for decision in decisions:
+        name, k, year = (decision[field] for field in ('city','product','year'))
+        d = next((p for p in plans if p['name']==name), None)
+        if not d:
+            continue
+        doc = d if year==2025 else d.get('year'+str(year-2000)) or {}
+        row = doc.get('both' if year==2025 else 'values',{}).get(k)
+        if not row:
+            continue
+        require(not (doc['url']==decision['priorUrl'] and row[0]==decision['prior']),
+                'Ältere Haushaltsfassung statt geprüftem Ansatz · '+name+' '+k)
+        if row[0]!=decision['amount'] or doc['url']!=decision['source']:
+            continue
+        if not checked.get(name,{}).get(k,{}).get(year):
+            continue
+        previous = d.get('original25') if year==2025 else doc.get('alternate' if year==2024 else 'alternative')
+        if previous and k in previous['values']:
+            old = previous['values'][k]
+            if old[0]!=decision['prior'] or previous['url']!=decision['priorUrl']:
+                continue
+        result.append(decision)
+    return result

@@ -67,7 +67,12 @@ function rrCoverage(data,index,calendar,ft,plans,councils,authors){
   const panel=create(audit,'details')
   audit.addEventListener('toggle',()=>{
    if(!audit.open||panel.childNodes.length||!startBudget.qa22)return
-   const {checks}=startBudget.qa22
+   const {checks,decisions,decisionCard}=startBudget.qa22
+   if(decisions.length){
+    const plans=create(audit,'details')
+    create(plans,'summary','Abweichende Planfassungen · '+decisions.length+' abgeglichen')
+    for(const c of decisions.slice().sort((a,b)=>a.city.localeCompare(b.city,'de')||a.year-b.year))plans.append(decisionCard(c))
+   }
    const open=checks.filter(c=>!c.sources.every(Boolean)).length
    create(panel,'summary','Haushalt · '+(checks.length-open)+' von '+checks.length+' Jahreswechseln abgeglichen · '+open+' offen')
    create(panel,'p','Geprüft wurden die Planansätze in den damals abgerufenen PDF-Fassungen. Die Prüfung belegt weder die Ursache noch den Vollzug. Die verlinkten Dateien können sich ändern.')

@@ -416,3 +416,4 @@ body .neighbor details{margin:8px 0}
 }
 .rrFlag{padding:.6rem .8rem;border-left:3px solid #ac7011;background:#fff6e2;color:#583b0c;font-size:.9rem} #rrQualityPanel ul{max-height:24rem;overflow:auto;padding-left:1.4rem}
 #rrQualityPanel li{padding-block:.4rem} #rrQualityPanel li a,#rrQualityPanel li small{display:block;width:fit-content}
+.rrPlanDecision{margin:12px 0;padding:14px;background:#edf6f1;border-radius:10px;overflow-wrap:anywhere}.rrPlanDecision a{display:inline-block;margin:4px 14px 4px 0}
