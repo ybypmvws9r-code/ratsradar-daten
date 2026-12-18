@@ -25,10 +25,20 @@ function setupDebt(root,by){
   const max=Math.max(1,...vals)
   return '<div class="panelH"><h3>'+label+'</h3><div class="debtCurve">'+vals.map((v,i)=>'<div><small>'+euro(v)+'</small><span style="height:'+Math.round(78*v/max)+'px"></span><b>'+(2022+i)+'</b></div>').join('')+'</div></div>'
  }
+ function creditPanel(d){
+  if(d.older){
+   const [a,b,url,label]=d.older
+   return '<b>Nur ältere Finanzplanung verfügbar</b><p>'+link(url,label)+' · 2026 '+euro(a)+' · 2027 '+euro(b)+'</p><small>Damals erwartete Beträge. In der aktuellen Übersicht nicht mitgezählt.</small>'
+  }
+  if(!d.credit)return '<p>Für diesen Ort fehlen geprüfte Angaben zum Kreditansatz.</p>'
+  return '<b>Kreditansätze im Kernhaushalt</b>'+d.credit.map((value,k)=>{
+   const source=d.creditSources[k]
+   return '<div class="debtRow"><b>'+(2026+k)+' · '+euro(value)+'</b>'+(source?link(...source):'Keine belegte Angabe')+'</div>'
+  }).join('')+(d.creditNote?'<p class="debtNote">'+d.creditNote+'</p>':'')
+ }
  function render(){
   const n=picker.value,d=n?cities[n]:county,i=+year.value,y=2022+i
   const head=n||'Landkreis Esslingen'
-  const credit=d.credit
   const diff=d.levy[5]-d.levy[4]
   const coverage=[0,1].map(k=>names.filter(t=>cities[t].credit?.[k]!=null).length)
   const debt=i<4?euro(d.debt[i]):n?'Keine geprüfte Prognose':euro([197990223,190613644][i-4])
@@ -47,11 +57,11 @@ function setupDebt(root,by){
    <div class="debtRow"><b>Änderung</b><b>${diff>0?'+':''}${euro(diff)}</b></div>
    <small>Der Hebesatz steigt um 1,3 Prozentpunkte. Auch die Steuerkraftsumme verändert sich.</small></div>
    <div class="panelH"><h3>Finanzplanung 2026 und 2027</h3>
-   ${n?(credit?'<b>Geplante Kreditaufnahmen</b><p>2026 · '+euro(credit[0])+'<br>2027 · '+euro(credit[1])+'</p>'+link(credit[2],'Grundplan · '+credit[3])+'<p>Inklusive vergleichbarer Finanzierungsvorgänge laut Finanzplan. 2027 teils mittelfristige Planung. Nachträge können abweichen.</p>':'Für diesen Ort fehlen geprüfte Angaben zur Kreditaufnahme.'): '<p>Der Kreis rechnet einschließlich Investitionskostenzuschüssen für die medius Kliniken mit einer Gesamtverschuldung von <b>243.308.022 €</b> Ende 2026 und <b>231.014.601 €</b> Ende 2027. Die Abgrenzung weicht von der amtlichen Statistik ab.</p>'+link(urls[5],'Fortschreibung · Anlage 3')}
-   <p>Kreditaufnahmen sind Zuflüsse im Jahr. Für die Veränderung des Schuldenstands spielen auch Tilgungen eine Rolle. „k. A.“ bedeutet fehlender Nachweis.</p></div>
-   <details><summary>Alle 44 Kommunen · ${y}</summary><p>${i<4?'Ist-Schulden zum 31.12.':'Kreditaufnahme laut Planung'} und Kreisumlage ${i===5?'(Entwurf)':'(Plan)'}</p>
+   ${n?creditPanel(d): '<p>Der Kreis rechnet einschließlich Investitionskostenzuschüssen für die medius Kliniken mit einer Gesamtverschuldung von <b>243.308.022 €</b> Ende 2026 und <b>231.014.601 €</b> Ende 2027. Die Abgrenzung weicht von der amtlichen Statistik ab.</p>'+link(urls[5],'Fortschreibung · Anlage 3')}
+   <p>Die Angaben zeigen neue Kreditermächtigungen oder geplante Einzahlungen laut Finanzplan, teils einschließlich vergleichbarer Vorgänge. Ein Ansatz von 0 € schließt Abrufe aus Vorjahren nicht aus. Tilgungen verändern den Schuldenstand ebenfalls. „k. A.“ bedeutet fehlender Nachweis.</p></div>
+   <details><summary>Alle 44 Kommunen · ${y}</summary><p>${i<4?'Ist-Schulden zum 31.12.':'Kreditansatz laut Planung'} und Kreisumlage ${i===5?'(Entwurf)':'(Plan)'}</p>
    ${i>3?'<p>Kreditangaben für '+coverage[i-4]+' von 44 Kommunen. Fehlende Werte werden nicht als null gezählt.</p>':''}
-   ${names.map((name,j)=>{const a=cities[name];return '<div class="debtRow"><button data-town="'+j+'">'+name+'</button><span>'+(i<4?'Schulden ':'Kredite ')+euro(i<4?a.debt[i]:a.credit?.[i-4])+'</span><span>Umlage '+euro(a.levy[i])+'</span></div>'}).join('')}</details>`
+   ${names.map((name,j)=>{const a=cities[name];return '<div class="debtRow"><button data-town="'+j+'">'+name+'</button><span>'+(i<4?'Schulden ':'Kredite ')+euro(i<4?a.debt[i]:a.credit?.[i-4])+(i>3&&a.older?' · ältere Planung verfügbar':'')+'</span><span>Umlage '+euro(a.levy[i])+'</span></div>'}).join('')}</details>`
  }
  panel.onchange=e=>{e.stopPropagation();render()}
  panel.onclick=e=>{const b=e.target.closest('[data-town]');if(b){picker.value=names[+b.dataset.town];render();picker.focus()}}

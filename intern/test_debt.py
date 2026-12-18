@@ -23,3 +23,24 @@ class DebtTest(unittest.TestCase):
             expected = 373835996 if i == 5 else data['county']['levy'][i]
             self.assertEqual(sum(r['levy'][i] for r in rows), expected)
         self.assertEqual(data['county']['levy'][5], 370700200)
+
+    def test_credit_sources(self):
+        data = json.loads(Path(__file__).with_name('debt.json').read_text())
+        rows = data['cities']
+        for city, row in rows.items():
+            if 'older' in row:
+                self.assertNotIn('credit', row)
+                self.assertTrue(row['older'][2].startswith('https://'))
+            if 'credit' not in row:
+                continue
+            self.assertEqual(len(row['credit']), 2)
+            for value, source in zip(row['credit'], row['creditSources'], strict=True):
+                if value is None:
+                    self.assertIsNone(source)
+                    continue
+                self.assertGreaterEqual(value, 0)
+                url, label = source
+                self.assertTrue(url.startswith('https://') and label, city)
+        self.assertEqual(rows['Altbach']['credit'], [1937400, 0])
+        self.assertEqual(rows['Kirchheim unter Teck']['credit'], [0, 2000000])
+        self.assertEqual(rows['Wendlingen am Neckar']['credit'], [0, None])

@@ -47,9 +47,17 @@
    ],
    "credit": [
     0,
-    0,
-    "https://denkendorf.ris-portal.de/sitzungen?p_p_id=RisSitzung&p_p_lifecycle=2&p_p_state=normal&p_p_mode=view&p_p_cacheability=cacheLevelPage&_RisSitzung_sitzungId=186659&_RisSitzung_resource=singleDocument&_RisSitzung_schriftgutId=2488054#page=28",
-    "Planfassung prüfen"
+    0
+   ],
+   "creditSources": [
+    [
+     "https://denkendorf.ris-portal.de/sitzungen?p_p_id=RisSitzung&p_p_lifecycle=2&p_p_state=normal&p_p_mode=view&p_p_cacheability=cacheLevelPage&_RisSitzung_sitzungId=186659&_RisSitzung_resource=singleDocument&_RisSitzung_schriftgutId=2488054#page=28",
+     "Grundplan 2026 · Planfassung prüfen"
+    ],
+    [
+     "https://denkendorf.ris-portal.de/sitzungen?p_p_id=RisSitzung&p_p_lifecycle=2&p_p_state=normal&p_p_mode=view&p_p_cacheability=cacheLevelPage&_RisSitzung_sitzungId=186659&_RisSitzung_resource=singleDocument&_RisSitzung_schriftgutId=2488054#page=28",
+     "Finanzplanung aus 2026 · Planfassung prüfen"
+    ]
    ]
   },
   "Esslingen am Neckar": {
@@ -76,9 +84,17 @@
    ],
    "credit": [
     5000000,
-    10000000,
-    "https://www.esslingen.de/site/Esslingen_Layout_2022/get/params_E-138285999_Dattachment/25060097/Haushaltsplan%20und%20Satzung%20-%20DHH%202026-2027.pdf#page=67",
-    "Nachtrag separat"
+    10000000
+   ],
+   "creditSources": [
+    [
+     "https://www.esslingen.de/site/Esslingen_Layout_2022/get/params_E-138285999_Dattachment/25060097/Haushaltsplan%20und%20Satzung%20-%20DHH%202026-2027.pdf#page=67",
+     "Grundplan 2026 · Nachtrag separat"
+    ],
+    [
+     "https://www.esslingen.de/site/Esslingen_Layout_2022/get/params_E-138285999_Dattachment/25060097/Haushaltsplan%20und%20Satzung%20-%20DHH%202026-2027.pdf#page=67",
+     "Doppelhaushalt 2026/27 · Nachtrag separat"
+    ]
    ]
   },
   "Neuhausen auf den Fildern": {
@@ -105,9 +121,17 @@
    ],
    "credit": [
     4000000,
-    1000000,
-    "https://neuhausen-fildern.ris-portal.de/sitzungen?p_p_id=RisSitzung&p_p_lifecycle=2&p_p_state=normal&p_p_mode=view&p_p_cacheability=cacheLevelPage&_RisSitzung_sitzungId=184223&_RisSitzung_resource=singleDocument&_RisSitzung_schriftgutId=2488287#page=81",
-    "Einbringung"
+    1000000
+   ],
+   "creditSources": [
+    [
+     "https://neuhausen-fildern.ris-portal.de/sitzungen?p_p_id=RisSitzung&p_p_lifecycle=2&p_p_state=normal&p_p_mode=view&p_p_cacheability=cacheLevelPage&_RisSitzung_sitzungId=184223&_RisSitzung_resource=singleDocument&_RisSitzung_schriftgutId=2488287#page=81",
+     "Grundplan 2026 · Einbringung"
+    ],
+    [
+     "https://neuhausen-fildern.ris-portal.de/sitzungen?p_p_id=RisSitzung&p_p_lifecycle=2&p_p_state=normal&p_p_mode=view&p_p_cacheability=cacheLevelPage&_RisSitzung_sitzungId=184223&_RisSitzung_resource=singleDocument&_RisSitzung_schriftgutId=2488287#page=81",
+     "Finanzplanung aus 2026 · Einbringung"
+    ]
    ]
   },
   "Wernau (Neckar)": {
@@ -134,9 +158,17 @@
    ],
    "credit": [
     0,
-    0,
-    "https://www.wernau.de/medien/dokumente/amt-fuer-finanzen-und-personal/haushaltsplaene/0-haushaltsplan-inkl.-wirtschaftsplaene-2026-stand-beschlussfassung-26.01.2026.pdf?cid=2b7#page=34",
-    "Plan 2026"
+    0
+   ],
+   "creditSources": [
+    [
+     "https://www.wernau.de/medien/dokumente/amt-fuer-finanzen-und-personal/haushaltsplaene/0-haushaltsplan-inkl.-wirtschaftsplaene-2026-stand-beschlussfassung-26.01.2026.pdf?cid=2b7#page=34",
+     "Grundplan 2026 · Plan 2026"
+    ],
+    [
+     "https://www.wernau.de/medien/dokumente/amt-fuer-finanzen-und-personal/haushaltsplaene/0-haushaltsplan-inkl.-wirtschaftsplaene-2026-stand-beschlussfassung-26.01.2026.pdf?cid=2b7#page=34",
+     "Finanzplanung aus 2026 · Plan 2026"
+    ]
    ]
   },
   "Aichwald": {
@@ -163,9 +195,17 @@
    ],
    "credit": [
     5200000,
-    1900000,
-    "https://www.aichwald.de/site/Aichwald-Responsive/get/params_E1745121818/21002563/Haushaltsplan%202026%20-%20Haushaltseinbringung.pdf#page=28",
-    "Einbringung"
+    1900000
+   ],
+   "creditSources": [
+    [
+     "https://www.aichwald.de/site/Aichwald-Responsive/get/params_E1745121818/21002563/Haushaltsplan%202026%20-%20Haushaltseinbringung.pdf#page=28",
+     "Grundplan 2026 · Einbringung"
+    ],
+    [
+     "https://www.aichwald.de/site/Aichwald-Responsive/get/params_E1745121818/21002563/Haushaltsplan%202026%20-%20Haushaltseinbringung.pdf#page=28",
+     "Finanzplanung aus 2026 · Einbringung"
+    ]
    ]
   },
   "Filderstadt": {
@@ -189,6 +229,20 @@
     31781579,
     34049212,
     34657728
+   ],
+   "credit": [
+    30000000,
+    47000000
+   ],
+   "creditSources": [
+    [
+     "https://filderstadt.gremien.info/api.php?document_type_id=14&document_relation_id=ni_2025-1-278%7Czt_0%7C1%7C20251124190729-0_zt_0_1.pdf&agenda_item_attachment_id=ni_2025-1-278%7Czt_0%7C1%7C20251124190729-0_zt_0_1.pdf&id=69&json=1&platform=web&system=ris#page=3",
+     "Entwurf Doppelhaushalt 2026/27 · § 2"
+    ],
+    [
+     "https://filderstadt.gremien.info/api.php?document_type_id=14&document_relation_id=ni_2025-1-278%7Czt_0%7C1%7C20251124190729-0_zt_0_1.pdf&agenda_item_attachment_id=ni_2025-1-278%7Czt_0%7C1%7C20251124190729-0_zt_0_1.pdf&id=69&json=1&platform=web&system=ris#page=3",
+     "Entwurf Doppelhaushalt 2026/27 · § 2"
+    ]
    ]
   },
   "Leinfelden-Echterdingen": {
@@ -212,7 +266,22 @@
     35709474,
     33763451,
     33314926
-   ]
+   ],
+   "credit": [
+    35400000,
+    42100000
+   ],
+   "creditSources": [
+    [
+     "https://www.leinfelden-echterdingen.sitzung-online.de/wicket/resource/org.apache.wicket.Application/doc103585.pdf#page=7",
+     "Doppelhaushalt 2025/26 · § 2"
+    ],
+    [
+     "https://www.leinfelden-echterdingen.de/site/Leinfelden-Echterdingen-Internet-2026/get/params_E1966275220/25889946/Haushaltsplan_2027_2028_Entwurfsversion.pdf#page=7",
+     "Entwurf 2027/28 · § 2"
+    ]
+   ],
+   "creditNote": "Der Entwurf 2027/28 nennt auf PDF-Seite 77 für 2026 einen vorläufigen Ansatz von 40.628.500 €. Hier steht die Ermächtigung des Grundplans."
   },
   "Ostfildern": {
    "id": "081160080080",
@@ -235,6 +304,20 @@
     25604471,
     27280078,
     29076012
+   ],
+   "credit": [
+    12500000,
+    10500000
+   ],
+   "creditSources": [
+    [
+     "https://www.ostfildern.de/resources/02%20Datenobjekte/E-B%C3%BCrgerservice/Satzungen/9-Finanzen/9-4%20Haushaltssatzung%202026%20nicht%20barrierefrei.pdf#page=1",
+     "Satzung 2026 · § 2"
+    ],
+    [
+     "https://www.ostfildern.de/resources/01%20Website/Unterseiten/02%20Rathaus/Haushalt/Haushaltssatzung%20und%20Haushaltsplan%202027.pdf#page=8",
+     "Plan 2027 · § 2"
+    ]
    ]
   },
   "Aichtal": {
@@ -258,6 +341,20 @@
     5616697,
     6118190,
     6698912
+   ],
+   "credit": [
+    0,
+    3236000
+   ],
+   "creditSources": [
+    [
+     "https://www.aichtal.de/fileadmin/Dateien/Website/Dateien/Haushalt/Haushaltssatzung_und_Haushaltsplan_2026_Gesamt.pdf#page=7",
+     "Satzung 2026 · § 2"
+    ],
+    [
+     "https://www.aichtal.de/fileadmin/Dateien/Website/Dateien/Haushalt/Haushaltssatzung_und_Haushaltsplan_2027.pdf#page=7",
+     "Plan 2027 · § 2"
+    ]
    ]
   },
   "Dettingen unter Teck": {
@@ -281,6 +378,20 @@
     3512568,
     4284131,
     3735306
+   ],
+   "credit": [
+    1000000,
+    500000
+   ],
+   "creditSources": [
+    [
+     "https://www.dettingen-teck.de/media/files/haushaltsplan-2026/haushaltsplan-2026.pdf#page=97",
+     "Gesamtfinanzhaushalt 2026"
+    ],
+    [
+     "https://www.dettingen-teck.de/media/files/haushaltsplan-2026/haushaltsplan-2026.pdf#page=97",
+     "Finanzplanung aus 2026"
+    ]
    ]
   },
   "Kirchheim unter Teck": {
@@ -304,7 +415,22 @@
     27589849,
     29031300,
     29607414
-   ]
+   ],
+   "credit": [
+    0,
+    2000000
+   ],
+   "creditSources": [
+    [
+     "https://www.kirchheim-teck.de/ceasy/resource/?id=26527&download=1#page=6",
+     "Nachtrag 2026/27 · § 2"
+    ],
+    [
+     "https://www.kirchheim-teck.de/ceasy/resource/?id=26527&download=1#page=6",
+     "Nachtrag 2026/27 · § 2"
+    ]
+   ],
+   "creditNote": "Zuvor waren 11 Mio. € für 2026 und 4 Mio. € für 2027 vorgesehen."
   },
   "Notzingen": {
    "id": "081165001048",
@@ -327,6 +453,20 @@
     1766697,
     2077560,
     2307392
+   ],
+   "credit": [
+    0,
+    0
+   ],
+   "creditSources": [
+    [
+     "https://www.notzingen.de/site/Notzingen-Responsive/get/params_E-178830852/24968209/Haushaltsplan%20mit%20Wirtschaftsplan%202026.pdf#page=55",
+     "Gesamtfinanzhaushalt 2026"
+    ],
+    [
+     "https://www.notzingen.de/site/Notzingen-Responsive/get/params_E-178830852/24968209/Haushaltsplan%20mit%20Wirtschaftsplan%202026.pdf#page=55",
+     "Finanzplanung aus 2026"
+    ]
    ]
   },
   "Erkenbrechtsweiler": {
@@ -353,9 +493,17 @@
    ],
    "credit": [
     0,
-    0,
-    "https://erkenbrechtsweiler.ris-portal.de/sitzungen?p_p_id=RisSitzung&p_p_lifecycle=2&p_p_state=normal&p_p_mode=view&p_p_cacheability=cacheLevelPage&_RisSitzung_sitzungId=188403&_RisSitzung_resource=singleDocument&_RisSitzung_schriftgutId=2541767#page=49",
-    "Planfassung prüfen"
+    0
+   ],
+   "creditSources": [
+    [
+     "https://erkenbrechtsweiler.ris-portal.de/sitzungen?p_p_id=RisSitzung&p_p_lifecycle=2&p_p_state=normal&p_p_mode=view&p_p_cacheability=cacheLevelPage&_RisSitzung_sitzungId=188403&_RisSitzung_resource=singleDocument&_RisSitzung_schriftgutId=2541767#page=49",
+     "Grundplan 2026 · Planfassung prüfen"
+    ],
+    [
+     "https://erkenbrechtsweiler.ris-portal.de/sitzungen?p_p_id=RisSitzung&p_p_lifecycle=2&p_p_state=normal&p_p_mode=view&p_p_cacheability=cacheLevelPage&_RisSitzung_sitzungId=188403&_RisSitzung_resource=singleDocument&_RisSitzung_schriftgutId=2541767#page=49",
+     "Finanzplanung aus 2026 · Planfassung prüfen"
+    ]
    ]
   },
   "Owen": {
@@ -379,7 +527,22 @@
     2288922,
     1900236,
     2156272
-   ]
+   ],
+   "credit": [
+    2000000,
+    1000000
+   ],
+   "creditSources": [
+    [
+     "https://www.owen.de/fileadmin/Dateien/Website/Bilder/Logos_Wappen/00_Haushaltsplan_mit_Wirtschaftspl%C3%A4nen_2026__klein_.pdf#page=28",
+     "Finanzhaushalt 2026 · Zeile 33"
+    ],
+    [
+     "https://owen.ris-portal.de/sitzungen?p_p_id=RisSitzung&p_p_lifecycle=2&p_p_state=normal&p_p_mode=view&p_p_cacheability=cacheLevelPage&_RisSitzung_sitzungId=197588&_RisSitzung_resource=singleDocument&_RisSitzung_schriftgutId=3028128#page=23",
+     "Einbringung 2027 · Kernhaushalt"
+    ]
+   ],
+   "creditNote": "2027 sind insgesamt 2 Mio. € Kreditaufnahme geplant. Davon stammt 1 Mio. € aus der Ermächtigung für 2026. Angezeigt wird nur der neu vorgesehene Betrag."
   },
   "Lenningen": {
    "id": "081165002079",
@@ -448,7 +611,22 @@
     1046472,
     1050166,
     1177662
-   ]
+   ],
+   "credit": [
+    920000,
+    0
+   ],
+   "creditSources": [
+    [
+     "https://www.altenriet.de/fileadmin/Website/Dateien/Gemeinderat/2026/15.12.2026/%C3%96-TOP_6_Anlage_Haushaltsplanentwurf_2027_Altenriet.pdf#page=50",
+     "Ansatz 2026 im Entwurf 2027"
+    ],
+    [
+     "https://www.altenriet.de/fileadmin/Website/Dateien/Gemeinderat/2026/15.12.2026/%C3%96-TOP_6_Anlage_Haushaltsplanentwurf_2027_Altenriet.pdf#page=26",
+     "Entwurf 2027 · Vorbericht"
+    ]
+   ],
+   "creditNote": "Die Gemeinde plant, 920.000 € erst 2027 aus der Ermächtigung von 2026 abzurufen."
   },
   "Bempflingen": {
    "id": "081165003008",
@@ -471,6 +649,20 @@
     1770331,
     1967371,
     2087934
+   ],
+   "credit": [
+    0,
+    0
+   ],
+   "creditSources": [
+    [
+     "https://www.bempflingen.de/gemeinde-bempflingen/aktuelles-aus-bempflingen/1579/haushaltssatzung-und-bekanntmachung-der-haushaltssatzung",
+     "Satzung 2026 · § 2"
+    ],
+    [
+     "https://bempflingen.ris-portal.de/sitzungen?p_p_id=RisSitzung&p_p_lifecycle=2&p_p_state=normal&p_p_mode=view&p_p_cacheability=cacheLevelPage&_RisSitzung_sitzungId=184310&_RisSitzung_resource=singleDocument&_RisSitzung_schriftgutId=3055785#page=5",
+     "Einbringung 2027 · Kredite"
+    ]
    ]
   },
   "Neckartailfingen": {
@@ -494,7 +686,22 @@
     2757632,
     2357263,
     1972422
-   ]
+   ],
+   "credit": [
+    3500000,
+    0
+   ],
+   "creditSources": [
+    [
+     "https://neckartailfingen.ris-portal.de/sitzungen?p_p_id=RisSitzung&p_p_lifecycle=2&p_p_state=normal&p_p_mode=view&p_p_cacheability=cacheLevelPage&_RisSitzung_sitzungId=146511&_RisSitzung_resource=singleDocument&_RisSitzung_schriftgutId=2447917#page=4",
+     "Satzung 2026 · § 2"
+    ],
+    [
+     "https://neckartailfingen.ris-portal.de/sitzungen?p_p_id=RisSitzung&p_p_lifecycle=2&p_p_state=normal&p_p_mode=view&p_p_cacheability=cacheLevelPage&_RisSitzung_sitzungId=183572&_RisSitzung_resource=singleDocument&_RisSitzung_schriftgutId=3040442#page=5",
+     "Satzungsvorlage 2027 · § 2"
+    ]
+   ],
+   "creditNote": "Der Vorbericht auf PDF-Seite 33 sieht 2027 einen Abruf von 3 Mio. € aus der Ermächtigung 2026 vor."
   },
   "Neckartenzlingen": {
    "id": "081165003042",
@@ -520,9 +727,17 @@
    ],
    "credit": [
     6100000,
-    0,
-    "https://www.neckartenzlingen.de/fileadmin/Dateien/Neckartenzlingen/Dateien/Haushalt/2026_Haushalt_Neckartenzlingen.pdf#page=48",
-    "Planfassung prüfen"
+    0
+   ],
+   "creditSources": [
+    [
+     "https://www.neckartenzlingen.de/fileadmin/Dateien/Neckartenzlingen/Dateien/Haushalt/2026_Haushalt_Neckartenzlingen.pdf#page=48",
+     "Grundplan 2026 · Planfassung prüfen"
+    ],
+    [
+     "https://www.neckartenzlingen.de/fileadmin/Dateien/Neckartenzlingen/Dateien/Haushalt/2026_Haushalt_Neckartenzlingen.pdf#page=48",
+     "Finanzplanung aus 2026 · Planfassung prüfen"
+    ]
    ]
   },
   "Schlaitdorf": {
@@ -572,9 +787,17 @@
    ],
    "credit": [
     700000,
-    3300000,
-    "https://www.beuren.de/fileadmin/Dateien/Website_2021_B%C3%BCrger/Dateien/Rathaus_Service/Haushalt_Finanzen/Haushaltsplan_mit_Seitenzahlen.pdf#page=32",
-    "Beschlussdatum offen"
+    3300000
+   ],
+   "creditSources": [
+    [
+     "https://www.beuren.de/fileadmin/Dateien/Website_2021_B%C3%BCrger/Dateien/Rathaus_Service/Haushalt_Finanzen/Haushaltsplan_mit_Seitenzahlen.pdf#page=32",
+     "Grundplan 2026 · Beschlussdatum offen"
+    ],
+    [
+     "https://www.beuren.de/fileadmin/Dateien/Website_2021_B%C3%BCrger/Dateien/Rathaus_Service/Haushalt_Finanzen/Haushaltsplan_mit_Seitenzahlen.pdf#page=32",
+     "Finanzplanung aus 2026 · Beschlussdatum offen"
+    ]
    ]
   },
   "Kohlberg": {
@@ -598,6 +821,20 @@
     1185403,
     1345025,
     1350333
+   ],
+   "credit": [
+    0,
+    0
+   ],
+   "creditSources": [
+    [
+     "https://www.kohlberg.de/fileadmin/Dateien/Webseite/Dateien/Formulare_und_Satzungen/Satzungen/ab_2026/26-03-16-Haushaltsplan_2026_-_Gemeinde_Kohlberg-r.pdf#page=45",
+     "Gesamtfinanzhaushalt 2026"
+    ],
+    [
+     "https://www.kohlberg.de/fileadmin/Dateien/Webseite/Dateien/Formulare_und_Satzungen/Satzungen/ab_2026/26-03-16-Haushaltsplan_2026_-_Gemeinde_Kohlberg-r.pdf#page=45",
+     "Finanzplanung aus 2026"
+    ]
    ]
   },
   "Neuffen": {
@@ -624,9 +861,17 @@
    ],
    "credit": [
     1361000,
-    348000,
-    "https://neuffen.ris-portal.de/sitzungen?p_p_id=RisSitzung&p_p_lifecycle=2&p_p_state=normal&p_p_mode=view&p_p_cacheability=cacheLevelPage&_RisSitzung_sitzungId=185876&_RisSitzung_resource=singleDocument&_RisSitzung_schriftgutId=2592175#page=50",
-    "Planfassung prüfen"
+    348000
+   ],
+   "creditSources": [
+    [
+     "https://neuffen.ris-portal.de/sitzungen?p_p_id=RisSitzung&p_p_lifecycle=2&p_p_state=normal&p_p_mode=view&p_p_cacheability=cacheLevelPage&_RisSitzung_sitzungId=185876&_RisSitzung_resource=singleDocument&_RisSitzung_schriftgutId=2592175#page=50",
+     "Grundplan 2026 · Planfassung prüfen"
+    ],
+    [
+     "https://neuffen.ris-portal.de/sitzungen?p_p_id=RisSitzung&p_p_lifecycle=2&p_p_state=normal&p_p_mode=view&p_p_cacheability=cacheLevelPage&_RisSitzung_sitzungId=185876&_RisSitzung_resource=singleDocument&_RisSitzung_schriftgutId=2592175#page=50",
+     "Finanzplanung aus 2026 · Planfassung prüfen"
+    ]
    ]
   },
   "Frickenhausen": {
@@ -653,9 +898,17 @@
    ],
    "credit": [
     0,
-    0,
-    "https://frickenhausen.ris-portal.de/sitzungen?p_p_id=RisSitzung&p_p_lifecycle=2&p_p_state=normal&p_p_mode=view&p_p_cacheability=cacheLevelPage&_RisSitzung_sitzungId=192499&_RisSitzung_resource=singleDocument&_RisSitzung_schriftgutId=2675835#page=52",
-    "Planfassung prüfen"
+    0
+   ],
+   "creditSources": [
+    [
+     "https://frickenhausen.ris-portal.de/sitzungen?p_p_id=RisSitzung&p_p_lifecycle=2&p_p_state=normal&p_p_mode=view&p_p_cacheability=cacheLevelPage&_RisSitzung_sitzungId=192499&_RisSitzung_resource=singleDocument&_RisSitzung_schriftgutId=2675835#page=52",
+     "Grundplan 2026 · Planfassung prüfen"
+    ],
+    [
+     "https://frickenhausen.ris-portal.de/sitzungen?p_p_id=RisSitzung&p_p_lifecycle=2&p_p_state=normal&p_p_mode=view&p_p_cacheability=cacheLevelPage&_RisSitzung_sitzungId=192499&_RisSitzung_resource=singleDocument&_RisSitzung_schriftgutId=2675835#page=52",
+     "Finanzplanung aus 2026 · Planfassung prüfen"
+    ]
    ]
   },
   "Großbettlingen": {
@@ -682,9 +935,17 @@
    ],
    "credit": [
     0,
-    0,
-    "https://www.grossbettlingen.de/fileadmin/Dateien/Website/Dateien/Ortsrecht/Gesamtwerk_mit_EigB_2026.pdf#page=29",
-    "Planfassung prüfen"
+    0
+   ],
+   "creditSources": [
+    [
+     "https://www.grossbettlingen.de/fileadmin/Dateien/Website/Dateien/Ortsrecht/Gesamtwerk_mit_EigB_2026.pdf#page=29",
+     "Grundplan 2026 · Planfassung prüfen"
+    ],
+    [
+     "https://www.grossbettlingen.de/fileadmin/Dateien/Website/Dateien/Ortsrecht/Gesamtwerk_mit_EigB_2026.pdf#page=29",
+     "Finanzplanung aus 2026 · Planfassung prüfen"
+    ]
    ]
   },
   "Nürtingen": {
@@ -711,9 +972,17 @@
    ],
    "credit": [
     3000000,
-    12000000,
-    "https://www.nuertingen.de/fileadmin/Dateien/PDF-Dateien/2_Rathaus_und_Buergerservice/Stadtkaemmerei/Haushaltsplan/HHPL_2026_2027_Endfassung.pdf#page=397",
-    "Planfassung prüfen"
+    12000000
+   ],
+   "creditSources": [
+    [
+     "https://www.nuertingen.de/fileadmin/Dateien/PDF-Dateien/2_Rathaus_und_Buergerservice/Stadtkaemmerei/Haushaltsplan/HHPL_2026_2027_Endfassung.pdf#page=397",
+     "Grundplan 2026 · Planfassung prüfen"
+    ],
+    [
+     "https://www.nuertingen.de/fileadmin/Dateien/PDF-Dateien/2_Rathaus_und_Buergerservice/Stadtkaemmerei/Haushaltsplan/HHPL_2026_2027_Endfassung.pdf#page=397",
+     "Doppelhaushalt 2026/27 · Planfassung prüfen"
+    ]
    ]
   },
   "Oberboihingen": {
@@ -737,6 +1006,20 @@
     2940157,
     3547461,
     3548216
+   ],
+   "credit": [
+    0,
+    0
+   ],
+   "creditSources": [
+    [
+     "https://www.oberboihingen.de/fileadmin/Dateien/Website/Dateien/Haushalt/2026/Haushaltsplan_2026_unterschrieben.pdf#page=6",
+     "Satzung 2026 · § 2"
+    ],
+    [
+     "https://oberboihingen.ris-portal.de/sitzungen?p_p_id=RisSitzung&p_p_lifecycle=2&p_p_state=normal&p_p_mode=view&p_p_cacheability=cacheLevelPage&_RisSitzung_sitzungId=186381&_RisSitzung_resource=singleDocument&_RisSitzung_schriftgutId=3042601#page=6",
+     "Satzungsvorlage 2027 · § 2"
+    ]
    ]
   },
   "Unterensingen": {
@@ -760,6 +1043,12 @@
     2550423,
     2700879,
     3025706
+   ],
+   "older": [
+    0,
+    0,
+    "https://www.unterensingen.de/fileadmin/Dateien/Website/Dateien/Haushalt/Haushalt_2024.pdf#page=33",
+    "Finanzplanung aus 2024"
    ]
   },
   "Wolfschlugen": {
@@ -783,6 +1072,20 @@
     3683574,
     4187318,
     3707288
+   ],
+   "credit": [
+    0,
+    7000000
+   ],
+   "creditSources": [
+    [
+     "https://www.wolfschlugen.de/fileadmin/Dateien/Dateien_Gemeinde/Dateien/Rathaus_und_Service/Haushalt___Finanzen/Haushaltsplan_und_Haushaltssatzung_2026.pdf#page=52",
+     "Gesamtfinanzhaushalt 2026"
+    ],
+    [
+     "https://www.wolfschlugen.de/fileadmin/Dateien/Dateien_Gemeinde/Dateien/Rathaus_und_Service/Haushalt___Finanzen/Haushaltsplan_und_Haushaltssatzung_2026.pdf#page=52",
+     "Finanzplanung aus 2026"
+    ]
    ]
   },
   "Altbach": {
@@ -808,11 +1111,20 @@
     4477227
    ],
    "credit": [
-    0,
-    null,
-    "https://altbach.ris-portal.de/sitzungen?p_p_id=RisSitzung&p_p_lifecycle=2&p_p_state=normal&p_p_mode=view&p_p_cacheability=cacheLevelPage&_RisSitzung_sitzungId=220377&_RisSitzung_resource=singleDocument&_RisSitzung_schriftgutId=2833737#page=40",
-    "Nachtrag separat"
-   ]
+    1937400,
+    0
+   ],
+   "creditSources": [
+    [
+     "https://www.altbach.de/fileadmin/Dateien/Cross7/Startseite/Rathaus_%26_Gemeinderat/Haushaltsplane/geanderte_Nachtragshaushaltssatzung_mit_Nachtragsplan_2026_-_unterzeichnet.pdf#page=5",
+     "Geänderter Nachtrag 2026 · § 2"
+    ],
+    [
+     "https://altbach.ris-portal.de/sitzungen?p_p_id=RisSitzung&p_p_lifecycle=2&p_p_state=normal&p_p_mode=view&p_p_cacheability=cacheLevelPage&_RisSitzung_sitzungId=202293&_RisSitzung_resource=singleDocument&_RisSitzung_schriftgutId=3055039#page=5",
+     "Entwurf 2027 · § 2"
+    ]
+   ],
+   "creditNote": "Der Nachtrag ersetzt den ursprünglichen Ansatz von 0 €. Für 2027 steht noch eine Ermächtigung aus 2026 zur Verfügung."
   },
   "Deizisau": {
    "id": "081165006014",
@@ -858,6 +1170,20 @@
     10348372,
     10120649,
     8831981
+   ],
+   "credit": [
+    0,
+    1000000
+   ],
+   "creditSources": [
+    [
+     "https://www.plochingen.de/site/Plochingen-Layout-2019/get/documents_E-1107736522/plochingen/dictionaries/Haushaltssatzungen_Einbringungen/Stadt%20Plochingen%20Haushaltsplan%202026%20und%202027.pdf#page=7",
+     "Doppelhaushalt 2026/27 · § 2"
+    ],
+    [
+     "https://www.plochingen.de/site/Plochingen-Layout-2019/get/documents_E-1107736522/plochingen/dictionaries/Haushaltssatzungen_Einbringungen/Stadt%20Plochingen%20Haushaltsplan%202026%20und%202027.pdf#page=7",
+     "Doppelhaushalt 2026/27 · § 2"
+    ]
    ]
   },
   "Baltmannsweiler": {
@@ -881,6 +1207,20 @@
     2828267,
     3296977,
     3348862
+   ],
+   "credit": [
+    0,
+    0
+   ],
+   "creditSources": [
+    [
+     "https://www.baltmannsweiler.de/fileadmin/Dateien/Cross7/Startseite/Rathaus_%26_Service/Ortsrecht/Haushaltsplane_%26_Jahresrechnungen/Haushalt_2026_incl._Betriebe.pdf#page=8",
+     "Haushaltsplan 2026 · § 2"
+    ],
+    [
+     "https://www.baltmannsweiler.de/fileadmin/Dateien/Cross7/Startseite/Rathaus_%26_Service/Ortsrecht/Haushaltsplane_%26_Jahresrechnungen/Haushalt_2026_incl._Betriebe.pdf#page=38",
+     "Finanzplanung aus 2026"
+    ]
    ]
   },
   "Hochdorf": {
@@ -904,6 +1244,20 @@
     2388451,
     2664047,
     2978465
+   ],
+   "credit": [
+    1000000,
+    2100000
+   ],
+   "creditSources": [
+    [
+     "https://www.hochdorf.de/fileadmin/Dateien/Webseite/Dateien/Haushalt/Haushalt_2026.pdf#page=5",
+     "Satzung 2026 · § 2"
+    ],
+    [
+     "https://www.hochdorf.de/fileadmin/Dateien/Webseite/Dateien/Haushalt/Haushalt_2026.pdf#page=42",
+     "Finanzplanung aus 2026"
+    ]
    ]
   },
   "Lichtenwald": {
@@ -930,9 +1284,17 @@
    ],
    "credit": [
     0,
-    0,
-    "https://daten2.verwaltungsportal.de/dateien/seitengenerator/7b64653e3e94908dde22fe49f5405f62221630/2026_-_Haushalts-_und_Wirtschaftsplan_komplett.pdf#page=49",
-    "Plan 2026"
+    0
+   ],
+   "creditSources": [
+    [
+     "https://daten2.verwaltungsportal.de/dateien/seitengenerator/7b64653e3e94908dde22fe49f5405f62221630/2026_-_Haushalts-_und_Wirtschaftsplan_komplett.pdf#page=49",
+     "Grundplan 2026 · Plan 2026"
+    ],
+    [
+     "https://daten2.verwaltungsportal.de/dateien/seitengenerator/7b64653e3e94908dde22fe49f5405f62221630/2026_-_Haushalts-_und_Wirtschaftsplan_komplett.pdf#page=49",
+     "Finanzplanung aus 2026 · Plan 2026"
+    ]
    ]
   },
   "Reichenbach an der Fils": {
@@ -956,6 +1318,12 @@
     4699673,
     5005345,
     5109708
+   ],
+   "older": [
+    6000000,
+    2500000,
+    "https://www.reichenbach-fils.de/fileadmin/Website/Dateien/Gemeindefinanzen/Haushaltsplan_2025_Gesamtwerk.pdf#page=47",
+    "Finanzplanung aus 2025"
    ]
   },
   "Bissingen an der Teck": {
@@ -982,9 +1350,17 @@
    ],
    "credit": [
     300000,
-    0,
-    "https://bissingen-teck.ris-portal.de/sitzungen?p_p_id=RisSitzung&p_p_lifecycle=2&p_p_state=normal&p_p_mode=view&p_p_cacheability=cacheLevelPage&_RisSitzung_sitzungId=193376&_RisSitzung_resource=singleDocument&_RisSitzung_schriftgutId=2499025#page=39",
-    "Planfassung prüfen"
+    0
+   ],
+   "creditSources": [
+    [
+     "https://bissingen-teck.ris-portal.de/sitzungen?p_p_id=RisSitzung&p_p_lifecycle=2&p_p_state=normal&p_p_mode=view&p_p_cacheability=cacheLevelPage&_RisSitzung_sitzungId=193376&_RisSitzung_resource=singleDocument&_RisSitzung_schriftgutId=2499025#page=39",
+     "Grundplan 2026 · Planfassung prüfen"
+    ],
+    [
+     "https://bissingen-teck.ris-portal.de/sitzungen?p_p_id=RisSitzung&p_p_lifecycle=2&p_p_state=normal&p_p_mode=view&p_p_cacheability=cacheLevelPage&_RisSitzung_sitzungId=193376&_RisSitzung_resource=singleDocument&_RisSitzung_schriftgutId=2499025#page=39",
+     "Finanzplanung aus 2026 · Planfassung prüfen"
+    ]
    ]
   },
   "Holzmaden": {
@@ -1011,9 +1387,17 @@
    ],
    "credit": [
     0,
-    400000,
-    "https://holzmaden.ris-portal.de/sitzungen?p_p_id=RisSitzung&p_p_lifecycle=2&p_p_state=normal&p_p_mode=view&p_p_cacheability=cacheLevelPage&_RisSitzung_sitzungId=201675&_RisSitzung_resource=singleDocument&_RisSitzung_schriftgutId=2880917#page=52",
-    "Planfassung prüfen"
+    400000
+   ],
+   "creditSources": [
+    [
+     "https://holzmaden.ris-portal.de/sitzungen?p_p_id=RisSitzung&p_p_lifecycle=2&p_p_state=normal&p_p_mode=view&p_p_cacheability=cacheLevelPage&_RisSitzung_sitzungId=201675&_RisSitzung_resource=singleDocument&_RisSitzung_schriftgutId=2880917#page=52",
+     "Grundplan 2026 · Planfassung prüfen"
+    ],
+    [
+     "https://holzmaden.ris-portal.de/sitzungen?p_p_id=RisSitzung&p_p_lifecycle=2&p_p_state=normal&p_p_mode=view&p_p_cacheability=cacheLevelPage&_RisSitzung_sitzungId=201675&_RisSitzung_resource=singleDocument&_RisSitzung_schriftgutId=2880917#page=52",
+     "Finanzplanung aus 2026 · Planfassung prüfen"
+    ]
    ]
   },
   "Neidlingen": {
@@ -1040,9 +1424,17 @@
    ],
    "credit": [
     0,
-    null,
-    "https://neidlingen.ris-portal.de/sitzungen?p_p_id=RisSitzung&p_p_lifecycle=2&p_p_state=normal&p_p_mode=view&p_p_cacheability=cacheLevelPage&_RisSitzung_sitzungId=194902&_RisSitzung_resource=singleDocument&_RisSitzung_schriftgutId=2503683#page=23",
-    "Entwurf"
+    0
+   ],
+   "creditSources": [
+    [
+     "https://neidlingen.ris-portal.de/sitzungen?p_p_id=RisSitzung&p_p_lifecycle=2&p_p_state=normal&p_p_mode=view&p_p_cacheability=cacheLevelPage&_RisSitzung_sitzungId=194902&_RisSitzung_resource=singleDocument&_RisSitzung_schriftgutId=2503683#page=23",
+     "Haushaltsentwurf 2026 · § 2"
+    ],
+    [
+     "https://neidlingen.ris-portal.de/sitzungen?p_p_id=RisSitzung&p_p_lifecycle=2&p_p_state=normal&p_p_mode=view&p_p_cacheability=cacheLevelPage&_RisSitzung_sitzungId=194901&_RisSitzung_resource=singleDocument&_RisSitzung_schriftgutId=2503684#page=23",
+     "Finanzplanung im Entwurf 2026"
+    ]
    ]
   },
   "Ohmden": {
@@ -1069,9 +1461,17 @@
    ],
    "credit": [
     392000,
-    98900,
-    "https://www.gemeinde-ohmden.de/fileadmin/Website/Bilder/Haushalt/Haushaltsplan_2026_Gesamtwerk_Endfassung.pdf#page=44",
-    "Planfassung prüfen"
+    98900
+   ],
+   "creditSources": [
+    [
+     "https://www.gemeinde-ohmden.de/fileadmin/Website/Bilder/Haushalt/Haushaltsplan_2026_Gesamtwerk_Endfassung.pdf#page=44",
+     "Grundplan 2026 · Planfassung prüfen"
+    ],
+    [
+     "https://www.gemeinde-ohmden.de/fileadmin/Website/Bilder/Haushalt/Haushaltsplan_2026_Gesamtwerk_Endfassung.pdf#page=44",
+     "Finanzplanung aus 2026 · Planfassung prüfen"
+    ]
    ]
   },
   "Weilheim an der Teck": {
@@ -1098,9 +1498,17 @@
    ],
    "credit": [
     0,
-    0,
-    "https://www.weilheim-teck.de/fileadmin/Dateien/Dateien/Haushaltsplan/Haushaltsplanentwurf_2026.pdf#page=46",
-    "Entwurf"
+    0
+   ],
+   "creditSources": [
+    [
+     "https://www.weilheim-teck.de/fileadmin/Dateien/Dateien/Haushaltsplan/Haushaltsplanentwurf_2026.pdf#page=46",
+     "Grundplan 2026 · Entwurf"
+    ],
+    [
+     "https://www.weilheim-teck.de/fileadmin/Dateien/Dateien/Haushaltsplan/Haushaltsplanentwurf_2026.pdf#page=46",
+     "Finanzplanung aus 2026 · Entwurf"
+    ]
    ]
   },
   "Köngen": {
@@ -1124,6 +1532,12 @@
     5268632,
     6261521,
     6748910
+   ],
+   "older": [
+    6000000,
+    0,
+    "https://www.koengen.de/fileadmin/Dateien/Website/Dateien/Haushaltsplan_und_Satzungen/Haushaltsplan_2025.pdf#page=45",
+    "Finanzplanung aus 2025"
    ]
   },
   "Wendlingen am Neckar": {
@@ -1147,7 +1561,19 @@
     9530018,
     10637042,
     12112273
-   ]
+   ],
+   "credit": [
+    0,
+    null
+   ],
+   "creditSources": [
+    [
+     "https://www.wendlingen.de/fileadmin/Dateien/Cross7/Startseite/Rathaus_%26_Service/Stadtverwaltung/Haushaltsplan/Haushaltsplan_2026.pdf#page=5",
+     "Satzung 2026 · § 2"
+    ],
+    null
+   ],
+   "creditNote": "Für 2027 ist der Saldo der Finanzierungstätigkeit mit null angegeben. Daraus allein lässt sich kein Bruttobetrag für neue Kredite ableiten."
   }
  },
  "urls": [
