@@ -4,6 +4,7 @@ from pathlib import Path
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from migrate import HERE, Import, digest, export, open_db, require
 from audit import audit
+import module_store
 
 def snapshot(src,ft,out,index,info,public,sources):
     raw={}
@@ -14,8 +15,10 @@ def snapshot(src,ft,out,index,info,public,sources):
         require(content==(src/name).read_bytes(),'SQLite und Veröffentlichung weichen ab')
         require(digest(content)==item['sha256'],'Quellhash')
         raw['repo/source/'+name]=content
-    for name in ('calendar.local','flows.local','mandate','budget','budget_history','calendars','kreis2026'):
+    for name in ('calendar.local','flows.local','calendars','kreis2026'):
         raw['intern/'+name+'.json']=(HERE.parent/(name+'.json')).read_bytes()
+    for module in module_store.MODULES:
+        raw['intern/'+module+'.json']=json.dumps(module_store.load(module),ensure_ascii=False).encode()
     raw['pdf/pilot.json']=json.dumps(info['pilot']).encode()
     raw['packed/records.bin']=(ft/info['records']).read_bytes()
     raw['pdf/records-2026.json']=gzip.decompress(raw['packed/records.bin'])

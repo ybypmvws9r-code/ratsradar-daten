@@ -127,7 +127,6 @@ def update(only=None):
             status.setdefault(city,{})['error']=today.isoformat()
             failures.append(city);print('::warning::',city,type(exc).__name__,flush=True)
     save(sources,status)
-    Path('status.json').write_text(json.dumps(status,ensure_ascii=False,indent=2))
     if failures:print('Archivstand beibehalten:',failures)
     return failures
 if __name__=='__main__':

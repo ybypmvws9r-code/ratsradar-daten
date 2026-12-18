@@ -1,3 +1,4 @@
+import module_store
 import json,unittest
 from budget_history import ROOT,TOPICS,towns,YEARS,safe,special
 
@@ -5,7 +6,7 @@ class BudgetHistoryTest(unittest.TestCase):
  def test_scope_and_sources(self):
   self.assertEqual(len(set(towns)),33)
   seen=set()
-  for city,docs in json.loads((ROOT/'budget_history.json').read_text()).items():
+  for city,docs in module_store.load('budget_history').items():
    self.assertIn(city,towns)
    for doc in docs:
     if doc['url']:self.assertTrue(safe(doc['url']))

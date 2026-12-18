@@ -1,6 +1,7 @@
 """Public municipal plan documents. Only persist validated aggregate rows."""
 import time, base64, concurrent.futures, gzip, hashlib, json, os, re, subprocess, sys, tempfile
 from pathlib import Path
+import module_store
 from urllib.parse import urljoin, urlsplit, unquote, quote
 from lxml import html
 from radar_sync import ROOT,read_plan
@@ -114,7 +115,7 @@ def extract(city,text):
   if not re.search(fr'{year}\s*/\s*{year+1}',cover):return {}
   return special(city,text,year)
  if text.count('Nettoressourcenbedarf')<5:return {}
- seed=next((x for x in json.loads((ROOT/'budget.json').read_text()) if x['name']==city),{})
+ seed=next((x for x in module_store.load('budget') if x['name']==city),{})
  profile=seed.get('id',1)
  if seed.get('scan'):profile=1
  head='\n'.join(x[:600] for x in pages if 'Teilergebnishaushalt' in x[:520])
@@ -265,8 +266,8 @@ def baseline(d,y):
  return {k:v[0] for k,v in d.get('year'+str(y)[2:],{}).get('values',{}).items()}
 
 def process(candidates,folder,dest,local=False):
- seeds={d['name']:d for d in json.loads((ROOT/'budget.json').read_text())}
- old=json.loads(dest.read_text()) if dest.exists() else {}
+ seeds={d['name']:d for d in module_store.load('budget')}
+ old=module_store.load('budget_history') if dest is None else (json.loads(dest.read_text()) if dest.exists() else {})
  cache=folder.parent/'budget-checked.json'
  today=int(time.time()//86400)
  checked=json.loads(cache.read_text()) if not local and cache.exists() else {}
@@ -350,6 +351,9 @@ def process(candidates,folder,dest,local=False):
   cache.write_text(json.dumps({k:v for k,v in checked.items() if today-v<14}))
  for y in YEARS:
   print(y,len({c for c,t,k in existing if t==y}),'Kommunen',sum(t==y for c,t,k in existing),'Werte')
+ if dest is None:
+  module_store.write({'budget_history':output})
+  return
  tmp=dest.with_suffix('.new')
  tmp.write_text(json.dumps(output,ensure_ascii=False,separators=(',',':'),sort_keys=True))
  tmp.replace(dest)
@@ -357,4 +361,4 @@ def process(candidates,folder,dest,local=False):
 if __name__=='__main__':
  tmp=Path(os.environ['RUNNER_TEMP'])
  with tempfile.TemporaryDirectory(dir=tmp) as work:
-  process(sources(websites(),indexes(tmp,Path('public'),tmp/'ft')),Path(work),ROOT/'budget_history.json')
+  process(sources(websites(),indexes(tmp,Path('public'),tmp/'ft')),Path(work),None)

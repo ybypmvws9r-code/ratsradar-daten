@@ -1,6 +1,7 @@
 """Administrative import. Never copy a supplied PDF to Git or Pages."""
 import argparse, csv, hashlib, json, subprocess, tempfile
 from pathlib import Path
+import module_store
 from budget_history import ROOT,TOPICS,YEARS,towns,extract,ocr_values,baseline
 
 def read_rows(path,count):
@@ -13,19 +14,19 @@ def read_rows(path,count):
    result.setdefault(y,{})[k]=[v,p]
  return result
 
-def run(pdf,city,draft,rows=None,apply=False,dest=ROOT/'budget_history.json'):
+def run(pdf,city,draft,rows=None,apply=False,dest=None):
  pdf=pdf.resolve()
  if city not in towns or pdf.stat().st_size>200000000:raise ValueError('Kommune oder Dateigröße')
  data=pdf.read_bytes()
  if not data.startswith(b'%PDF'):raise ValueError('PDF erwartet')
  digest=hashlib.sha256(data).hexdigest()
  text=subprocess.check_output(['pdftotext','-layout',pdf,'-'],timeout=150).decode()
- seed=next((d for d in json.loads((ROOT/'budget.json').read_text()) if d['name']==city),{})
+ seed=next((d for d in module_store.load('budget') if d['name']==city),{})
  if rows:values=read_rows(rows,text.count('\f'))
  elif len(text.strip())<8000:values=ocr_values(pdf,city,seed)
  else:values=extract(city,text)
  if not any(values.values()):raise ValueError('Keine sicheren Planwerte. Geprüfte Tabelle mit --rows ergänzen.')
- docs=json.loads(dest.read_text())
+ docs=module_store.load('budget_history') if dest is None else json.loads(dest.read_text())
  for y,vals in values.items():
   existing=baseline(seed,y)
   for d in docs.get(city,[]):
@@ -39,7 +40,9 @@ def run(pdf,city,draft,rows=None,apply=False,dest=ROOT/'budget_history.json'):
   if new:
    label='Eingereichte Planunterlage'+(' · Entwurf' if draft or 'entwurf' in text[:900].lower() else '')
    docs.setdefault(city,[]).append(dict(year=y,label=label,digest=digest,url='',values=new))
- if apply:
+ if apply and dest is None:
+  module_store.write({'budget_history':docs})
+ elif apply:
   with tempfile.NamedTemporaryFile('w',dir=dest.parent,delete=False,encoding='utf8') as out:
    json.dump(docs,out,ensure_ascii=False,separators=(',',':'),sort_keys=True)
   Path(out.name).replace(dest)

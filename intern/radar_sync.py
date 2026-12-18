@@ -1,4 +1,5 @@
 """Public aggregate data only. Keep the last accepted snapshot per town on failure."""
+import module_store
 import re,json,os,subprocess,tempfile,datetime,collections,concurrent.futures,time
 from pathlib import Path
 from urllib.parse import urljoin,urlsplit
@@ -204,11 +205,13 @@ def sync():
   n,v=pair
   return n,update('Rat '+n,lambda:council(n,v),v) if v.get('kind') else v
  with concurrent.futures.ThreadPoolExecutor(4) as pool:
-  for file,fn in [('budget.json',plans),('mandate.json',mandates)]:
-   p=ROOT/file;data=json.loads(p.read_text())
+  changes={}
+  for module,fn in [('budget',plans),('mandate',mandates)]:
+   data=module_store.load(module)
    new=list(pool.map(fn,data)) if isinstance(data,list) else dict(pool.map(fn,data.items()))
-   if new!=data:p.write_text(json.dumps(new,ensure_ascii=False,indent=1)+'\n')
- report='### RatsRadar 1.9 · Quellenprüfung '+TODAY+'\n\n'+'\n'.join('- '+x for x in sorted(log))+'\n'
+   changes[module]=new
+ module_store.write(changes)
+ report='### RatsRadar 1.10 · Quellenprüfung '+TODAY+'\n\n'+'\n'.join('- '+x for x in sorted(log))+'\n'
  print(report)
  if os.getenv('GITHUB_STEP_SUMMARY'):
   with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:f.write(report)

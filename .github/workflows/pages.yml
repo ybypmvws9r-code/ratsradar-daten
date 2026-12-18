@@ -3,7 +3,7 @@ run-name: ${{ github.event.schedule == '17 4 * * *' && 'RatsRadar · Morgenlauf 
 on:
   push:
     branches: [main]
-    paths: ['intern/budget_history.json', 'intern/vorgang.js', 'intern/public/ratsradar/rr/search.js', 'intern/supplement.py', 'intern/coverage.js', 'intern/daily.py', 'intern/calendar.js', 'intern/calendar_store.py', 'intern/calendar_sync.py', 'intern/calendars.json', 'intern/lock.py', 'intern/budget.js', 'intern/mandate.js', 'intern/ask.js', 'intern/decisions.py', 'intern/expand.py', 'intern/offline.py', 'intern/sources.js', 'intern/ratsradar.css']
+    paths: ['intern/module_store.py', 'repo/source/councils.sqlite', 'intern/vorgang.js', 'intern/public/ratsradar/rr/search.js', 'intern/supplement.py', 'intern/coverage.js', 'intern/daily.py', 'intern/calendar.js', 'intern/calendar_store.py', 'intern/calendar_sync.py', 'intern/calendars.json', 'intern/lock.py', 'intern/budget.js', 'intern/mandate.js', 'intern/ask.js', 'intern/decisions.py', 'intern/expand.py', 'intern/offline.py', 'intern/sources.js', 'intern/ratsradar.css']
   schedule:
     - cron: '17 4 * * *'
       timezone: Europe/Berlin
@@ -122,7 +122,7 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add source status.json
+          git add source/councils.sqlite
           if ! git diff --cached --quiet; then
             git commit -m "Öffentliche Ratsdaten aktualisiert"
             git push
@@ -195,9 +195,9 @@ jobs:
           python -m pip install lxml playwright
           command -v pdftotext || (sudo apt-get update -qq && sudo apt-get install -y poppler-utils)
           python ../intern/radar_sync.py
-          git add ../intern/budget.json ../intern/mandate.json
+          git add source/councils.sqlite
           if ! git diff --cached --quiet; then
-            git commit -m "RatsRadar 1.0 – Haushaltsdaten und Gremien aktualisiert" -- ../intern/budget.json ../intern/mandate.json
+            git commit -m "RatsRadar 1.10 – Haushaltsdaten und Gremien aktualisiert" -- source/councils.sqlite
             git push
           fi
       - name: Kreis und Ausschüsse ab 2026
@@ -257,9 +257,9 @@ jobs:
           python -m pip install numpy pillow
           python ../intern/budget_history.py
           python ../intern/test_budget_history.py
-          git add ../intern/budget_history.json
-          if ! git diff --cached --quiet -- ../intern/budget_history.json; then
-            git commit -m "Haushaltsradar – belegte Planwerte ergänzen" -- ../intern/budget_history.json
+          git add source/councils.sqlite
+          if ! git diff --cached --quiet -- source/councils.sqlite; then
+            git commit -m "Haushaltsradar – belegte Planwerte ergänzen" -- source/councils.sqlite
             git push
           fi
       - uses: actions/cache/save@v4
