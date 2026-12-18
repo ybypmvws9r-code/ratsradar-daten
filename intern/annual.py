@@ -1,5 +1,10 @@
 """Checked core-budget comparisons. Values are signed integer cents, costs positive."""
 import json
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
+def last_closed_year():
+    return datetime.now(ZoneInfo("Europe/Berlin")).year-1
 import re
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -14,7 +19,7 @@ def validate_annual(data):
             raise ValueError('Unbekannte Kommune oder leere Abschlussreihe')
         for r in records:
             year = r['year']
-            if type(year) is not int or not 2022 <= year <= 2025 or (city, year) in seen:
+            if type(year) is not int or not 2022 <= year <= last_closed_year() or (city, year) in seen:
                 raise ValueError('Abschlussjahr fehlt oder ist doppelt')
             seen.add((city, year))
             url = urlsplit(r['url'])

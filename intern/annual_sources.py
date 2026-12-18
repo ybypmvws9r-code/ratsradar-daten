@@ -5,7 +5,7 @@ from lxml import html
 import json,re,subprocess
 from budget_history import sites, safe
 
-ALIASES={'Neuhausen a.d.F.':'Neuhausen auf den Fildern','Weilheim a. d. Teck':'Weilheim an der Teck'}
+ALIASES={'Dettingen u.T.':'Dettingen unter Teck','Neuhausen a.d.F.':'Neuhausen auf den Fildern','Weilheim a. d. Teck':'Weilheim an der Teck'}
 DOMAINS={ALIASES.get(c,c):s+'.de' for c,s in sites.items()}
 DOMAINS.update({'Aichtal':'aichtal.de','Wolfschlugen':'wolfschlugen.de','Notzingen':'notzingen.de',
  'Kirchheim unter Teck':'kirchheim-teck.de','Deizisau':'deizisau.de','Wendlingen am Neckar':'wendlingen.de',

@@ -133,7 +133,7 @@ def test():
     if os.getenv('GITHUB_STEP_SUMMARY'):
         with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:f.write('\n'.join(lines)+'\n')
 
-def scan(client,previous,today):
+def scan(client,previous,today,municipal=False):
     YEAR=int(today[:4])
     old={x['id']:x for x in previous.get('sessions',[])}
     try:lists=groups(client.get('gr0040.asp'))
@@ -141,6 +141,7 @@ def scan(client,previous,today):
     tables={**previous.get('lists',{}),**lists}
     found={};failed=[]
     for url,name in tables.items():
+        if municipal and not re.search("gemeinderat|ausschuss",name,re.I):continue
         try:
             page=client.get(url)
             if str(YEAR) not in page.xpath('string(//title)'):raise Missing('anderes Jahr')
@@ -151,6 +152,9 @@ def scan(client,previous,today):
             d=re.search(r'(\d\d)\.(\d\d)\.'+str(YEAR),clean(row))
             if not d:continue
             for u,caption in links(row,SESSION).items():
+                if municipal:
+                    if re.search('nicht[ -]?öffentlich|abgesagt|entfällt',caption,re.I):continue
+                    if not -90<=(dt.date(YEAR,int(d[2]),int(d[1]))-dt.date.fromisoformat(today)).days<=100:continue
                 item=found.setdefault(u,dict(id=u,date=str(YEAR)+'-'+d[2]+'-'+d[1],groups=[],title=caption,docs={},items=[],stamp=''))
                 if name not in item['groups']:item['groups'].append(name)
                 if caption.startswith('Gemeinsame Sitzung'):
@@ -197,9 +201,16 @@ def build():
             blob=cache.read_bytes()
             prev=json.loads(gzip.decompress(cipher.decrypt(blob[:12],blob[12:],b'kreis95')))
         except Exception:print('::warning::Kreiscache nicht lesbar, verwende Grundbestand.')
-    now=dt.datetime.now(dt.timezone.utc).date()
+    from zoneinfo import ZoneInfo
+    now=dt.datetime.now(ZoneInfo('Europe/Berlin')).date()
+    confirmed=json.loads((ROOT/'kreis2026.json').read_text())
+    if not confirmed['failed'] and confirmed['date']>=prev['date']:
+        prev={**prev,**confirmed}
     client=Client(COUNTY)
     data=scan(client,prev,now.isoformat())
+    if data['failed'] and not prev['failed'] and prev['date']==now.isoformat():
+        print('::warning::Neuer Kreisabruf teilweise fehlgeschlagen. Vollständig geprüfter Tagesstand bleibt erhalten.')
+        data=prev
     docs=documents(data);pages={};dates={}
     for i,u in enumerate(docs):
         if i%20==0:print('Kreis: Dokumente geprüft',i,'von',len(docs),flush=True)

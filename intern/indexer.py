@@ -1599,17 +1599,19 @@ def build(source,out,private=False):
   if 'SKIP093' in extra or (not cached and privacy.excluded(text)):
    sc['excluded']+=1
    continue
-  if sha in ids:
-   i=ids[sha]
+  # Identical files in different councils still need their own municipal URL.
+  source_key=(c,sha)
+  if source_key in ids:
+   i=ids[source_key]
    if i is None:sc['empty']+=1;continue
    entries[i][0].update(refs);groups[c].add(i);sc['duplicates']+=1;continue
   i=len(entries)
   raw=text.rstrip('\f').split('\f')
   parts=[normalize(t) for t in raw]
   if not any(re.search('[a-zA-ZäöüÄÖÜß]{3}',s) for s in parts):
-   ids[sha]=None;sc['empty']+=1;continue
+   ids[source_key]=None;sc['empty']+=1;continue
   if 'OCR' in extra:ocr_count+=1
-  ids[sha]=i;groups[c].add(i)
+  ids[source_key]=i;groups[c].add(i)
   snippet=''
   entries.append([set(refs),category(label)+(" · OCR" if "OCR" in extra else ""),u,len(parts),snippet])
   county_scan(c,sha,u,text,len(parts),pilot)

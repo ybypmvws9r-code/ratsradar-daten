@@ -151,6 +151,37 @@ def paper(c):
         d=dt.date.fromisocalendar(year,week,1).isoformat()
         if not recent(d) or abs((dt.date.fromisoformat(d)-dt.date.fromisoformat(today)).days)>42:continue
         yield row(c,d,'Amtsblatt','Ausgabe KW '+str(week),'Amtsblatt '+c+' · Kalenderwoche '+str(week)+' · Ausgabenlink ohne Volltext',local(b,href))
+def local_sessions(name,rows,older):
+    # A dated report proves a past meeting, not the content of its agenda.
+    fallback={}
+    for r in rows:
+        if r[1]=='Sitzungsbericht' and r[8]<=today and 'gemeinderat' in r[3].lower():
+            fallback[r[8]]=council(r[8],r[5],None)
+    if name=='Kohlberg':return list(fallback.values())
+    if name=='Dettingen u.T.':
+        u=local(sources[name],'sitzungstermine.html')
+        try:
+            for d in re.findall(r'\b\d\d\.\d\d\.20\d\d\b',text(page(u))):
+                if recent(day(d),90):fallback[day(d)]=council(day(d),u,None)
+        except (ValueError,subprocess.SubprocessError):pass
+    import kommone as k
+    host='hochdorf' if name=='Hochdorf' else 'dettingen-teck'
+    result=k.scan(k.Client(host),{},today,municipal=True)
+    found={}
+    for x in result['sessions']:
+        url=k.base(host)+x['id']
+        items=[[t['top'],t['title'],bool(t['docs']),url] for t in x['items'] if t['title']]
+        body=' / '.join(x['groups'])
+        if 'gemeinderat' in body.lower():fallback.pop(x['date'],None)
+        found[url]=dict(council(x['date'],url,items or None),body=body)
+    for s in older.get('sessions',[]):
+        if not recent(s['day'],90) or not s['url'].startswith(k.base(host)):continue
+        new=found.get(s['url'])
+        if (new and s.get('items') and not new.get('items')) or (not new and (result['failed'] or not result['lists']) and s['day']<today):
+            found[s['url']]=dict(s,stale=True)
+            if 'gemeinderat' in s['body'].lower():fallback.pop(s['day'],None)
+    return list(found.values())+list(fallback.values())
+
 def refresh(calendar,previous):
     def one(name):
         older=previous.get(name,{})
@@ -161,6 +192,10 @@ def refresh(calendar,previous):
             elif name in ('Aichwald','Lenningen','Lichtenwald'):sessions=list(agendas(name,sources[name]))
             elif name=='Leinfelden-Echterdingen':
                 sessions=[s for s in calendar.get(name,{}).get('sessions',[]) if s.get('items') and not s.get('stale')]
+            elif name in ('Dettingen u.T.','Hochdorf','Kohlberg'):
+                try:rows=list(documents(name,sources[name]))
+                except subprocess.SubprocessError:rows=older.get('rows',[])
+                sessions=local_sessions(name,rows,older)
             else:rows=list(documents(name,sources[name]))
             if not rows and not sessions:
                 if name!='Dettingen u.T.':raise ValueError('Keine aktuellen Angaben')
@@ -177,7 +212,7 @@ def refresh(calendar,previous):
             print(name,len(rows),'Einträge',len(sessions),'Sitzungen',flush=True)
             # Archive confirmed metadata without retaining withdrawn future events.
             past=[r for r in older.get('rows',[]) if r[8]<today and not recent(r[8],90 if name in EXTRA else 45)]
-            saved=[r for r in older.get('sessions',[]) if r['day']<today and not recent(r['day'],90 if name in ('Aichwald','Lenningen','Lichtenwald') else 45)]
+            saved=[r for r in older.get('sessions',[]) if r['day']<today and not recent(r['day'],90 if name in ('Aichwald','Lenningen','Lichtenwald','Dettingen u.T.','Hochdorf','Kohlberg') else 45)]
             return dict(rows=past+list({(r[8],r[5]):r for r in rows}.values()),sessions=saved+sessions,checked=checked)
         except Exception as e:
             print('::warning::',name,'keine aktuellen Daten bestätigt',type(e).__name__,flush=True)

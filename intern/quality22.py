@@ -12,7 +12,7 @@ def require(condition, message):
 
 def check_trends(rows, years, analysis):
     totals, cities, terms = analysis
-    require(years==list(range(2022,2027)), "Trendjahre unvollständig")
+    require(len(years)>=5 and years==list(range(2022,years[-1]+1)), "Trendjahre unvollständig")
     groups = {y: Counter(r[0] for r in rows if r[4] == y and r[1] != 'Nur Tagesordnungstitel') for y in years}
     common = set.intersection(*(set(g) for g in groups.values()))
     require(len(common) >= 2 and sorted(common) == cities, 'Vergleichsgruppe inkonsistent')

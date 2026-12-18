@@ -5,7 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 from decimal import Decimal
 from pathlib import Path
 from urllib.parse import unquote
-from annual import validate_annual
+from annual import validate_annual, last_closed_year
 from annual_sources import ACCOUNT, ALIASES, DOMAINS, discover, fetch, safe
 from budget_history import indexes
 import module_store
@@ -23,11 +23,11 @@ def parse(city, url, sha, text):
     pages=text.lower().split('\f')
     for index,page in enumerate(pages):
         header=' '.join(page[:1800].split())
-        years=re.search(r'\b(20\d\d) (202[2-5]) \2\b',header)
+        years=re.search(r'\b(20\d\d) (202[2-9]) \2\b',header)
         if not years or not all(s in header for s in ('gesamtergebnisrechnung','fortg','ansatz','vergleich')):
             continue
         year=int(years[2])
-        if int(years[1])!=year-1 or not re.search(r'jahres(?:abschluss|rechnung).{0,55}?'+str(year),cover[:1200]):
+        if year>last_closed_year() or int(years[1])!=year-1 or not re.search(r'jahres(?:abschluss|rechnung).{0,55}?'+str(year),cover[:1200]):
             return
         rows={}
         for pos in range(index,min(index+3,len(pages))):
@@ -54,9 +54,9 @@ def parse(city, url, sha, text):
 def candidates(data,tmp):
     known={r['url'] for records in data.values() for r in records}
     def eligible(city,url,title):
-        years=set(map(int,re.findall('202[2-5]',title)))
+        years=set(map(int,re.findall('202[2-9]',title)))
         return (city in DOMAINS and url not in known and safe(url) and ACCOUNT.search(title)
-                and not OTHER.search(title) and years-{r['year'] for r in data.get(city,[])})
+                and not OTHER.search(title) and (years & set(range(2022,last_closed_year()+1)))-{r['year'] for r in data.get(city,[])})
     with ThreadPoolExecutor(5) as pool:
         for city,count,docs in pool.map(discover,DOMAINS):
             if not count:print('Webseite nicht lesbar',city)
