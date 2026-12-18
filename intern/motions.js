@@ -27,21 +27,48 @@ function rrMotions(){
  const tools=add(box,'div'),list=add(box,'div'),editor=add(box,'div')
  editor.hidden=true
  const message=add(box,'p');message.setAttribute('role','status')
- const search=input(editor,'Vorlage suchen','search')
+ const chooser=add(editor,'details')
+ chooser.id='motionChooser'
+ add(chooser,'summary','Vorlage suchen oder auswählen')
+ const search=input(chooser,'Vorlage suchen','search')
  search.placeholder='Thema, Kommune oder Fraktion'
- const select=input(editor,'Vorhandene Anträge','select')
+ const templates=[...rows].sort((a,b)=>Number(!!b.body)-Number(!!a.body)||a.title.localeCompare(b.title,'de'))
+ const count=add(chooser,'small')
+ count.setAttribute('role','status')
+ const results=add(chooser,'div')
+ results.className='motionHits'
+ const nav=add(chooser,'div')
+ const pageSize=6
+ let offset=0
+ const prev=action(nav,'Zurück',()=>{offset-=pageSize;choices();results.firstChild.focus()})
+ const next=action(nav,'Weiter',()=>{offset+=pageSize;choices();results.firstChild.focus()})
  function choices(){
-  select.replaceChildren(new Option('Vorlage auswählen …',''))
   const terms=search.value.toLowerCase().trim().split(/\s+/)
-  for(const r of [...rows].sort((a,b)=>Number(!!b.body)-Number(!!a.body)||a.title.localeCompare(b.title,'de'))){
-   if(terms.every(s=>[r.city,r.title,r.party,r.ref,r.body,r.why].join(' ').toLowerCase().includes(s)))
-    select.add(new Option([r.city,r.title,r.body?'Textauszug':'Prüfauftrag'].join(' · '),rows.indexOf(r)))
+  const hits=templates.filter(r=>{
+   const text=[r.city,r.title,r.party,r.ref,r.body,r.why].join(' ').toLowerCase()
+   return terms.every(s=>text.includes(s))
+  })
+  count.textContent=hits.length?(offset+1)+'–'+Math.min(offset+pageSize,hits.length)+' von '+hits.length+' Vorlagen':'Keine passende Vorlage gefunden.'
+  results.replaceChildren()
+  for(const r of hits.slice(offset,offset+pageSize)){
+   const hit=action(results,'',()=>{
+    if(!discard())return
+    begin(r)
+    fields.author.focus({preventScroll:true})
+   })
+   add(hit,'small',[r.city,r.party,r.body?'Textauszug':'Prüfauftrag'].filter(Boolean).join(' · '))
+   add(hit,'span',r.title)
   }
+  results.scrollTop=0
+  nav.hidden=hits.length<=pageSize
+  prev.disabled=offset===0
+  next.disabled=offset+pageSize>=hits.length
  }
- search.oninput=choices
- action(editor,'Vorlage übernehmen',()=>{
-  if(select.value!==''&&discard())begin(rows[+select.value])
- })
+ search.oninput=()=>{offset=0;choices()}
+ search.onkeydown=e=>{
+  if(e.key==='Escape'){chooser.open=false;chooser.querySelector('summary').focus()}
+  if(e.key==='ArrowDown'&&results.firstChild){e.preventDefault();results.firstChild.focus()}
+ }
  const info=add(editor,'div')
  const labels={town:'Zielkommune',date:'Datum',author:'Antragsteller oder Fraktion',address:'Anschrift und Adressat',subject:'Betreff',body:'Beschlussvorschlag',why:'Begründung',money:'Finanzielle Auswirkungen und Deckung',attachments:'Anlagen und Mitzeichnende'}
  const fields={}
@@ -97,7 +124,7 @@ function rrMotions(){
   for(const k in fields)fields[k].value=v[k]||''
   previousTown=fields.town.value
   generated=d?.generated||(!d&&r&&!r.body?v.body:'')
-  dirty=!!r;editor.hidden=false;search.value='';choices();preview()
+  dirty=!!r;editor.hidden=false;chooser.open=!r&&!d;search.value='';offset=0;choices();preview()
   message.textContent='';editor.scrollIntoView({block:'start'})
  }
  function save(next){

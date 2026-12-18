@@ -336,7 +336,8 @@ body #tabs button{padding-inline:6px!important}
 #home20 .homeTools button{min-height:44px}
 #home20 button:hover,body button.rrMark:hover{background:#d3e9e1}
 #home20 button[aria-pressed=true],body button.rrMark[aria-pressed=true],#home20 .homeTools button[aria-expanded=true]{background:var(--rr-teal);color:white}
-#homeGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0}
+#home20{--home-card-gap:16px}
+#homeGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px;row-gap:var(--home-card-gap);margin:var(--home-card-gap) 0}
 #homeGrid .homeWide{grid-column:1/-1}
 #home20 article,:is(#homeChoices,#homeBodies){background:white;border:1px solid #d5e5df;border-radius:16px;padding:20px;margin:0;min-width:0;overflow-wrap:anywhere}
 #home20 article{display:flex;align-items:flex-start;flex-direction:column;gap:12px}
@@ -475,3 +476,13 @@ body :is(#cases16,#ask11,#searchPage) .neighbor>label>input[type=checkbox]{flex:
 #homeMotions pre{white-space:pre-wrap;overflow-wrap:anywhere;font:400 15px/1.5 var(--rr-font)}
 #homeMotions .rrDraft b{display:block;margin-bottom:6px}
 #homeMotions [hidden]{display:none!important}
+#motionChooser summary{cursor:pointer;font-weight:600}
+#motionChooser .motionHits{max-height:min(32vh,280px);overflow:auto;overscroll-behavior:contain;margin-top:6px}
+#homeMotions #motionChooser .motionHits button{display:block;width:100%;margin:0 0 4px;background:white;text-align:left;white-space:normal;overflow-wrap:anywhere}
+#motionChooser .motionHits small{display:block;margin-bottom:3px;color:#435f5c}
+#homeMotions #motionChooser .motionHits button:is(:hover,:focus-visible){background:#f5fbf9;outline:2px solid var(--rr-teal);outline-offset:-2px}
+#motionChooser button:disabled{opacity:.55;cursor:default}
+#home20>article+article{margin-top:var(--home-card-gap)}
+#homeMotions>[role=status]:empty{display:none}
+#homeMotions>div>button:only-child,#homeMotions>div>.rrDraft:first-child{margin-top:0}
+#homeMotions>div>button:only-child,#homeMotions>div>.rrDraft:last-child{margin-bottom:0}
