@@ -383,3 +383,17 @@ body button.rrMark[aria-pressed=true] svg path{fill:currentColor}
 #home20 :is(#homeBodies,#homeChoices) input[type=checkbox]{position:static;flex:0 0 20px;width:20px;height:20px;margin:0;padding:0;align-self:start;vertical-align:middle;accent-color:var(--rr-teal)}
 #home20 .homeEntry>button:not(.rrMark){flex-shrink:0}
 @media(max-width:540px){#home20 .homeEntry:has(>button:not(.rrMark)){align-items:start;flex-direction:column}}
+/* Direkte Nachbarorte */
+body .neighbor:not([hidden]){display:block;background:var(--rr-pale);color:var(--rr-teal);border:1px solid #d5e5df;border-radius:12px;padding:14px 16px;margin:12px 0;overflow-wrap:anywhere;line-height:1.45}
+body .neighbor[hidden],body #home20 .homeTools [hidden]{display:none!important}
+body .neighbor>label{display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px;align-items:center;min-height:36px;font:650 15px/1.4 var(--rr-font);cursor:pointer}
+body .neighbor label input[type=checkbox]{position:static;width:20px;height:20px;padding:0;margin:0;accent-color:var(--rr-teal)}
+body .neighbor summary{font:650 15px/1.5 var(--rr-font);cursor:pointer}
+body .neighbor .nbItem{padding:10px 0;border-top:1px solid #bad6cd;font:400 14px/1.5 var(--rr-font)}
+body .neighbor .nbItem b,body .neighbor small{display:block;margin:3px 0}
+body .neighbor .nbItem b{font-size:16px}
+body .neighbor :is(select,input[type=search]){width:100%;margin:8px 0}
+body .neighbor a{color:#07574c;text-decoration:underline}
+body .neighbor button,#home20 #nbChoices button{background:#104c49;color:white;border:0;border-radius:8px;padding:9px 13px;font:600 14px var(--rr-font)}
+body .neighbor p,body .neighbor small{font-size:14px;font-weight:400}
+body .neighbor details{margin:8px 0}

@@ -14,7 +14,7 @@ function startAsk({rows,date},data,authors,snapshot,county,ready,ft,councils,bud
    for(const t of el('tabs').children)t.setAttribute('aria-pressed',String(t===tab))
   }
  })
- root.innerHTML=`<header><div class="askHero"><div><small>LANDKREIS ESSLINGEN · 2.0</small>
+ root.innerHTML=`<header><div class="askHero"><div><small>LANDKREIS ESSLINGEN · 2.1</small>
  <h1>Frag RatsRadar</h1><p>${towns.length} Kommunen · ${data.length.toLocaleString("de-DE")} Einträge · ${snapshot.docs.toLocaleString("de-DE")} PDFs ab 2026</p></div>
  <svg viewBox="0 0 280 128" aria-hidden="true">
  <circle cx="221" cy="58" r="44" fill="#ffd37e"/>
@@ -54,6 +54,7 @@ function startAsk({rows,date},data,authors,snapshot,county,ready,ft,councils,bud
  const stop=new Set(norm('Abstimmung Antrag Antragsteller Anträge Auswirkungen Beschluss Betrag Deckungsvorschlag Ergebnis Esslingen Finanzierung Fraktion Fraktionen Geld Haushalt Haushaltsantrag Haushaltsanträge Haushaltsjahr Haushaltsplan Mittel Nachtragshaushalt Neckar abgelehnt abgestimmt abstimmungsergebnis alle allemal als am angenommen auch auf aus ausgang ausgegangen ausgegeben ausgewiesen ausging beantragt bei beim bereits beschlossen bitte dabei dafür dargestellt darüber das dazu deckung dem den der des die diese diesem dieser dieses dort du ein eine einen einer eines einführen einführung eingebracht eingeplant eingestellt entscheiden entschieden erfolg erfolgreich es finanzielle finanzieren finanziert finden findest für gab gedeckt gekostet geld gemeinde gemeinderat gestellt gibt haben hat hatte haushalt haushaltsposition haushaltsstelle hierzu hoch hätte im in ist jemals kannst kommune kosten kostet liste mir mit nach nennen oder rat sagen schon sind sollte stadt stand steht stellte suche tatsächlich und veranschlagt viel viele vom von vorgeschlagen vorgesehen wann war waren was welche welchen welcher welches wer wie wieviel wird wo wollte wurde wurden würde würden zeig zeige zeigen zu zugestimmt zum zur zurückgewiesen über').split(' '))
  const alias={bibliothek:'bucherei',stadtbibliothek:'bucherei',kindergarten:'kita',kindertagesstatten:'kita',verpackungsabgabe:'verpackungssteuer',leerstand:'wohnungsleerstand'}
  function draw(shown=25){
+  startBorder.ask?.()
   let text=norm(q.value.trim()),num=text.match(/\b(?:ha|hh)\s*\/?\s*0*(\d{1,3})\b/)
   const places=[]
   for(const t of towns){

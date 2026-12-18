@@ -90,14 +90,16 @@ function startHome({ft,data,topics,rules,budgets,labels,cities,all,go,select,tod
  <div class="homeTools"><label>Meine Kommune<select id="homeCity"></select></label>
  <button id="homePrefs" aria-expanded="false" aria-controls="homeChoices">Meine Themen</button>
  <button id="homeCommittees" hidden aria-expanded="false" aria-controls="homeBodies">Meine Ausschüsse</button>
+ <button id="nbPrefs" aria-expanded="false" aria-controls="nbChoices" hidden>Meine Nachbarn</button>
  <button id="homeJump">Merkliste</button></div>
  <div id="homeChoices" hidden><p>Wähle die Themen für deine Übersicht. Die Zuordnung folgt dem Themenradar.</p><div></div><button id="homeDone">Fertig</button></div>
  <div id="homeBodies" hidden><p>Wähle Ausschüsse und weitere Gremien aus dem Sitzungskalender. Der Gemeinderat bleibt dabei. Ohne Auswahl werden alle Gremien berücksichtigt.</p><div></div>
  <button id="bodiesDone">Fertig</button> <button id="bodiesClear">Auswahl löschen</button></div>
+ <div id="nbChoices" class="neighbor" hidden></div>
  <div id="homeGrid"></div>
  <article id="homeSaved" tabindex="-1"></article>
  <details class="homePrivacy"><summary>Persönliche Einstellungen und Datenschutz</summary>
- <p id="homeStorage">Kommune, Themen, Ausschüsse, Merkliste und Vergleichsstand bleiben in diesem Browserprofil. Auf gemeinsam genutzten Geräten können andere mit Zugang zum RatsRadar sie sehen. Es gibt keine Synchronisierung.</p>
+ <p id="homeStorage">Kommune, Themen, Ausschüsse, Nachbarn, Merkliste und Vergleichsstand bleiben in diesem Browserprofil. Auf gemeinsam genutzten Geräten können andere mit Zugang zum RatsRadar sie sehen. Es gibt keine Synchronisierung.</p>
  <button id="homeClear">Persönliche Einstellungen löschen</button></details>`
  const skyline=root.querySelector('header svg'),defaultArt=skyline.innerHTML
  const picker=el('homeCity')
@@ -269,6 +271,7 @@ function startHome({ft,data,topics,rules,budgets,labels,cities,all,go,select,tod
   }else note(budget,latest===2026?'Nur einzelne Ansätze erfasst.':latest?'Keine Planwerte für 2026 erfasst. Letzte verfügbare Werte von '+latest+'.':'Für diese Kommune sind keine vergleichbaren Planwerte erfasst.')
   button(budget,latest?'Kommunalprofil '+latest+' öffnen →':'Datenabdeckung ansehen →',()=>startBudget.place(town))
   showBodies(chosen,meetings)
+  startBorder.home?.()
   const local=records.filter(r=>r[0]===town)
   const localItems=local.map(rrRow)
   const votes=recentEvents.filter(e=>e.city===town).map(entry)
@@ -314,12 +317,13 @@ function startHome({ft,data,topics,rules,budgets,labels,cities,all,go,select,tod
   }
   label.append(input,' '+name);el('homeChoices').querySelector('div').append(label)
  }
+ startBorder({state,el,fmt,esc,today,rules,data}).catch(()=>{el('nbChoices').hidden=false;el('nbChoices').textContent='Nachbardaten konnten nicht geladen werden.'})
  prefs(false)
  el('homePrefs').onclick=()=>prefs(el('homeChoices').hidden)
  el('homeDone').onclick=()=>{prefs(false);el('homePrefs').focus()}
  el('homeJump').onclick=()=>el('homeSaved').focus()
  el('homeClear').onclick=()=>{
-  if(!confirm('Kommune, Themen, Ausschüsse, Merkliste und Vergleichsstände in diesem Browser löschen?'))return
+  if(!confirm('Kommune, Themen, Ausschüsse, Nachbarn, Merkliste und Vergleichsstände in diesem Browser löschen?'))return
   try{
    for(const k of Object.keys(localStorage))if(k.startsWith('rr20-')||k==='rr-town')localStorage.removeItem(k)
   }catch{}

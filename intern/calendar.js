@@ -126,6 +126,7 @@ function startCalendar(meetings,sources,data,budgets,labels,authors,topics,rules
  try{const c=localStorage.getItem('rr-town');if(cities.includes(c))select.value=c}catch{}
  bodies()
  function renderSession(target){
+  startBorder.calendar?.()
   const c=select.value,view=el('sessionView'),past=period.value!=='future'
   const since=new Date(Date.parse(today)-(period.value==='short'?30:90)*86400000).toISOString().slice(0,10)
   const list=all.filter(m=>m.c===c&&(!body.value||m.body===body.value)&&m.day>=since&&(m.day<today)===past)
@@ -336,6 +337,7 @@ function startCalendar(meetings,sources,data,budgets,labels,authors,topics,rules
    ${finance.test(title)?'<span>Finanzhinweis</span>':''} ${m.facts?.[nr]?'<span>'+esc((m.facts[nr].recommend?'Empfehlung · ':'')+m.facts[nr].vote)+'</span>':/beschluss|vergabe|genehmigung/i.test(title)?'<span>Entscheidung prüfen</span>':''}
    ${link(u,file?'Vorlage und Unterlagen':'Zum Tagesordnungspunkt')}${m.resolutions?.[nr]?' · '+link(m.resolutions[nr],'Beschluss (PDF)'):''}${plan(title,c)}${compare(title,c,m.day)}`
    navigation(a,c,m,x)
+   startBorder.related?.(a,c,title)
    view.append(a)
   }
  }

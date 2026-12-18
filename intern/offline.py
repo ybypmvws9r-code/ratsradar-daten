@@ -47,7 +47,7 @@ else:
 docs=json.loads(gzip.decompress((ft/info['records']).read_bytes()))[1]
 assert all(not d[-1] for d in docs)
 s=(app/'index.html').read_text().replace('<link rel="stylesheet" href="./rr/app.css">','<style>'+(app/'rr/app.css').read_text()+'</style>')
-s=re.sub(r'<title>RatsRadar [^<]+</title>','<title>RatsRadar 2.0 · Landkreis Esslingen</title>',s)
+s=re.sub(r'<title>RatsRadar [^<]+</title>','<title>RatsRadar 2.1 · Landkreis Esslingen</title>',s)
 s=s.replace('PDF-Suche für 2026','PDF-Suche ab 2026').replace('PDF-Suche 2026 · <span','PDF-Suche ab 2026 · <span')
 s=s.replace('Vor 2026 bleibt die Metadatensuche erhalten.', 'Frühere Jahre können im PDF-Archiv ergänzt werden.')
 s=s.replace('<section class="pdfPanel">','<section class="pdfPanel"><details id="rrHistory"></details>')
@@ -64,7 +64,7 @@ for f in ['authors','search','app','load']:
   hook='factionRadar(data,authorMap,ordered,years,snapshot)'
   assert code.count(hook)==1
   code=code.replace(hook,hook+';startMandate('+mandate+')')
-  code=re.sub(r'Version 0[.]9[.][56]', 'Version 2.0', code)
+  code=re.sub(r'Version 0[.]9[.][56]', 'Version 2.1', code)
   code+='\n'+(mod/'mandate.js').read_text()
   code+='\n'+(mod/'budget.js').read_text().replace('/*BUDGET_HISTORY*/{}',module_json('budget_history.json').replace('<',r'\u003c'))
   code=code.replace(';startMandate(', ';startBudget('+module_json('budget.json')+');startMandate(',1)
@@ -80,6 +80,8 @@ for f in ['authors','search','app','load']:
   code+='\nconst rrFlows='+json.dumps(flows,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')+';\n'
   code+='\n'+(mod/'vorgang.js').read_text()+'\n'+(mod/'ask.js').read_text()
   code+='\n'+(mod/'calendar.js').read_text()+'\n'+(mod/'home.js').read_text()
+  import border
+  code+='\nconst rrBorderData="'+border.packed(border.read())+'";\n'+(mod/'border.js').read_text()+'\n'
   meetings=json.dumps(json.loads(module_json('calendar.local.json')),ensure_ascii=False).replace('<',r'\u003c')
   from daily import review
   report=review(m,info,json.loads(meetings),json.loads(module_json('budget.json')),json.loads(module_json('mandate.json')))

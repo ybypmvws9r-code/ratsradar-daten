@@ -3,7 +3,7 @@ run-name: ${{ github.event.schedule == '17 4 * * *' && 'RatsRadar · Morgenlauf 
 on:
   push:
     branches: [main]
-    paths: ['intern/pdf_sql.py', 'intern/protected_db.py', 'intern/module_store.py', 'repo/source/councils.sqlite', 'intern/vorgang.js', 'intern/public/ratsradar/rr/search.js', 'intern/supplement.py', 'intern/coverage.js', 'intern/daily.py', 'intern/calendar.js', 'intern/calendar_store.py', 'intern/calendar_sync.py', 'intern/calendars.json', 'intern/lock.py', 'intern/budget.js', 'intern/mandate.js', 'intern/ask.js', 'intern/decisions.py', 'intern/expand.py', 'intern/offline.py', 'intern/sources.js', 'intern/ratsradar.css']
+    paths: ['intern/home.js', 'intern/border.py', 'intern/border.json', 'intern/border.js', 'intern/pdf_sql.py', 'intern/protected_db.py', 'intern/module_store.py', 'repo/source/councils.sqlite', 'intern/vorgang.js', 'intern/public/ratsradar/rr/search.js', 'intern/supplement.py', 'intern/coverage.js', 'intern/daily.py', 'intern/calendar.js', 'intern/calendar_store.py', 'intern/calendar_sync.py', 'intern/calendars.json', 'intern/lock.py', 'intern/budget.js', 'intern/mandate.js', 'intern/ask.js', 'intern/decisions.py', 'intern/expand.py', 'intern/offline.py', 'intern/sources.js', 'intern/ratsradar.css']
   schedule:
     - cron: '17 4 * * *'
       timezone: Europe/Berlin
@@ -275,7 +275,14 @@ jobs:
         env:
           RATSRADAR_KEY: ${{ secrets.RATSRADAR_KEY }}
         run: python ../intern/pdf_sql.py current
+      - name: Nachbarorte und öffentliche PDF-Hinweise aktualisieren
+        if: vars.RATSRADAR_INTERN == '1' && !inputs.ui_only && !inputs.county && github.event_name != 'push'
+        env:
+          RATSRADAR_PASSWORD: ${{ secrets.RATSRADAR_PASSWORD }}
+        run: python ../intern/border.py
       - name: Interne Anwendung mit Haushaltsvergleich erstellen
+        env:
+          RATSRADAR_PASSWORD: ${{ secrets.RATSRADAR_PASSWORD }}
         if: vars.RATSRADAR_INTERN == '1' && !inputs.ui_only && github.event_name != 'push' && !inputs.county
         run: |
           if [[ "${{ steps.history.outcome }}" == success && "${{ steps.refresh.outcome }}" == success && "${{ steps.meetings.outcome }}" == success && "${{ steps.councils.outcome }}" == success ]]; then
@@ -324,7 +331,7 @@ jobs:
               sys.exit("Keine verschlüsselte Ausgabe gefunden. Normalen Lauf starten.")
           blob = b64decode(payload[1], validate=True)
           salt = re.search(rb"salt:bytes\('([A-Za-z0-9+/=]+)'\)", page)
-          password = os.environ.pop("RATSRADAR_PASSWORD", "").strip().encode()
+          password = os.environ.get("RATSRADAR_PASSWORD", "").strip().encode()
           key = b64decode(os.environ.pop("RATSRADAR_KEY").strip(), validate=True)
           sql_key = key
           if salt:
@@ -398,8 +405,8 @@ jobs:
         if: vars.RATSRADAR_INTERN == '1'
         run: |
           python ../intern/pdf_sql.py publish
-          if ! git diff --quiet -- ../intern/calendar.enc ../intern/flows.enc; then
-            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'RatsRadar 1.11 – geschützte SQLite-Kalender' -- ../intern/calendar.enc ../intern/flows.enc
+          if ! git diff --quiet -- ../intern/calendar.enc ../intern/flows.enc ../intern/border.enc; then
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'RatsRadar 2.1 – geschützte Kalender und Nachbarn' -- ../intern/calendar.enc ../intern/flows.enc ../intern/border.enc
             git push
           fi
       - uses: actions/upload-pages-artifact@v3

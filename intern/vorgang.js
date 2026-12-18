@@ -263,6 +263,7 @@ function startCases(rows,data,authors,meetings){
    field(final,'Abstimmung über den Beschlusstext',r.vote)
    source(final,r.final,'Beschlussprotokoll')
    compare(d,r)
+   startBorder.related?.(d,r.city,r.title)
   }
  }
  let records,limit=15,filtersReady=false

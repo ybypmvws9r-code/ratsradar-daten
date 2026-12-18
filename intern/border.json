@@ -1,0 +1,280 @@
+[
+  {
+    "id": "08111000",
+    "name": "Stuttgart",
+    "area": "Stuttgart",
+    "url": "https://allris.stuttgart.de/si010",
+    "near": {
+      "Esslingen am Neckar": "08116019",
+      "Filderstadt": "08116077",
+      "Leinfelden-Echterdingen": "08116078",
+      "Ostfildern": "08116080"
+    }
+  },
+  {
+    "id": "08115003",
+    "name": "Böblingen",
+    "area": "Böblingen",
+    "url": "https://boeblingen-sitzungsdienst.komm.one/bi",
+    "near": {
+      "Leinfelden-Echterdingen": "08116078"
+    }
+  },
+  {
+    "id": "08115044",
+    "name": "Schönaich",
+    "area": "Böblingen",
+    "url": "https://schoenaich.ratsinfomanagement.net/startseite",
+    "near": {
+      "Leinfelden-Echterdingen": "08116078"
+    }
+  },
+  {
+    "id": "08115045",
+    "name": "Sindelfingen",
+    "area": "Böblingen",
+    "url": "https://sindelfingen.ratsinfomanagement.net/",
+    "near": {
+      "Leinfelden-Echterdingen": "08116078"
+    }
+  },
+  {
+    "id": "08115046",
+    "name": "Steinenbronn",
+    "area": "Böblingen",
+    "url": "https://steinenbronn-sitzungsdienst.komm.one/bi",
+    "near": {
+      "Leinfelden-Echterdingen": "08116078"
+    }
+  },
+  {
+    "id": "08115048",
+    "name": "Waldenbuch",
+    "area": "Böblingen",
+    "url": "https://waldenbuch-sitzungsdienst.komm.one/bi",
+    "near": {
+      "Filderstadt": "08116077",
+      "Leinfelden-Echterdingen": "08116078",
+      "Aichtal": "08116081"
+    }
+  },
+  {
+    "id": "08117002",
+    "name": "Aichelberg",
+    "area": "Göppingen",
+    "url": "https://www.aichelberg.de/seite/734318/ris.html",
+    "near": {
+      "Weilheim an der Teck": "08116070",
+      "Holzmaden": "08116029"
+    }
+  },
+  {
+    "id": "08117018",
+    "name": "Ebersbach an der Fils",
+    "area": "Göppingen",
+    "url": "https://service.ebersbach.de/buergerinfo/info.php",
+    "near": {
+      "Notzingen": "08116048",
+      "Hochdorf": "08116027",
+      "Reichenbach an der Fils": "08116058",
+      "Lichtenwald": "08116037"
+    }
+  },
+  {
+    "id": "08117028",
+    "name": "Gruibingen",
+    "area": "Göppingen",
+    "url": "https://www.gruibingen.de/rathaus-service/gemeinderat/sitzungsberichte",
+    "near": {
+      "Neidlingen": "08116043",
+      "Weilheim an der Teck": "08116070"
+    }
+  },
+  {
+    "id": "08117029",
+    "name": "Hattenhofen",
+    "area": "Göppingen",
+    "url": "https://hattenhofen.ris-portal.de/",
+    "near": {
+      "Ohmden": "08116053"
+    }
+  },
+  {
+    "id": "08117044",
+    "name": "Schlierbach",
+    "area": "Göppingen",
+    "url": "https://schlierbach.ris-portal.de/",
+    "near": {
+      "Ohmden": "08116053",
+      "Kirchheim unter Teck": "08116033",
+      "Notzingen": "08116048"
+    }
+  },
+  {
+    "id": "08117051",
+    "name": "Uhingen",
+    "area": "Göppingen",
+    "url": "https://uhingen.ris-portal.de/",
+    "near": {
+      "Lichtenwald": "08116037"
+    }
+  },
+  {
+    "id": "08117058",
+    "name": "Wiesensteig",
+    "area": "Göppingen",
+    "url": "https://gvv-oberes-filstal.ris-portal.de/sitzungen?verwaltungId=14901",
+    "near": {
+      "Lenningen": "08116079",
+      "Neidlingen": "08116043"
+    }
+  },
+  {
+    "id": "08117060",
+    "name": "Zell unter Aichelberg",
+    "area": "Göppingen",
+    "url": "https://zellua.ris-portal.de",
+    "near": {
+      "Holzmaden": "08116029",
+      "Ohmden": "08116053"
+    }
+  },
+  {
+    "id": "08119067",
+    "name": "Schorndorf",
+    "area": "Rems-Murr-Kreis",
+    "url": "https://schorndorf.ratsinfomanagement.net/termine",
+    "near": {
+      "Lichtenwald": "08116037"
+    }
+  },
+  {
+    "id": "08119086",
+    "name": "Winterbach",
+    "area": "Rems-Murr-Kreis",
+    "url": "https://winterbach.ratsinfomanagement.net/",
+    "near": {
+      "Lichtenwald": "08116037",
+      "Baltmannsweiler": "08116007"
+    }
+  },
+  {
+    "id": "08119091",
+    "name": "Weinstadt",
+    "area": "Rems-Murr-Kreis",
+    "url": "https://weinstadt-sitzungsdienst.komm.one/bi/info.asp",
+    "near": {
+      "Baltmannsweiler": "08116007",
+      "Aichwald": "08116076"
+    }
+  },
+  {
+    "id": "08119093",
+    "name": "Kernen im Remstal",
+    "area": "Rems-Murr-Kreis",
+    "url": "https://kernen.ratsinfomanagement.net/",
+    "near": {
+      "Aichwald": "08116076",
+      "Esslingen am Neckar": "08116019"
+    }
+  },
+  {
+    "id": "08415014",
+    "name": "Dettingen an der Erms",
+    "area": "Reutlingen",
+    "url": "https://dettingen-erms-sitzungsdienst.komm.one/bi/info.asp",
+    "near": {
+      "Neuffen": "08116046"
+    }
+  },
+  {
+    "id": "08415028",
+    "name": "Grabenstetten",
+    "area": "Reutlingen",
+    "url": "https://grabenstetten.ris-portal.de/",
+    "near": {
+      "Lenningen": "08116079",
+      "Erkenbrechtsweiler": "08116018"
+    }
+  },
+  {
+    "id": "08415029",
+    "name": "Grafenberg",
+    "area": "Reutlingen",
+    "url": "https://grafenberg.ris-portal.de/startseite",
+    "near": {
+      "Frickenhausen": "08116020",
+      "Kohlberg": "08116036",
+      "Bempflingen": "08116008",
+      "Großbettlingen": "08116022"
+    }
+  },
+  {
+    "id": "08415039",
+    "name": "Hülben",
+    "area": "Reutlingen",
+    "url": "https://huelben.ris-portal.de/startseite",
+    "near": {
+      "Erkenbrechtsweiler": "08116018",
+      "Neuffen": "08116046"
+    }
+  },
+  {
+    "id": "08415050",
+    "name": "Metzingen",
+    "area": "Reutlingen",
+    "url": "https://metzingen-sitzungsdienst.komm.one/bi/info.asp",
+    "near": {
+      "Kohlberg": "08116036",
+      "Neuffen": "08116046"
+    }
+  },
+  {
+    "id": "08415060",
+    "name": "Pliezhausen",
+    "area": "Reutlingen",
+    "url": "https://pliezhausen-sitzungsdienst.komm.one/bi/info.asp",
+    "near": {
+      "Neckartenzlingen": "08116042"
+    }
+  },
+  {
+    "id": "08415061",
+    "name": "Reutlingen",
+    "area": "Reutlingen",
+    "url": "https://ris.reutlingen.de/programme/RIS/ris_web.nsf/",
+    "near": {
+      "Neckartenzlingen": "08116042",
+      "Bempflingen": "08116008"
+    }
+  },
+  {
+    "id": "08415062",
+    "name": "Riederich",
+    "area": "Reutlingen",
+    "url": "https://www.riederich.de/Rathaus-Service/Gemeinderat/Tagesordnungen",
+    "near": {
+      "Bempflingen": "08116008"
+    }
+  },
+  {
+    "id": "08415087",
+    "name": "Walddorfhäslach",
+    "area": "Reutlingen",
+    "url": "https://walddorfhaeslach.ris-portal.de/",
+    "near": {
+      "Aichtal": "08116081",
+      "Schlaitdorf": "08116063",
+      "Altenriet": "08116006"
+    }
+  },
+  {
+    "id": "08415088",
+    "name": "Römerstein",
+    "area": "Reutlingen",
+    "url": "https://roemerstein.ris-portal.de",
+    "near": {
+      "Lenningen": "08116079"
+    }
+  }
+]
