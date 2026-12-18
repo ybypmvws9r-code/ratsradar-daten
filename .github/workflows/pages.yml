@@ -141,6 +141,7 @@ jobs:
           python ../intern/test_quality22.py
           python ../intern/test_annual.py
           python ../intern/test_annual_sync.py
+          python -m unittest discover -s ../intern -p test_debt.py
       - name: Jahreswechsel und doppelte Beratungen testen
         run: python ../intern/test14.py
       - name: PDF-Archiv mit Testdaten prüfen
@@ -302,7 +303,7 @@ jobs:
           RATSRADAR_PASSWORD: ${{ secrets.RATSRADAR_PASSWORD }}
         if: vars.RATSRADAR_INTERN == '1' && !inputs.ui_only && github.event_name != 'push' && !inputs.county
         run: |
-          if [[ "${{ steps.history.outcome }}" == success && "${{ steps.refresh.outcome }}" == success && "${{ steps.meetings.outcome }}" == success && "${{ steps.councils.outcome }}" == success ]]; then
+          if [[ "${{ steps.annual.outcome }}" == success && "${{ steps.history.outcome }}" == success && "${{ steps.refresh.outcome }}" == success && "${{ steps.meetings.outcome }}" == success && "${{ steps.councils.outcome }}" == success ]]; then
             export RR_FULL=true
           fi
           python ../intern/offline.py public "$RUNNER_TEMP/app.html" "$RUNNER_TEMP/ft" --web public

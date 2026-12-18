@@ -8,7 +8,7 @@ Mit `python test_council_db.py` lassen sich Aktualisierung, Rücknahme fehlerhaf
 
 Den Inhalt dieses Ordners einschließlich .github/workflows/pages.yml in den Hauptbranch eines eigenen Repositorys übernehmen. Unter Settings → Pages → Source die Option GitHub Actions wählen. Der Workflow benötigt Schreibrecht auf den Hauptbranch sowie die Berechtigung, Pages zu veröffentlichen. Keine persönlichen Schlüssel hinterlegen. Unter Actions → RatsRadar → Run workflow zunächst ohne Abruf starten. Unter der ausgegebenen Pages-Adresse index.json aufrufen. Das Stammverzeichnis selbst enthält keine Webseite.
 
-Täglich um 04:27 UTC ist ein Abruf geplant. GitHub kann Starts verzögern und Zeitpläne öffentlicher Repositorys nach 60 Tagen ohne Aktivität deaktivieren. Bei einem Fehler das Actions-Protokoll prüfen. Einzelne fehlerhafte Quellen behalten ihren vorherigen Stand. Der Job meldet dann nach der Veröffentlichung einen Fehler. Scheitert die Gesamtprüfung, bleibt die vorige Veröffentlichung aktiv.
+Geplant sind der Morgenlauf um 04:17 Uhr und der Kontrolllauf um 07:37 Uhr (Europe/Berlin). Das PDF-Archiv wird um 21:15 Uhr geprüft. GitHub kann Starts verzögern und Zeitpläne öffentlicher Repositorys nach 60 Tagen ohne Aktivität deaktivieren. Bei einem Fehler das Actions-Protokoll prüfen. Einzelne fehlerhafte Quellen behalten ihren vorherigen Stand. Der Job meldet dann nach der Veröffentlichung einen Fehler. Scheitert die Gesamtprüfung, bleibt die vorige Veröffentlichung aktiv.
 
 ## Abdeckung
 

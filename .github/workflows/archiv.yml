@@ -26,9 +26,9 @@ jobs:
       max-parallel: 1
       fail-fast: false
       matrix:
-        year: ${{ fromJSON(github.event.head_commit.message == 'RatsRadar PDF-Archiv – Import 2023 und 2022 starten' && '[2023,2022]' || inputs.jahr && inputs.jahr != 'alle' && format('[{0}]', inputs.jahr) || '[2025,2024,2023,2022]') }}
+        year: ${{ fromJSON(inputs.jahr && inputs.jahr != 'alle' && format('[{0}]', inputs.jahr) || '[2025,2024,2023,2022]') }}
     env:
-      IMPORT: ${{ github.event_name != 'push' || github.event.head_commit.message == 'RatsRadar PDF-Archiv – Import 2023 und 2022 starten' }}
+      IMPORT: ${{ github.event_name != 'push' }}
     timeout-minutes: 320
     steps:
       - uses: actions/checkout@v4
@@ -75,7 +75,7 @@ jobs:
 
   publish_single:
     needs: archive
-    if: github.ref == 'refs/heads/main' && (github.event.head_commit.message == 'RatsRadar PDF-Archiv – Import 2023 und 2022 starten' || (github.event_name == 'workflow_dispatch' && inputs.jahr != 'alle'))
+    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.jahr != 'alle'
     runs-on: ubuntu-latest
     permissions:
       actions: write
