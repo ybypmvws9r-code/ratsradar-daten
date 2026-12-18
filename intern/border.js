@@ -166,7 +166,7 @@ async function startBorder({state,el,fmt,esc,today,rules,data}){
     const rows=entries.filter(e=>e.t===t&&e.day.startsWith(y))
     return y+' · '+(rows.length?rows.filter(e=>e.key.includes(q)).length+' von '+rows.length:'k. A.')
    })
-   return '<div class="nbItem"><b>'+esc(t.name)+'</b>'+counts.join(' / ')+'</div>'
+   return '<div class="nbItem"><b>'+esc(t.name)+'</b>'+(counts.some(c=>c.includes('k. A.'))?'Kein Jahresvergleich · ':'')+counts.join(' / ')+'</div>'
   }).join('')
  }
  trend.ontoggle=()=>{if(trend.open&&!field.value){field.value=el('findTerm').value;field.oninput()}}

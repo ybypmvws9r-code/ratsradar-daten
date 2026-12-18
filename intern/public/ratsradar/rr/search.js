@@ -1,4 +1,28 @@
 'use strict'
+// Old indexes omit the meeting date. Only share a document across dates
+// when the actual document URL is the same on those agenda items.
+function rrDatedLinks(data){
+ const groups=new Map()
+ for(const row of data){
+  const key=JSON.stringify(row.slice(0,6))
+  if(!groups.has(key))groups.set(key,new Map())
+  groups.get(key).set(row[8]||'',row)
+ }
+ return (refs,entries)=>{
+  const candidates=refs.map(ref=>{
+   const days=groups.get(JSON.stringify(ref.slice(0,6)))
+   if(!days)return []
+   return ref[8]?[days.get(ref[8])].filter(Boolean):[...days.values()]
+  })
+  return entries.map(([ids,,url])=>{
+   const matches=new Set()
+   for(const i of ids)for(const r of candidates[i])
+    if(candidates[i].length===1||r[5]===url)matches.add(r)
+   return [...matches]
+  })
+ }
+}
+
 const rrStops=new Set('der die das den dem des ein eine einer einem einen eines und oder in im an am zu zur zum mit für von vom aus über auf bei durch ohne'.split(' '))
 const rrGroups=[
  ['grabstein','grabsteine','grabsteinen','grabmal','grabmale','grabmalen','grabmäler','grabmälern'],
@@ -36,8 +60,7 @@ function fullText(data,el,rerender){
  const format=n=>n.toLocaleString('de-DE')
  let meta,docs,records,dictionary,query='',generation=0,timer,hits=new Map(),access=new Map(),error=false,pending=false
 
- const key=r=>JSON.stringify(r.slice(0,6))
- const live=new Map(data.filter(r=>r[4]>=2022).map(r=>[key(r),r]))
+ const resolve=rrDatedLinks(data)
  const tokens=s=>s.normalize('NFKC').toLowerCase().replace(/ß/g,'ss').match(/[a-zäöü0-9]+/g)||[]
  function file(name){
   if(!/^(records|terms|hits|text)-[a-f0-9]{16}\.bin$/.test(name))throw Error('Dateiname')
@@ -71,12 +94,11 @@ function fullText(data,el,rerender){
    meta=await (await request('./ft/status.json','no-store')).json()
    if(meta.version!==1||meta.year!==2026)throw Error('Indexformat')
    const [refs,entries]=await file(meta.records)
-   records=refs.map(r=>live.get(JSON.stringify(r)))
+   records=resolve(refs,entries)
    docs=entries
    docs.forEach(([ids,name,url],id)=>{
     if(!safeLink(url))throw Error('Quelle')
-    for(const n of ids){
-     const r=records[n];if(!r)continue
+    for(const r of records[id]){
      if(!access.has(r))access.set(r,[])
      access.get(r).push(id)
     }
@@ -119,21 +141,20 @@ function fullText(data,el,rerender){
    return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).json()
   }
   const [refs,entries]=await read(info.records)
-  const rows=refs.map(r=>live.get(JSON.stringify(r)))
-  if(!rows.some(Boolean)||entries.some(d=>!safeLink(d[2])||d[4])||refs.some(r=>r[4]!==a.year))throw Error('Quellenzuordnung')
+  const rows=resolve(refs,entries)
+  if(!rows.some(rs=>rs.length)||entries.some(d=>!safeLink(d[2])||d[4])||refs.some(r=>r[4]!==a.year))throw Error('Quellenzuordnung')
   const words=await read(info.vocabulary)
   const offset=docs.length
   for(const entry of entries){
    const id=docs.push(entry)-1
-   for(const n of entry[0]){
-    const r=rows[n];if(!r)continue
+   for(const r of rows[id-offset]){
     if(!access.has(r))access.set(r,[])
     access.get(r).push(id)
    }
   }
   years15.set(a.year,{info,rows,words,read,offset})
   document.dispatchEvent(new CustomEvent('rr-archive-loaded',{detail:{year:a.year}}))
-  return rows.filter(r=>access.has(r)).length
+  return new Set(rows.flat()).size
  }
  async function includeYear(y){
   const a=yearInfo(y)
@@ -228,8 +249,7 @@ function fullText(data,el,rerender){
    if(!found.every(f=>f.has(id)))continue
    const shared=[...pages].filter(n=>found.every(f=>f.get(id).has(n)))
    const list=[...new Set(found.flatMap(f=>[...f.get(id)]))].sort((a,b)=>a-b)
-   for(const n of docs[id][0]){
-    const r=records[n];if(!r)continue
+   for(const r of records[id-base]){
     if(!results.has(r))results.set(r,[])
     results.get(r).push([id,list,new Set(shared),found.length])
    }

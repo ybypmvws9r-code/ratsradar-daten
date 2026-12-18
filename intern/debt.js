@@ -33,7 +33,9 @@ function setupDebt(root,by){
   if(!d.credit)return '<p>Für diesen Ort fehlen geprüfte Angaben zum Kreditansatz.</p>'
   return '<b>Kreditansätze im Kernhaushalt</b>'+d.credit.map((value,k)=>{
    const source=d.creditSources[k]
-   return '<div class="debtRow"><b>'+(2026+k)+' · '+euro(value)+'</b>'+(source?link(...source):'Keine belegte Angabe')+'</div>'
+   const label=source?.[1]||''
+   const status=/entwurf|einbringung/i.test(label)?'Entwurf':/vorläufig|vorlage/i.test(label)?'Vorläufig':/beschlossen|verabschiedet/i.test(label)?'Beschlossener Plan':'Plan · Beschlussstand prüfen'
+   return '<div class="debtRow"><b>'+(2026+k)+' · '+euro(value)+'</b>'+(source?'<small>'+status+'</small>'+link(...source):'Keine belegte Angabe')+'</div>'
   }).join('')+(d.creditNote?'<p class="debtNote">'+d.creditNote+'</p>':'')
  }
  function render(){
@@ -46,7 +48,7 @@ function setupDebt(root,by){
   const levy=i===0?'Keine geprüfte Aufteilung':rates[i]+' % · '+(i===5&&!n?link(urls[3],'Fortschreibung'):levySource(i))
   panel.querySelector('#debtValues').innerHTML=`
    <h3>${head} · ${y}</h3>
-   <div class="debtGrid"><div class="panelH">${i<4?'Schulden · Ist':'Schulden · Prognose'} zum 31.12.<strong>${debt}</strong><small>${note}</small></div>
+   <div class="debtGrid"><div class="panelH">${i<4?'Schulden · amtlicher Ist-Wert':'Schulden · Prognose'} zum 31.12.<strong>${debt}</strong><small>${note}</small></div>
    <div class="panelH">Kreisumlage · ${n?'Zahlung':'Einnahme'} · ${i===5?(n?'Entwurf':'Vorlage'):'Plan'}<strong>${euro(d.levy[i])}</strong><small>${levy}</small></div></div>
    ${i===5?'<p class="debtNote">Die Ortswerte im Entwurf ergeben 373.835.996 €. Die spätere Vorlage nennt 370.700.200 € für den Kreis. Die Ortswerte wurden nicht anteilig umgerechnet.</p>':''}
    <div class="debtGrid">${curve(head+' · Ist',d.debt)}${curve('44 Kommunen zusammen · Ist',sum)}</div>

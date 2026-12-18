@@ -108,6 +108,13 @@ function startBudget(data,standalone=false){
  by("hhDebt").hidden=!debtView
  const has=(d,y)=>ids.filter(k=>point(d,k,y)!=null).length
  const availability=allCities.map(d=>years.map(y=>has(d,y)))
+ const jump=(a,b)=>a!=null&&b!=null&&Math.abs(b-a)>=100000&&Math.abs(b-a)>=Math.abs(a)*.5
+ const jumps22=[]
+ for(const d of allCities)for(const k of ids)for(const y of years.slice(1)){
+  const a=point(d,k,y-1),b=point(d,k,y)
+  if(jump(a,b))jumps22.push(d.name+' · '+topics[k]+' · '+(y-1)+'–'+y+' · '+euro(a)+' → '+euro(b))
+ }
+ startBudget.qa22={checks:jumps22}
  const current=allCities.filter((d,i)=>availability[i][4])
  const coverage=years.map((y,i)=>y+': '+availability.filter(row=>row[i]).length).join(' · ')
  by('hhRegular').insertAdjacentHTML('beforeend','<details class="hhSources" id="hhCoverage"><summary>Planwerte nach Kommune und Jahr · 2022–2026</summary><p>Anzahl der Produktgruppen mit belegtem ordentlichem Aufwand unter „Entwicklung“. Ein Strich bedeutet, dass bisher kein vergleichbarer Ansatz vorliegt.</p><div style="overflow:auto"><table style="width:100%;font-size:14px"><thead><tr><th scope="col">Kommune</th>'+years.map(y=>'<th scope="col">'+y+'</th>').join('')+'</tr></thead><tbody>'+allCities.map((d,i)=>'<tr><th scope="row" style="text-align:left">'+d.name+'</th>'+availability[i].map(v=>'<td style="text-align:center;padding:5px">'+(v||'–')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div></details>')
@@ -161,7 +168,7 @@ function startBudget(data,standalone=false){
    const series=o=>years.map(y=>point(o,k,y))
    const values=series(d),old=d.year24?.values[k]?.[0],x=values[3],y=values[4],p=d.values[k]?.[2]
    const available=years.filter((_,i)=>values[i]!=null)
-   if(!available.length)continue
+   if(!available.length||(year==='curve'&&available.length!==years.length))continue
    const [from,to]=alert?pair:year==='both'?[2025,2026]:[available[0],available.at(-1)]
    const a=values[from-2022],b=values[to-2022],selected=values[Number(year)-2022]
    if(a==null||b==null||(!['both','curve'].includes(year)&&selected==null))continue
@@ -184,10 +191,20 @@ function startBudget(data,standalone=false){
   const bar=(year,v)=>'<div class="lineH"><small>'+year+'</small><strong>'+euro(v)+'</strong></div><div class="trackH"><i style="width:'+100*v/max+'%;background:'+(year===2025?'#86b7aa':'#126e63')+'"></i></div>'
   const link=(url,p,label)=>'<a target="_blank" rel="noopener noreferrer" href="'+url+'#page='+p+'">'+label+' · S. '+p+' ↗</a>'
   const title=(single?city.name:topics[n]+' · '+n)+(alert?' · '+pair.join(' → '):Number(year)?' · '+year:'')
+  let comparison=''
+  if(year==='curve'||year==='both'){
+   const omitted=(single?ids:sel).filter(item=>!shown.some(r=>(single?r.k:r.d)===item)).map(item=>single?topics[item]:item.name)
+   comparison='<p><b>Feste Vergleichsgruppe · '+shown.length+' von '+(shown.length+omitted.length)+(single?' Produktgruppen':' Kommunen')+'</b></p>'
+   if(!single&&shown.length){
+    const sum=k=>shown.reduce((v,r)=>v+r[k],0)
+    comparison+='<p>Summe der Planansätze · '+shown[0].from+' · '+euro(sum('a'))+' → '+shown[0].to+' · '+euro(sum('b'))+'</p>'
+   }
+   if(omitted.length)comparison+='<details><summary>Ohne vergleichbare Werte ('+omitted.length+')</summary><p>'+omitted.join(' · ')+'</p></details>'
+  }
   const sorted=shown.map(r=>r.selected).filter(Number.isFinite).sort((a,b)=>a-b)
   const stats=!single&&sorted.length>1?'<div class="gridH"><div class="panelH">Durchschnitt<br><strong>'+euro(Math.round(sorted.reduce((a,b)=>a+b,0)/sorted.length))+'</strong></div><div class="panelH">Median<br><strong>'+euro(median18(sorted))+'</strong></div></div>':''
   by('hhResult').innerHTML='<h3>'+title+'</h3><p>'+shown.length+' von '+(single?ids.length:sel.length)+' '+(single?'Produktgruppen':'Kommunen')+' mit auswertbaren Werten'+(alphabetical?' · Ortsnamen A–Z':'')+'</p>'+
-   stats+(alert?'<p>'+(single?'Größte Ausschläge zuerst, in beide Richtungen. ':'')+'Der Median berücksichtigt alle erfassten Kommunen mit positivem Ausgangswert je Produktgruppe, mindestens drei. Bei einem Ausgangswert von 0 entfällt der Prozentvergleich.</p>':'')+
+   comparison+stats+(alert?'<p>'+(single?'Größte Ausschläge zuerst, in beide Richtungen. ':'')+'Der Median berücksichtigt alle erfassten Kommunen mit positivem Ausgangswert je Produktgruppe, mindestens drei. Bei einem Ausgangswert von 0 entfällt der Prozentvergleich.</p>':'')+
    (shown.length?'<div class="hhCards">'+shown.map(({d,k,x,y,p,diff,rate,median,size,old,from,to,values,a,b,selected})=>{
     const alt=d.original25?.values[k],other=d.year24?.alternate?.values[k]
     const version=({13:'Entwurf 2024/25',31:'Einbringung 2025',28:'Entwurf 2025'})[d.id]||'Planunterlage '+d.year24?.source
@@ -196,6 +213,7 @@ function startBudget(data,standalone=false){
      (year==='curve'?curve5(values):year==='both'?bar(from,a)+bar(to,b):bar(year,selected))+
      (alert&&pp!=null?'<p>Median '+pct(median)+' ('+size+' Kommunen) · Abstand '+sign(pp)+pp.toLocaleString('de-DE',{maximumFractionDigits:2})+' Prozentpunkte</p>':'')+
      [22,23].filter(y=>includesYear(y+2000)).map(y=>d['year'+y]?.alternative?.values[k]?'<p class="warnH">Abweichende Fassung 20'+y+' unter „Quellen und Vorgänge“.</p>':'').join('')+
+     (jump(a,b)?'<p class="rrFlag">Prüfhinweis · starke Veränderung. Planfassung und Zuordnung prüfen.</p>':'')+
      '<small>'+(includesYear(2026)&&d.status?'2026 · '+d.status+' ':'')+(includesYear(2024)&&old!=null?'2024 aus '+version:'')+'</small>'+(includesYear(2025)&&alt&&alt[0]!==x?'<p class="warnH">Abweichende Fassung 2025 · '+euro(alt[0])+' statt '+euro(x)+' im Vorjahresansatz.</p>':'')+
      '<details class="hhSources"><summary>Quellen und Vorgänge</summary>'+(p&&(includesYear(2026)||includesYear(2025)&&d.both?.[k])?link(d.url,p,d.both?.[k]?'Plan 2026 mit Vorjahresansatz':'Plan 2026'):'')+
      (archive[d.name]||[]).filter(doc=>includesYear(doc.year)&&doc.values[k]&&doc.values[k][0]===point(d,k,doc.year)).map(doc=>sourceNote(doc,k)).join('')+
@@ -257,7 +275,7 @@ function startBudget(data,standalone=false){
   by('hhMetric').parentElement.hidden=!!trend||historical
   by('hhExtra').hidden=false
   for(const id of ['hhTrend','hhAlerts'])by(id).setAttribute('aria-pressed',String(trend===id))
-  warning.textContent=trend?'Ordentlicher Aufwand laut Plan oder Vorjahresansatz, zum Teil aus Entwürfen. Keine Ist-Ausgaben. Kommunen mit Planwerten je Jahr · '+coverage+'. '+(by('hhYear').value==='curve'&&trend==='hhTrend'?'Jede Kurve hat eine eigene Skala ab 0 Euro. Der Vergleich nutzt das erste und letzte verfügbare Jahr. k. A. = kein vergleichbarer Ansatz.':''):normal
+  warning.textContent=trend?'Ordentlicher Aufwand laut Plan oder Vorjahresansatz, zum Teil aus Entwürfen. Keine Ist-Ausgaben. Kommunen mit Planwerten je Jahr · '+coverage+'. '+(by('hhYear').value==='curve'&&trend==='hhTrend'?'Jede Kurve hat eine eigene Skala ab 0 Euro. Nur vollständige Reihen von 2022 bis 2026 werden verglichen. k. A. = kein vergleichbarer Ansatz.':''):normal
   by('hhGroup').hidden=profile;by('hhBaseBox').hidden=mode!=='peer'
   checks.forEach((box,i)=>box.parentElement.hidden=!places.includes(allCities[i]))
   by('hhFilter').hidden=profile||mode!=='own' 

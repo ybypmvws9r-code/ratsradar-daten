@@ -462,6 +462,20 @@ function draw(){
  const intro=['Erstmals '+years[n.findIndex(Boolean)],'+'+percent(delta)+' Prozentpunkte',percent(delta)+' Prozentpunkte','+'+spread+' Kommunen'][view]
  card.innerHTML='<small>'+intro+'</small><h2></h2><p>'+years[a]+' → '+years[b]+' · '+c[a]+' → '+c[b]+' von '+towns.length+' Kommunen</p><p>Anteil der Einträge '+percent(n[a]*100/sizes[a])+' % → '+percent(n[b]*100/sizes[b])+' %</p><div class="bars"></div><details><summary></summary><div></div></details>'
  card.querySelector('h2').textContent=name
+ for(const i of new Set([a,b])){
+  if(n[i]<4)continue
+  const byTown=new Map()
+  for(const id of ids){
+   const row=data[id]
+   if(row[4]===years[i])byTown.set(row[0],(byTown.get(row[0])||0)+1)
+  }
+  for(const [town,count] of byTown)if(count>=0.6*n[i]){
+   const note=document.createElement('p')
+   note.className='rrFlag'
+   note.textContent=years[i]+' · '+count+' von '+n[i]+' Treffern aus '+town+'. Nur eingeschränkt auf den Kreis übertragbar.'
+   card.querySelector('.bars').before(note)
+  }
+ }
  const bars=card.querySelector('.bars'),detail=card.querySelector('details'),items=detail.lastChild
  function evidence(i){
   const found=ids.map(id=>data[id]).filter(r=>r[4]===years[i]).sort((l,r)=>l[0].localeCompare(r[0],'de'))

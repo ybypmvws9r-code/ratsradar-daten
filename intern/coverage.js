@@ -58,7 +58,22 @@ function rrCoverage(data,index,calendar,ft,plans,councils,authors){
  info.prepend(audit)
  const {errors,gaps}=rrQuality
  const failed=Object.keys(errors).length
- create(audit,'summary','Quellenprüfung · '+(failed?failed+' Kommunen mit Abrufhinweisen':'Keine offenen Abrufhinweise'))
+ create(audit,'summary','Datenqualität und Quellenprüfung · '+(failed?failed+' Kommunen mit Abrufhinweisen':'Keine offenen Abrufhinweise'))
+ const q=rrQuality.release
+ if(q){
+  create(audit,'p','Datenprüfung bestanden · '+q.entries.toLocaleString('de-DE')+' Einträge · '+q.pdfs.toLocaleString('de-DE')+' PDFs im Index 2026. Die Prüfung kontrolliert Verweise, Summen und Vergleichsgruppen. Sie bestätigt keine einzelnen Beschlüsse.')
+  create(audit,'p','Trendradar · '+q.places+' gemeinsame Kommunen über '+q.years.join(', ')+'. Ab vier Treffern weisen wir auf Orte mit mindestens 60 % der Treffer hin. Unterschiedliche Erfassung und laufende Jahre können Trends verzerren.')
+  create(audit,'p','Amtliche Schulden 2022–2025 · 44 Kommunen und Landkreis. Belegte Kreditansätze 2026 · '+q.credits[0]+'/44 und 2027 · '+q.credits[1]+'/44. Kreditansätze sind keine Schuldenstände.')
+  const panel=create(audit,'details')
+  audit.addEventListener('toggle',()=>{
+   if(!audit.open||panel.childNodes.length||!startBudget.qa22)return
+   const {checks}=startBudget.qa22
+   create(panel,'summary','Haushalt · '+checks.length+' auffällige Jahreswechsel prüfen')
+   create(panel,'p','Mindestens 100.000 € und mindestens 50 % Unterschied zum Vorjahr oder ausgehend von null. Auch geänderte Zuordnungen können solche Sprünge erklären.')
+   const list=create(panel,'ul')
+   for(const line of checks.sort((a,b)=>a.localeCompare(b,'de')))create(list,'li',line)
+  })
+ }
  create(audit,'p','Bei einem Abrufproblem können ältere Angaben sichtbar bleiben. Ein fehlender PDF-Treffer kann auch an einer fehlenden Verknüpfung oder einem nicht lesbaren Dokument liegen.')
  function listIssues(title,entries){
   const names=Object.keys(entries).sort((a,b)=>a.localeCompare(b,'de'))

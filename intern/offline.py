@@ -17,6 +17,8 @@ if set(sources)!={item['city'] for item in m['files']}:
 database=snapshot(src,ft,out,m,info,Path('public'),sources)
 def module_json(name):
  return database['intern/'+name].decode()
+from quality22 import validate
+quality22=validate(src,ft,m,info,module_json)
 files=[src/'index.json',src/m['analysis']['file'],*(src/x['file'] for x in m['files']),ft/'status.json',ft/info['records']]
 county=ft/'kreis.json'
 if not county.exists():county=out.parent/'kreis.json'
@@ -47,7 +49,7 @@ else:
 docs=json.loads(gzip.decompress((ft/info['records']).read_bytes()))[1]
 assert all(not d[-1] for d in docs)
 s=(app/'index.html').read_text().replace('<link rel="stylesheet" href="./rr/app.css">','<style>'+(app/'rr/app.css').read_text()+'</style>')
-s=re.sub(r'<title>RatsRadar [^<]+</title>','<title>RatsRadar 2.1 · Landkreis Esslingen</title>',s)
+s=re.sub(r'<title>RatsRadar [^<]+</title>','<title>RatsRadar 2.2 · Landkreis Esslingen</title>',s)
 s=s.replace('PDF-Suche für 2026','PDF-Suche ab 2026').replace('PDF-Suche 2026 · <span','PDF-Suche ab 2026 · <span')
 s=s.replace('Vor 2026 bleibt die Metadatensuche erhalten.', 'Frühere Jahre können im PDF-Archiv ergänzt werden.')
 s=s.replace('<section class="pdfPanel">','<section class="pdfPanel"><details id="rrHistory"></details>')
@@ -57,6 +59,8 @@ for f in ['authors','search','app','load']:
  if f=='search':
   archive=out.with_name('archives15.json')
   years=json.loads(archive.read_text()) if archive.exists() else []
+  if archive.exists() or "--web" in sys.argv:
+   if sorted(y["year"] for y in years)!=list(range(2022,2026)) or any(y["docs"]<=0 for y in years):raise ValueError("PDF-Archiv unvollständig")
   code=code.replace("'use strict'", "'use strict'\nconst rrArchive15="+json.dumps(years).replace('<',r'\u003c')+';',1)
  if f=='app':
   mod=Path(__file__).parent
@@ -64,7 +68,7 @@ for f in ['authors','search','app','load']:
   hook='factionRadar(data,authorMap,ordered,years,snapshot)'
   assert code.count(hook)==1
   code=code.replace(hook,hook+';startMandate('+mandate+')')
-  code=re.sub(r'Version 0[.]9[.][56]', 'Version 2.1', code)
+  code=re.sub(r'Version 0[.]9[.][56]', 'Version 2.2', code)
   code+='\n'+(mod/'mandate.js').read_text()
   code+='\n'+(mod/'debt.js').read_text().replace('/*DEBT*/{}',(mod/'debt.json').read_text().replace('<',r'\u003c'))+'\n'
   code+='\n'+(mod/'budget.js').read_text().replace('/*BUDGET_HISTORY*/{}',module_json('budget_history.json').replace('<',r'\u003c'))
@@ -86,6 +90,7 @@ for f in ['authors','search','app','load']:
   meetings=json.dumps(json.loads(module_json('calendar.local.json')),ensure_ascii=False).replace('<',r'\u003c')
   from daily import review
   report=review(m,info,json.loads(meetings),json.loads(module_json('budget.json')),json.loads(module_json('mandate.json')))
+  report['release']=quality22
   code+='\nconst rrQuality='+json.dumps(report).replace('<',r'\u003c')+';\n'+(mod/'coverage.js').read_text()
   code=code.replace(' data.push(...additions)', ''' data.push(...additions)
  const rrMeetings='''+meetings+'''
