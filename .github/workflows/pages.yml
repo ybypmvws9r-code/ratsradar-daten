@@ -3,7 +3,7 @@ run-name: ${{ github.event.schedule == '17 4 * * *' && 'RatsRadar · Morgenlauf 
 on:
   push:
     branches: [main]
-    paths: ['intern/annual.js', 'intern/annual.py', 'intern/test_annual.py', 'intern/plan_decisions.json', 'intern/plan_checks.json', 'intern/quality22.py', 'intern/test_quality22.py', 'intern/public/ratsradar/rr/app.js', 'intern/home.js', 'intern/border.py', 'intern/border.json', 'intern/border.js', 'intern/pdf_sql.py', 'intern/protected_db.py', 'intern/module_store.py', 'repo/source/councils.sqlite', 'intern/vorgang.js', 'intern/public/ratsradar/rr/search.js', 'intern/supplement.py', 'intern/coverage.js', 'intern/daily.py', 'intern/calendar.js', 'intern/calendar_store.py', 'intern/calendar_sync.py', 'intern/calendars.json', 'intern/lock.py', 'intern/budget.js', 'intern/debt.js', 'intern/debt.json', 'intern/mandate.js', 'intern/ask.js', 'intern/decisions.py', 'intern/expand.py', 'intern/offline.py', 'intern/sources.js', 'intern/ratsradar.css']
+    paths: ['intern/annual_sources.py', 'intern/annual_sync.py', 'intern/test_annual_sync.py', 'intern/annual.js', 'intern/annual.py', 'intern/test_annual.py', 'intern/plan_decisions.json', 'intern/plan_checks.json', 'intern/quality22.py', 'intern/test_quality22.py', 'intern/public/ratsradar/rr/app.js', 'intern/home.js', 'intern/border.py', 'intern/border.json', 'intern/border.js', 'intern/pdf_sql.py', 'intern/protected_db.py', 'intern/module_store.py', 'repo/source/councils.sqlite', 'intern/vorgang.js', 'intern/public/ratsradar/rr/search.js', 'intern/supplement.py', 'intern/coverage.js', 'intern/daily.py', 'intern/calendar.js', 'intern/calendar_store.py', 'intern/calendar_sync.py', 'intern/calendars.json', 'intern/lock.py', 'intern/budget.js', 'intern/debt.js', 'intern/debt.json', 'intern/mandate.js', 'intern/ask.js', 'intern/decisions.py', 'intern/expand.py', 'intern/offline.py', 'intern/sources.js', 'intern/ratsradar.css']
   schedule:
     - cron: '17 4 * * *'
       timezone: Europe/Berlin
@@ -98,7 +98,7 @@ jobs:
     permissions:
       contents: write
     outputs:
-      incomplete: ${{ steps.refresh.outcome == 'failure' || steps.meetings.outcome == 'failure' || steps.councils.outcome == 'failure' || steps.history.outcome == 'failure' }}
+      incomplete: ${{ steps.refresh.outcome == 'failure' || steps.meetings.outcome == 'failure' || steps.councils.outcome == 'failure' || steps.history.outcome == 'failure' || steps.annual.outcome == 'failure' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -140,6 +140,7 @@ jobs:
           python ../intern/test111.py
           python ../intern/test_quality22.py
           python ../intern/test_annual.py
+          python ../intern/test_annual_sync.py
       - name: Jahreswechsel und doppelte Beratungen testen
         run: python ../intern/test14.py
       - name: PDF-Archiv mit Testdaten prüfen
@@ -272,6 +273,20 @@ jobs:
         with:
           path: ${{ runner.temp }}/budget-checked.json
           key: hh5-${{ hashFiles('intern/budget_history.py','intern/radar_sync.py','intern/exclude.txt') }}-${{ github.run_id }}
+      - id: annual
+        name: Jahresabschlüsse 2022–2025 aus Archiv und Gemeindeseiten prüfen
+        if: vars.RATSRADAR_INTERN == '1' && !inputs.ui_only && github.event_name != 'push' && !inputs.county
+        continue-on-error: true
+        timeout-minutes: 30
+        run: |
+          python ../intern/annual_sync.py
+          python ../intern/test_annual.py
+          git add source/councils.sqlite
+          if ! git diff --cached --quiet -- source/councils.sqlite; then
+            git commit -m "Haushaltsradar – geprüfte Jahresabschlüsse ergänzen" -- source/councils.sqlite
+            git push
+          fi
+
       - name: Aktuellen PDF-Index in SQLite übernehmen
         if: vars.RATSRADAR_INTERN == '1' && !inputs.ui_only && github.event_name != 'push' && !inputs.county
         env:
