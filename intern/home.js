@@ -92,14 +92,17 @@ function startHome({ft,data,topics,rules,budgets,labels,cities,all,go,select,tod
  <button id="homePrefs" aria-expanded="false" aria-controls="homeChoices">Meine Themen</button>
  <button id="homeCommittees" hidden aria-expanded="false" aria-controls="homeBodies">Meine Ausschüsse</button>
  <button id="nbPrefs" aria-expanded="false" aria-controls="nbChoices" hidden>Meine Nachbarn</button>
- <button id="homeMotionJump">Meine Anträge</button><button id="homeJump">Merkliste</button></div>
+ <button id="homeProjectJump">Meine Projekte</button><button id="homeMotionJump">Meine Anträge</button><button id="homeJump">Merkliste</button></div>
  <div id="homeChoices" hidden><p>Wähle die Themen für deine Übersicht. Die Zuordnung folgt dem Themenradar.</p><div></div><button id="homeDone">Fertig</button></div>
  <div id="homeBodies" hidden><p>Wähle Ausschüsse und weitere Gremien aus dem Sitzungskalender. Der Gemeinderat bleibt dabei. Ohne Auswahl werden alle Gremien berücksichtigt.</p><div></div>
  <button id="bodiesDone">Fertig</button> <button id="bodiesClear">Auswahl löschen</button></div>
  <div id="nbChoices" class="neighbor" hidden></div>
  <div id="homeGrid"></div>
+ <div id="homeCards">
+ <article id="homeProjects"></article>
  <article id="homeMotions"></article>
  <article id="homeSaved" tabindex="-1"></article>
+ </div>
  <details class="homePrivacy"><summary>Persönliche Einstellungen und Datenschutz</summary>
  <p id="homeStorage">Kommune, Themen, Ausschüsse, Nachbarn, Merkliste und Vergleichsstand bleiben in diesem Browserprofil. Auf gemeinsam genutzten Geräten können andere mit Zugang zum RatsRadar sie sehen. Es gibt keine Synchronisierung.</p>
  <button id="homeClear">Persönliche Einstellungen löschen</button></details>`
@@ -111,6 +114,7 @@ function startHome({ft,data,topics,rules,budgets,labels,cities,all,go,select,tod
  for(const city of cities)picker.add(new Option(city,city))
  picker.value=town
  rrMotions.picker=picker;rrMotions()
+ rrOwnProjects(picker)
  const panels=el('homeGrid')
  const available=new Map(),seen=new Map()
  const records=data.filter(r=>r[8]&&r[8]<=today&&r[1]!=='Nur Tagesordnungstitel').sort((a,b)=>b[8].localeCompare(a[8]))
@@ -339,7 +343,7 @@ function startHome({ft,data,topics,rules,budgets,labels,cities,all,go,select,tod
  el('homeDone').onclick=()=>{prefs(false);el('homePrefs').focus()}
  el('homeJump').onclick=()=>el('homeSaved').focus()
  el('homeClear').onclick=()=>{
-  if(!confirm('Kommune, Themen, Ausschüsse, Nachbarn, Merkliste, alle Antragsentwürfe und Vergleichsstände in diesem Browser löschen?'))return
+  if(!confirm('Kommune, Themen, Ausschüsse, Nachbarn, Merkliste, eigene Projekte, alle Antragsentwürfe und Vergleichsstände in diesem Browser löschen?'))return
   try{
    for(const k of Object.keys(localStorage))if(k.startsWith('rr20-')||k==='rr-town')localStorage.removeItem(k)
   }catch{}

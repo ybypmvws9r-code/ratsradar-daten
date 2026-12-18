@@ -37,3 +37,24 @@ test('Expanded projects keep financial aliases and unrelated topics separate',()
  assert.equal(rrProjectLevel(hall,'Bempflingen','Sanierung Schulturnhalle: Vergabe Dach'),2)
  assert.equal(rrProjectLevel(hall,'Beuren','Sanierung Schulturnhalle: Vergabe Dach'),0)
 })
+test('Personal project matches local titles and exact references, excluding aggregate expenditure',()=>{
+ const p={city:fire.city,title:'Umbau Feuerwehrgerätehaus Großbettlingen',keywords:'',refs:'GR-2024-21'}
+ const r={city:p.city,title:'Schlussabrechnung',ref:'GR · TOP 3 · GR-2024-21'}
+ const investment={projects:[['Feuerwehrgerätehaus · Schlusszahlung',0,12300,21]]}
+ const records=[r,{...r,city:hall.city},{...r,ref:'GR-2024-211'}]
+ const annual={[p.city]:[{year:2024,investment},{year:2023,investment:{...investment,categoryOnly:true}}]}
+ const hits=context.rrOwnHits(p,records,annual)
+ assert.equal(hits.cases.length,1)
+ assert.equal(hits.money.length,1)
+ assert.equal(hits.group('Brandschutz','1260','Feuerwehr'),true)
+})
+test('Personal project respects phase numbers, literal terms and municipality aliases',()=>{
+ const p={city:fire.city,title:'Baugebiet Kirchertäcker III',keywords:'',refs:''}
+ const match=context.rrOwnMatch(p)
+ assert.equal(match.reason('Baugebiet Kirchertäcker II'),'')
+ assert.ok(match.reason('Erschließung Kirchertäcker III'))
+ p.city='Neuhausen a.d.F.'
+ p.keywords='Anton-Walter-Schule, [.*], Anton-Walter-Grundschule'
+ const investment={projects:[['Baukosten Anton-Walter-Grundschule',100,125,13],['Sporthalle',200,210,14]]}
+ assert.equal(context.rrOwnHits(p,[],{'Neuhausen auf den Fildern':[{year:2022,investment}]}).money.length,1)
+})

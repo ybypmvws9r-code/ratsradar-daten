@@ -189,3 +189,187 @@ function rrSetupProjects(root,tab){
  }
  state.refreshSaved?.()
 }
+
+// Literal matching only. Private projects never enter the shared catalogue.
+function rrOwnMatch(project){
+ const norm=s=>String(s||'').normalize('NFKC').toLowerCase().replace(/ß/g,'ss').replace(/[^\p{L}\d]+/gu,' ').trim()
+ const terms=project.keywords.split(',').map(norm).filter(Boolean)
+ const base=(' '+norm(project.title)+' ').replace(' '+norm(project.city)+' ',' ').trim()
+ const words=base.split(' ').filter(w=>(w.length>=4||/^(?:[ivx]+|[0-9]+)$/.test(w))&&!/^(umbau|neubau|sanierung|erweiterung|baugebiet|wohngebiet|erschliessung|projekt|einer|eines|neues|neue|beschaffung|planung|massnahmen|stadt|gemeinde)$/.test(w))
+ const needles=terms.length?terms:[words.some(w=>w.length>=4)?words.join(' '):base||norm(project.title)]
+ const refs=project.refs.split(',').map(x=>x.trim().toLowerCase()).filter(Boolean)
+ const matches=(text,term)=>(' '+norm(text)+' ').includes(' '+term+' ')
+ function reason(title,ref){
+  const number=String(ref||'').split(' · ').at(-1).trim()
+  if(refs.includes(number.toLowerCase()))return 'Aktenzeichen · '+number
+  const phrase=needles.find(w=>matches(title,w))
+  if(phrase)return 'Suchbegriff · '+phrase
+  if(!terms.length&&words.length>1&&words.some(w=>w.length>=4)&&words.every(w=>matches(title,w)))return 'Wörter im Projektnamen'
+  return ''
+ }
+ function group(label,code,alias){
+  return needles.some(w=>w===code||matches(label,w)||[alias,label].some(v=>v&&norm(v).length>=4&&w.includes(norm(v))))
+ }
+ return {reason,group}
+}
+function rrOwnHits(project,records,annual){
+ const match=rrOwnMatch(project),cases=[],money=[]
+ const local=city=>rrProjectTown(city)===rrProjectTown(project.city)
+ for(const r of records){
+  if(!local(r.city))continue
+  const why=(r.timeline||[r]).map(t=>match.reason(t.title,t.info?.[1]||t.ref)).find(Boolean)
+  if(why)cases.push({r,why,id:rrCase(r).id})
+ }
+ cases.sort((a,b)=>String(b.r.first||b.r.period||'').localeCompare(String(a.r.first||a.r.period||'')))
+ for(const [city,rows] of Object.entries(annual||{})){
+  if(!local(city))continue
+  for(const r of rows){
+   if(r.investment?.categoryOnly)continue
+   for(const [title,plan,actual,page] of r.investment?.projects||[]){
+    const why=match.reason(title)
+    if(why)money.push({title,plan,actual,page,year:r.year,url:r.url,why,id:'m'+rrFingerprint([city,r.year,title,page,plan,actual])})
+   }
+  }
+ }
+ return {cases,money:money.sort((a,b)=>a.year-b.year),group:match.group}
+}
+function rrOwnProjects(picker){
+ const root=document.getElementById('homeProjects')
+ const key='rr20-own-projects-v1'
+ let projects=[],original,editing=''
+ function add(parent,tag,text){
+  const node=document.createElement(tag)
+  if(text)node.textContent=text
+  parent.append(node);return node
+ }
+ function button(parent,title,fn){
+  const b=add(parent,'button',title);b.type='button';b.onclick=fn;return b
+ }
+ function field(title,id,tag='input'){
+  const e=add(add(editor,'label',title),tag)
+  e.id=id;return e
+ }
+ add(root,'h2','Meine Projekte')
+ add(root,'p','RatsRadar sucht in deiner Kommune nach passenden Vorgängen und Investitionen. Projekte und Auswahl bleiben in diesem Browserprofil.')
+ button(root,'Projekt anlegen',()=>edit())
+ const status=add(root,'div');status.setAttribute('role','status')
+ const editor=add(root,'form');editor.hidden=true
+ const city=field('Kommune','ownTown','select')
+ for(const option of picker.options)city.add(new Option(option.text,option.value))
+ const name=field('Projektname','ownName')
+ name.required=true;name.maxLength=120;name.placeholder='Umbau Feuerwehrgerätehaus'
+ const terms=field('Alternative Suchbegriffe (optional)','ownTerms')
+ terms.placeholder='Feuerwehrgerätehaus, Feuerwehrhaus'
+ add(editor,'small','Ohne Eingabe gilt der Projektname. Mit Komma getrennte Suchbegriffe ersetzen ihn. Jeder Begriff kann einen Treffer liefern.')
+ const refs=field('Aktenzeichen (optional, mit Komma trennen)','ownRefs')
+ refs.placeholder='GR-2024-21'
+ add(editor,'button','Projekt speichern').type='submit'
+ button(editor,'Abbrechen',()=>{editor.hidden=true;editing='';status.textContent=''})
+ const list=add(root,'div')
+ document.getElementById('homeProjectJump').onclick=()=>root.scrollIntoView({block:'start'})
+ function edit(p){
+  if(!editor.hidden&&!confirm('Aktuelle Eingaben verwerfen?'))return
+  editing=p?.id||'';city.value=p?.city||picker.value
+  name.value=p?.title||'';terms.value=p?.keywords||'';refs.value=p?.refs||''
+  status.textContent='';editor.hidden=false;name.focus()
+ }
+ function save(next){
+  try{
+   if(original!==localStorage.getItem(key)){
+    status.textContent='Projekte wurden in einem anderen Tab geändert. Bitte neu laden.';return false
+   }
+   const data=JSON.stringify(next)
+   localStorage.setItem(key,data);original=data;projects=next
+   status.textContent='';return true
+  }catch{status.textContent='Speichern nicht möglich. Bitte Browserspeicher prüfen.';return false}
+ }
+ editor.onsubmit=e=>{
+  e.preventDefault()
+  const p={id:editing||crypto.randomUUID(),title:name.value.trim(),city:city.value,keywords:terms.value.trim(),refs:refs.value.trim(),votes:projects.find(x=>x.id===editing)?.votes||{}}
+  if(!p.city||!p.title||!/[0-9\p{L}]/u.test(p.title)){status.textContent='Bitte Kommune und Projektname angeben.';return}
+  if(!save([p,...projects.filter(x=>x.id!==p.id)]))return
+  editor.hidden=true;editing='';draw(p.id)
+ }
+ function show(box,p){
+  box.replaceChildren()
+  if(!startCases.savedItems){add(box,'p','Vorgänge werden geladen …');return}
+  const {cases,money,group}=rrOwnHits(p,startCases.savedItems(),rrProjects.records)
+  const euro=n=>n.toLocaleString('de-DE',{style:'currency',currency:'EUR'})
+  const actions=add(box,'div')
+  button(actions,'Bearbeiten',()=>edit(p))
+  button(actions,'Löschen',()=>{
+   if(confirm('Eigenes Projekt „'+p.title+'“ mit seinen Zuordnungen löschen?')&&save(projects.filter(x=>x.id!==p.id))){
+    if(editing===p.id){editor.hidden=true;editing=''}
+    draw()
+   }
+  })
+  add(box,'p','Automatische Vorschläge sind keine Belege für eine Zahlung zu einem Beschluss. Bestätigungen gelten nur für dein Projekt.')
+  const hidden=add(box,'details')
+  const hiddenTitle=add(hidden,'summary')
+  function item(parent,x,title,content){
+   const line=add(p.votes[x.id]===-1?hidden:parent,'div')
+   line.className='rrStation'
+   add(line,'small',(p.votes[x.id]===1?'Von dir bestätigt':'Vorschlag')+' · '+x.why)
+   add(line,'b',title)
+   content(line)
+   function vote(value){
+    const changed={...p,votes:{...p.votes,[x.id]:value}}
+    if(save(projects.map(q=>q.id===p.id?changed:q))){
+     p.votes=changed.votes;show(box,p)
+     if(value===0&&hidden.open)box.lastElementChild.open=true
+    }
+   }
+   if(p.votes[x.id]===-1)button(line,'Wieder anzeigen',()=>vote(0))
+   else{
+    button(line,p.votes[x.id]===1?'Bestätigung entfernen':'Bestätigen',()=>vote(p.votes[x.id]===1?0:1))
+    button(line,'Ausblenden',()=>vote(-1))
+   }
+  }
+  const visible=xs=>xs.filter(x=>p.votes[x.id]!==-1).length
+  add(box,'h3','Investitionspositionen · '+visible(money))
+  if(!money.length)add(box,'p','Keine passende Einzelposition in den erfassten Abschlüssen.')
+  for(const x of money)item(box,x,x.year+' · '+x.title,line=>{
+   add(line,'p','Plan '+euro(x.plan/100)+' · Ist '+euro(x.actual/100))
+   const a=add(line,'a','Abschluss · Seite '+x.page+' ↗')
+   a.href=x.url+'#page='+x.page;a.target='_blank';a.rel='noopener noreferrer'
+  })
+  const groups=startBudget.projectPlans?.(p.city,group)||[]
+  if(groups.length){
+   const d=add(box,'details')
+   add(d,'summary','Haushaltskontext · '+groups.length+' Produktgruppen')
+   add(d,'p','Ordentlicher Planaufwand der gesamten Produktgruppe. Diese Beträge sind keine Projektkosten.')
+   for(const g of groups){
+    add(d,'b',g.label)
+    add(d,'p',g.values.map(([year,v])=>year+' · '+euro(v)).join(' / '))
+   }
+   button(d,'Zum Kommunalprofil →',()=>startBudget.place(groups[0].city))
+  }
+  add(box,'h3','Vorgänge · '+visible(cases))
+  if(!cases.length)add(box,'p','Keine passenden Vorgänge. Prüfe Suchbegriffe und Aktenzeichen.')
+  for(const x of cases)item(box,x,x.r.title,line=>{
+   add(line,'p',[x.r.first?.split('-').reverse().join('.')||x.r.period,x.r.ref,x.r.state].filter(Boolean).join(' · '))
+   button(line,'Vorgang öffnen →',()=>startCases.openSaved(x.id,'Mein Projekt · '+p.title))
+  })
+  hidden.hidden=hidden.children.length===1
+  hiddenTitle.textContent='Ausgeblendet · '+(hidden.children.length-1)
+  box.append(hidden)
+ }
+ function draw(open){
+  list.replaceChildren()
+  for(const p of projects){
+   const d=add(list,'details')
+   add(d,'summary',p.city+' · '+p.title)
+   const box=add(d,'div')
+   d.ontoggle=()=>{if(d.open)show(box,p)}
+   d.open=p.id===open
+  }
+  list.hidden=!projects.length
+ }
+ try{
+  original=localStorage.getItem(key)
+  projects=JSON.parse(original||'[]')
+  if(!Array.isArray(projects)||projects.some(p=>!p||!p.votes||!['title','city','keywords','refs','id'].every(k=>typeof p[k]==='string')))throw Error()
+  draw()
+ }catch{original=undefined;projects=[];status.textContent='Lokale Projekte konnten nicht geladen werden.'}
+ rrOwnProjects.ready=()=>{for(const d of list.querySelectorAll(':scope>details[open]'))d.ontoggle()}
+}

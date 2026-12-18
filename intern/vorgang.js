@@ -356,6 +356,7 @@ function startCases(rows,data,authors,meetings){
  }
  rrMotions.rows=rows;rrMotions()
  rrSetupProjects(root,tab)
+ rrOwnProjects.ready?.()
  function resetLimit(){limit=15;draw()}
  function init(){
   catalog()

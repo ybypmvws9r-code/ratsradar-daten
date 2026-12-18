@@ -356,6 +356,14 @@ function startBudget(data,standalone=false){
   const i=allCities.findIndex(d=>d.name===name)
   return i<0?undefined:years.filter((_,k)=>availability[i][k]).at(-1)
  }
+ startBudget.projectPlans=(city,match)=>{
+  const d=allCities.find(x=>rrProjectTown(x.name)===rrProjectTown(city))
+  if(!d)return []
+  return ids.filter(k=>match(topics[k],k,term(k))).map(k=>({
+   label:topics[k]+' · '+k,city:d.name,
+   values:years.map(y=>[y,point(d,k,y)]).filter(([,v])=>Number.isFinite(v))
+  })).filter(group=>group.values.length)
+ }
  startBudget.place=name=>{
   by('hhTab').click()
   const latest=startBudget.latest(name)
