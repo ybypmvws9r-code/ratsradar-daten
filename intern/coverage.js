@@ -68,10 +68,25 @@ function rrCoverage(data,index,calendar,ft,plans,councils,authors){
   audit.addEventListener('toggle',()=>{
    if(!audit.open||panel.childNodes.length||!startBudget.qa22)return
    const {checks}=startBudget.qa22
-   create(panel,'summary','Haushalt · '+checks.length+' auffällige Jahreswechsel prüfen')
+   const open=checks.filter(c=>!c.sources.every(Boolean)).length
+   create(panel,'summary','Haushalt · '+(checks.length-open)+' von '+checks.length+' Jahreswechseln abgeglichen · '+open+' offen')
+   create(panel,'p','Geprüft wurden die Planansätze in den damals abgerufenen PDF-Fassungen. Die Prüfung belegt weder die Ursache noch den Vollzug. Die verlinkten Dateien können sich ändern.')
    create(panel,'p','Mindestens 100.000 € und mindestens 50 % Unterschied zum Vorjahr oder ausgehend von null. Auch geänderte Zuordnungen können solche Sprünge erklären.')
    const list=create(panel,'ul')
-   for(const line of checks.sort((a,b)=>a.localeCompare(b,'de')))create(list,'li',line)
+   for(const {sources,label,year} of checks.sort((a,b)=>Number(a.sources.every(Boolean))-Number(b.sources.every(Boolean))||a.label.localeCompare(b.label,'de'))){
+    const row=create(list,'li',label+' · '+(sources.every(Boolean)?'Abgeglichen':'Prüfung offen'))
+    sources.forEach((source,j)=>{
+     if(!source)return
+     const [url,page,sha,note]=source
+     if(!url.startsWith('https://'))return
+     const link=create(row,'a',(year+j)+' · PDF S. '+page+' ↗')
+     link.href=url.split('#')[0]+'#page='+page
+     link.target='_blank'
+     link.rel='noopener noreferrer'
+     link.title='Geprüfte Fassung · SHA-256 '+sha
+    })
+    for(const text of new Set(sources.map(s=>s?.[3]).filter(Boolean)))create(row,'small',text)
+   }
   })
  }
  create(audit,'p','Bei einem Abrufproblem können ältere Angaben sichtbar bleiben. Ein fehlender PDF-Treffer kann auch an einer fehlenden Verknüpfung oder einem nicht lesbaren Dokument liegen.')

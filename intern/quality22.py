@@ -77,3 +77,31 @@ def validate(src, ft, index, info, module):
     report.update(entries=len(rows),pdfs=len(docs))
     print('Qualitätsprüfung 2.2 bestanden',report)
     return report
+
+
+def evidence_id(city, product, year, value, url, page):
+    import hashlib
+    return hashlib.sha256(json.dumps([city, product, year, value, url, page]).encode()).hexdigest()
+
+
+def reviewed_plans(plans, history):
+    """Match only the exact figures and citations in the reviewed PDF editions."""
+    audit = json.loads(Path(__file__).with_name('plan_checks.json').read_text())
+    matches = {}
+    extra = sorted(set(history)-{d["name"] for d in plans})
+    for d in plans + [{"name":n} for n in extra]:
+        name = d['name']
+        for year in range(2022, 2027):
+            primary = d if year >= 2025 else d.get('year'+str(year-2000)) or {}
+            seen = set()
+            for doc in [primary]+[h for h in history.get(name, []) if h['year']==year]:
+                field = 'both' if year==2025 and doc is d else 'values'
+                for k, row in doc.get(field, {}).items():
+                    if k in seen:
+                        continue
+                    seen.add(k)
+                    page = row[2 if doc is d else 1]
+                    key = evidence_id(name,k,year,row[0],doc['url'],page)
+                    if key in audit:
+                        matches.setdefault(name,{}).setdefault(k,{})[year] = [doc['url'],*audit[key]]
+    return matches

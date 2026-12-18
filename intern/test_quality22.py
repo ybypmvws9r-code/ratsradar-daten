@@ -38,6 +38,20 @@ class QualityTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             check_trends(rows,years[:-1],stats)
 
+    def test_plan_review_requires_exact_match(self):
+        from quality22 import reviewed_plans
+        plan = dict(name='Denkendorf', url='https://invalid.example/', values={'5110':[265000,0,109,265000]})
+        self.assertEqual(reviewed_plans([plan],{}), {})
+        from unittest.mock import patch
+        from quality22 import evidence_id
+        key = evidence_id('Denkendorf','5110',2026,265000,plan['url'],109)
+        with patch.object(Path,'read_text',return_value=json.dumps({key:[109,'sha','']})):
+            self.assertIn('Denkendorf',reviewed_plans([plan],{}))
+            for idx in (0,2):
+                plan['values']['5110'][idx] += 1
+                self.assertEqual(reviewed_plans([plan],{}),{})
+                plan['values']['5110'][idx] -= 1
+
     def test_shared_document(self):
         js = (ROOT/'public/ratsradar/rr/search.js').read_text().split('const rrStops')[0]
         subprocess.run(['node','-e',js+"""

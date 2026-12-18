@@ -415,3 +415,4 @@ body .neighbor details{margin:8px 0}
  #hhDebtPanel .debtRow button {width:100%}
 }
 .rrFlag{padding:.6rem .8rem;border-left:3px solid #ac7011;background:#fff6e2;color:#583b0c;font-size:.9rem} #rrQualityPanel ul{max-height:24rem;overflow:auto;padding-left:1.4rem}
+#rrQualityPanel li{padding-block:.4rem} #rrQualityPanel li a,#rrQualityPanel li small{display:block;width:fit-content}

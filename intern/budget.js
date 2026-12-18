@@ -109,10 +109,12 @@ function startBudget(data,standalone=false){
  const has=(d,y)=>ids.filter(k=>point(d,k,y)!=null).length
  const availability=allCities.map(d=>years.map(y=>has(d,y)))
  const jump=(a,b)=>a!=null&&b!=null&&Math.abs(b-a)>=100000&&Math.abs(b-a)>=Math.abs(a)*.5
+ const proof=/*CHECKS22*/{}
+ const evidence=(d,k,y)=>proof[d.name]?.[k]?.[y]
  const jumps22=[]
  for(const d of allCities)for(const k of ids)for(const y of years.slice(1)){
   const a=point(d,k,y-1),b=point(d,k,y)
-  if(jump(a,b))jumps22.push(d.name+' · '+topics[k]+' · '+(y-1)+'–'+y+' · '+euro(a)+' → '+euro(b))
+  if(jump(a,b))jumps22.push({sources:[evidence(d,k,y-1),evidence(d,k,y)],year:y-1,label:d.name+' · '+topics[k]+' · '+(y-1)+'–'+y+' · '+euro(a)+' → '+euro(b)})
  }
  startBudget.qa22={checks:jumps22}
  const current=allCities.filter((d,i)=>availability[i][4])
@@ -208,12 +210,15 @@ function startBudget(data,standalone=false){
    (shown.length?'<div class="hhCards">'+shown.map(({d,k,x,y,p,diff,rate,median,size,old,from,to,values,a,b,selected})=>{
     const alt=d.original25?.values[k],other=d.year24?.alternate?.values[k]
     const version=({13:'Entwurf 2024/25',31:'Einbringung 2025',28:'Entwurf 2025'})[d.id]||'Planunterlage '+d.year24?.source
+    const checked=to===from+1&&evidence(d,k,from)&&evidence(d,k,to)
+    const notes=[...new Set(years.filter(includesYear).map(y=>evidence(d,k,y)?.[3]).filter(Boolean))]
     const pp=median!=null&&rate!=null?rate-median:null
     return '<div class="rowH"><div class="lineH"><b>'+(single?topics[k]+' · '+k:d.name)+'</b><strong>'+(from===to&&year==='curve'?'Nur '+from:year==='both'||year==='curve'?from+' → '+to+' · '+sign(diff)+euro(diff)+(rate==null?' · Basis 0':' · '+sign(rate)+pct(rate)):'')+'</strong></div>'+
      (year==='curve'?curve5(values):year==='both'?bar(from,a)+bar(to,b):bar(year,selected))+
      (alert&&pp!=null?'<p>Median '+pct(median)+' ('+size+' Kommunen) · Abstand '+sign(pp)+pp.toLocaleString('de-DE',{maximumFractionDigits:2})+' Prozentpunkte</p>':'')+
      [22,23].filter(y=>includesYear(y+2000)).map(y=>d['year'+y]?.alternative?.values[k]?'<p class="warnH">Abweichende Fassung 20'+y+' unter „Quellen und Vorgänge“.</p>':'').join('')+
-     (jump(a,b)?'<p class="rrFlag">Prüfhinweis · starke Veränderung. Planfassung und Zuordnung prüfen.</p>':'')+
+     (jump(a,b)?'<p class="rrFlag">'+(checked?'Starke Veränderung · beide Beträge mit den Planunterlagen abgeglichen.':'Prüfhinweis · starke Veränderung. Planfassung und Zuordnung prüfen.')+'</p>':'')+
+     (notes.length?'<p>'+notes.join(' · ')+'</p>':'')+
      '<small>'+(includesYear(2026)&&d.status?'2026 · '+d.status+' ':'')+(includesYear(2024)&&old!=null?'2024 aus '+version:'')+'</small>'+(includesYear(2025)&&alt&&alt[0]!==x?'<p class="warnH">Abweichende Fassung 2025 · '+euro(alt[0])+' statt '+euro(x)+' im Vorjahresansatz.</p>':'')+
      '<details class="hhSources"><summary>Quellen und Vorgänge</summary>'+(p&&(includesYear(2026)||includesYear(2025)&&d.both?.[k])?link(d.url,p,d.both?.[k]?'Plan 2026 mit Vorjahresansatz':'Plan 2026'):'')+
      (archive[d.name]||[]).filter(doc=>includesYear(doc.year)&&doc.values[k]&&doc.values[k][0]===point(d,k,doc.year)).map(doc=>sourceNote(doc,k)).join('')+
@@ -223,7 +228,7 @@ function startBudget(data,standalone=false){
       return entry?'<p>'+link(doc.url,entry[1],'Ansatz '+yr+' · '+doc.label)+' · '+euro(entry[0])+'</p>'+
        (altEntry?'<p>'+link(altDoc.url,altEntry[1],'Abweichender Ansatz '+yr+' · '+altDoc.label)+' · '+euro(altEntry[0])+'</p>':''):''
      }).join('')+
-     (includesYear(2024)&&old!=null?'<p>'+link(d.year24.url,d.year24.values[k][1],'Ansatz 2024 · '+version)+' · '+euro(old)+'</p>':'')+
+     (includesYear(2024)&&old!=null?'<p>'+link(d.year24.url,evidence(d,k,2024)?.[1]??d.year24.values[k][1],'Ansatz 2024 · '+version)+' · '+euro(old)+'</p>':'')+
      (includesYear(2024)&&other?'<p>'+link(d.year24.alternate.url,other[1],d.id===31?'Abweichender Entwurf 2024':'Abweichende Planunterlage 2024')+' · '+euro(other[0])+'</p>':'')+
      (includesYear(2025)&&alt&&(old==null||alt[0]!==x||d.year24.source===2024)?'<p>'+link(d.original25.url,alt[1],d.id===28?'Entwurf 2025':'Planunterlage 2025')+' · '+euro(alt[0])+'</p>':'')+
      '<p>'+related(d,k)+'</p></details></div>'
