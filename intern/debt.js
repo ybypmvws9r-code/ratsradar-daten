@@ -86,7 +86,7 @@ function setupDebt(root,by){
  button.id='hhFinance'
  button.textContent='Finanzprofil'
  by('hhProfile').after(button)
- finance.innerHTML='<div class="gridH"><label>Kommune<select id="financeTown"></select></label><label>Bezugsjahr<select id="financeYear"></select></label></div><div aria-live="polite"></div>'
+ finance.innerHTML='<div class="gridH"><label>Kommune<select id="financeTown"></select></label><label>Bezugsjahr<select id="financeYear"></select></label></div><div class="hhCards" aria-live="polite"></div>'
  const city=by('financeTown'),period=by('financeYear')
  for(const name of names)city.add(new Option(name,name))
  for(const y of [2025,2024,2023,2022])period.add(new Option(y,y))

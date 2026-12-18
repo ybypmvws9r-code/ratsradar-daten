@@ -308,9 +308,9 @@ body .rrRelated button{display:block;width:100%;text-align:left;background:#e5ef
 /* Neue Infopanels als direkte details-Kinder von #rrInfo einfügen.
    Schrift, Pfeil, Abstände und Farben werden hier zentral festgelegt. */
 #rrInfo{margin:24px 0 16px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
-:is(#rrInfo>details,#md97>#mdContent+details,#hhDebtPanel .rrInfoPanel){margin:0;padding:12px 16px;background:var(--rr-pale);border:0;border-radius:12px;overflow-wrap:anywhere;font:400 14px/1.5 var(--rr-font);color:#435f5c}
-:is(#rrInfo>details,#md97>#mdContent+details,#hhDebtPanel .rrInfoPanel)>summary{font:500 14px/1.5 var(--rr-font);color:#435f5c;cursor:pointer}
-:is(#rrInfo>details,#md97>#mdContent+details,#hhDebtPanel .rrInfoPanel)[open]>summary{margin-bottom:12px;color:var(--rr-teal)}
+:is(#rrInfo>details,#md97>#mdContent+details,#hhDebtPanel .rrInfoPanel,#hhRegular>.rrInfoPanel){margin:0;padding:12px 16px;background:var(--rr-pale);border:0;border-radius:12px;overflow-wrap:anywhere;font:400 14px/1.5 var(--rr-font);color:#435f5c}
+:is(#rrInfo>details,#md97>#mdContent+details,#hhDebtPanel .rrInfoPanel,#hhRegular>.rrInfoPanel)>summary{font:500 14px/1.5 var(--rr-font);color:#435f5c;cursor:pointer}
+:is(#rrInfo>details,#md97>#mdContent+details,#hhDebtPanel .rrInfoPanel,#hhRegular>.rrInfoPanel)[open]>summary{margin-bottom:12px;color:var(--rr-teal)}
 @media(min-width:681px){
  #session12 header{position:relative;padding:28px 25% 28px 26px;margin:18px 0}
  #session12 header>svg{float:none;position:absolute;right:3%;top:50%;transform:translateY(-50%);height:auto;margin:0}
@@ -408,7 +408,7 @@ body .neighbor details{margin:8px 0}
 #hhDebtPanel .debtCurve div:last-child span {background:#116c60}
 #hhDebtPanel .debtCurve small {font-size:clamp(11px,1.3vw,13px)}
 #hhDebtPanel .debtNote {background:#e5efeb;border-radius:12px;padding:14px;margin:12px 0}
-#hh100 #hhDebtPanel>.rrInfoPanel{margin-top:8px}
+#hh100 :is(#hhDebtPanel,#hhRegular)>.rrInfoPanel{margin-top:8px}
 main:has(#hh100:not([hidden]) #hhDebtPanel:not([hidden]))>#rrInfo{margin-top:8px}
 #hhDebtPanel .debtRow {display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-top:1px solid #c0d8d1;padding:8px 0}
 #hhDebtPanel .debtColumns{
