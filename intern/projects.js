@@ -9,11 +9,39 @@ function rrProjects(){
   [nt,'Inselhalle Zizishausen · Sanierung',/inselhalle/i,/sanierung|zizishausen/i,['01/2026/15.5','017/2022/GWN','036/2026/BA','020/2025/GR'],/sanierung.*halle|halle.*sanierung/i],
   [nt,'Max-Planck-Gymnasium · Schulhof Süd',/max[\s-]+planck[\s-]+gymnasium/i,/schulhof süd/i,['021/2025/BA','068/2025/BA'],/schulhof/i],
   [es,'Neckaruferpark',/neckaruferpark/i,/bauabschnitt|herstellung|neckarplateau|gestaltung/i,['67/108/2026','67/079/2024'],/uferpark|ufergestaltung/i],
-  [es,'Mettinger Brücke · Erneuerung',/mettinger brücke|brücke mettingen/i,/brückenern|ersatzneubau|neubau|erneuerung/i,[],/brücken(?:erneuerung|sanierung)|ersatzneubau.*brücke/i]
+  [es,'Mettinger Brücke · Erneuerung',/mettinger brücke|brücke mettingen/i,/brückenern|ersatzneubau|neubau|erneuerung/i,[],/brücken(?:erneuerung|sanierung)|ersatzneubau.*brücke/i],
+  ['Aichwald','Parkraumkonzept Aichelberg',/aichelberg/i,/parkraumkonzept/i,[],/parkraumkonzept/i],
+  ['Altbach','Feuerwehrgerätehaus · Sanierung und Aufstockung',/feuerwehrgerätehaus/i,/aufstockung|sanierung/i,[],/feuerwehrgerätehaus/i],
+  ['Altdorf','Grundschulerweiterung und Einfeldsporthalle',/einfeldsporthalle/i,/neubau|erweiterung/i,[],/einfeldsporthalle/i],
+  ['Bempflingen','Schulturnhalle · Sanierung',/schulturnhalle/i,/sanierung/i,[],/schulturnhalle/i],
+  ['Beuren','Kleinschwimmhalle · Bau',/kleinschwimmhalle/i,/bau|sachstand|vergabe|sanierung/i,[],/schwimmhalle/i],
+  ['Bissingen an der Teck','Gewerbegebiet Fürhaupten',/fürhaupten/i,/gewerbegebiet|erschließung/i,[],/gewerbegebiet.*erschließung/i],
+  ['Denkendorf','Kinderhaus Alter Eichwald',/alter.eichwald/i,/kinderhaus/i,[],/kinderhaus.*neubau|neubau.*kinderhaus/i],
+  ['Dettingen u.T.','Schloßberghalle · Dachverglasung',/schlo[ßs]s?berghalle/i,/dachverglasung/i,[],/dachverglasung/i],
+  ['Filderstadt','Gartenhallenbad · Generalsanierung',/gartenhallenbad/i,/generalsanierung/i,[],/hallenbad.*sanierung|sanierung.*hallenbad/i],
+  ['Frickenhausen','Ortsmitte · Parkraumbewirtschaftung',/ortsmitte/i,/parkraumbewirtschaftung/i,[],/parkraumbewirtschaftung/i],
+  ['Hochdorf','Breitwiesenschule · Pavillon',/breitwiesenschule/i,/pavillon/i,[],/schulpavillon/i],
+  ['Holzmaden','Flutlichtanlage Hauptspielfeld',/hauptspielfeld/i,/flutlichtanlage/i,[],/flutlichtanlage/i],
+  ['Leinfelden-Echterdingen','Goldwiesenschule · Neubau',/goldwiesenschule/i,/neubau|verlagerung/i,[],/neubau.*grundschule/i],
+  ['Lenningen','Rathaus Oberlenningen · Sanierung',/rathaus oberlenningen/i,/sanierung|verwaltungsanbau/i,[],/sanierung.*rathaus/i],
+  ['Lichtenwald','Stichweg Hauptstraße · Erschließung',/stichweg/i,/hauptstraße/i,[],/erschließung.*stichweg/i],
+  ['Neckartailfingen','Liebenauschule · Sanierung',/liebenauschule/i,/sanierung/i,[],/sanierung.*grundschule/i],
+  ['Neckartenzlingen','Solarpark · Bauleitplanung',/solarpark/i,/bebauungsplan|satzungsbeschluss/i,[],/solarpark/i],
+  ['Neuhausen a.d.F.','Anton-Walter-Schule · Neubau',/anton.walter.(grund)?schule/i,/neubau|baukosten/i,[],/neubau.*grundschule/i],
+  ['Ohmden','Wiestalkindergarten · Bauplanung',/wiestalkindergarten/i,/kosten|planung|bauarbeiten/i,[],/kindergarten.*planung/i],
+  ['Owen','Rathaus · Sanierung und Erweiterung',/rathaus/i,/sanierung und erweiterung/i,[],/rathaus.*sanierung/i],
+  ['Plochingen','Gymnasium · Generalsanierung',/gymnasium/i,/generalsanierung|sanierung gymnasium/i,[],/sanierung.*gymnasium/i],
+  ['Plochingen','Otto-Konz-Brücke · Sanierung',/otto.konz.brücke/i,/sanierung|rollenlager/i,[],/brückensanierung/i],
+  ['Schlaitdorf','Parkraumkonzept',/parkraumkonzept/i,/bürger|gemeinde schlaitdorf/i,[],/parkraumkonzept/i],
+  ['Weilheim a. d. Teck','Limburgschule · Neubau Turnhalle',/limburgschule/i,/turnhalle/i,[],/neubau.*turnhalle/i],
+  ['Wernau (Neckar)','Adlerstraße Ost III · Wohngebiet',/adlerstraße ost iii\b/i,/baugebiet|wohngebiet|vermarktung/i,[],/vermarktung.*baugebiet/i],
  ].map(([city,title,object,action,refs,similar])=>({city,title,object,action,refs,similar,id:'j'+rrFingerprint([city,title])}))
 }
+function rrProjectTown(city){
+ return city==='Neuhausen auf den Fildern'?'Neuhausen a.d.F.':city==='Weilheim an der Teck'?'Weilheim a. d. Teck':city
+}
 function rrProjectLevel(p,city,title,ref){
- if(city!==p.city||!p.object.test(title))return 0
+ if(rrProjectTown(city)!==p.city||!p.object.test(title))return 0
  if(p.refs.includes(String(ref||'').split(' · ').at(-1)))return 3
  return p.action.test(title)?2:1
 }
@@ -40,7 +68,8 @@ function rrProjectData(p){
    if(level)(level>1?calendar:related).push({t,r,ref,level})
   }
  }
- for(const r of rrProjects.records?.[p.city]||[]){
+ const budgetCity=Object.keys(rrProjects.records||{}).find(c=>rrProjectTown(c)===p.city)
+ for(const r of rrProjects.records?.[budgetCity]||[]){
   if(r.investment?.categoryOnly)continue
   for(const [title,plan,actual,page] of r.investment?.projects||[]){
    if(rrProjectLevel(p,p.city,title)>=2||title===p.title)money.push({year:r.year,title,plan,actual,page,url:r.url})
@@ -50,7 +79,7 @@ function rrProjectData(p){
  calendar.sort((a,b)=>date(a.t).localeCompare(date(b.t),'de'))
  money.sort((a,b)=>a.year-b.year)
  const stamp=rrFingerprint([calendar.map(({t,r})=>[date(t),t.title,t.url,t.info?.[4],t.info?.[5],r.state,r.decision,t.events?.map(e=>[e.vote,e.pdf])]),money])
- return {calendar,related,other,money,stamp}
+ return {calendar,related,other,money,stamp,budgetCity}
 }
 function rrSetupProjects(root,tab){
  const add=(parent,tag,text,cls)=>{
@@ -68,18 +97,19 @@ function rrSetupProjects(root,tab){
  const panel=document.createElement('details')
  panel.className='rrProjects'
  root.querySelector('header').after(panel)
- add(panel,'summary','Projektverläufe · Pilot für drei Kommunen')
+ const ordered=[...rrProjects()].sort((a,b)=>a.city.localeCompare(b.city,'de')||a.title.localeCompare(b.title,'de'))
+ add(panel,'summary','Projektverläufe · '+ordered.length+' Projekte in '+new Set(ordered.map(p=>p.city)).size+' Kommunen')
  const select=add(add(panel,'label','Projekt auswählen'),'select')
  select.id='projectSelect'
  select.add(new Option('Projekt auswählen …',''))
- for(const p of rrProjects())select.add(new Option(p.city+' · '+p.title,p.id))
+ for(const p of ordered)select.add(new Option(p.city+' · '+p.title,p.id))
  const result=add(panel,'div')
  const state=rrPersonal()
  function draw(){
   result.replaceChildren()
   const p=rrProjects().find(x=>x.id===select.value)
   if(!p)return
-  const {calendar,related,other,money,stamp}=rrProjectData(p)
+  const {calendar,related,other,money,stamp,budgetCity}=rrProjectData(p)
   add(result,'small',p.city+' · '+p.title)
   const mark=add(result,'button',null,'rrProjectLink')
   mark.id='projectMark'
@@ -108,14 +138,14 @@ function rrSetupProjects(root,tab){
    add(line,'p','Plan '+euro(m.plan)+' · Ist '+euro(m.actual))
    source(line,m.url+'#page='+m.page,'Abschluss · S. '+m.page)
   }
-  if(rrProjects.records?.[p.city]?.some(r=>r.investment)){
+  if(rrProjects.records?.[budgetCity]?.some(r=>r.investment)){
    const budget=add(result,'button','Investitionen der Kommune ansehen →','rrProjectLink')
    budget.type='button'
    budget.onclick=()=>{
     document.getElementById('hhTab').click()
     document.getElementById('hhInvestment').click()
     const town=document.getElementById('jaCity')
-    town.value=p.city
+    town.value=budgetCity
     document.getElementById('jaYear').value=''
     town.dispatchEvent(new Event('change'))
     town.scrollIntoView({block:'center'})

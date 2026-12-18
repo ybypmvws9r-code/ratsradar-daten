@@ -27,3 +27,13 @@ test('Keep aggregate payments separate and detect changed votes',()=>{
  r.events[0].vote='angenommen'
  assert.notEqual(snapshot.stamp,rrProjectData(hall).stamp)
 })
+test('Expanded projects keep financial aliases and unrelated topics separate',()=>{
+ const list=rrProjects()
+ assert.equal(new Set(list.map(p=>p.id)).size,list.length)
+ const school=list.find(p=>p.city==='Neuhausen a.d.F.')
+ assert.equal(rrProjectLevel(school,'Neuhausen auf den Fildern','Baukosten Anton-Walter-Grundschule'),2)
+ assert.equal(rrProjectLevel(school,'Neuhausen a.d.F.','Sanierung Kläranlage'),0)
+ const hall=list.find(p=>p.city==='Bempflingen')
+ assert.equal(rrProjectLevel(hall,'Bempflingen','Sanierung Schulturnhalle: Vergabe Dach'),2)
+ assert.equal(rrProjectLevel(hall,'Beuren','Sanierung Schulturnhalle: Vergabe Dach'),0)
+})

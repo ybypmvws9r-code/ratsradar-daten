@@ -231,6 +231,10 @@ function startCases(rows,data,authors,meetings){
   }
   add(box,'small',[r.city,r.period,r.ref].filter(Boolean).join(' · '))
   add(box,'h3',r.title)
+  if(r.detail&&['Haushaltsanträge','Sachanträge'].includes(r.scope)){
+   const draft=add(box,'button','Als Antragsvorlage verwenden →','rrProjectLink')
+   draft.type='button';draft.onclick=()=>rrMotions.open(r)
+  }
   const line=add(box,'div',null,'caseLine')
   add(line,'span',rrStages[r.stage],'caseBadge caseLevel'+r.stage)
   if(r.state!=='Ergebnis offen')add(line,'span',r.state)
@@ -350,6 +354,7 @@ function startCases(rows,data,authors,meetings){
   el('caseCount').textContent=label+' · Filter ändern oder zurücksetzen für die Suche'
   card(r);list.scrollIntoView({block:'start'})
  }
+ rrMotions.rows=rows;rrMotions()
  rrSetupProjects(root,tab)
  function resetLimit(){limit=15;draw()}
  function init(){
