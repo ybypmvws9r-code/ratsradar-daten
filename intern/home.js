@@ -97,6 +97,7 @@ function startHome({ft,data,topics,rules,budgets,labels,cities,all,go,select,tod
  <div id="homeBodies" hidden><p>Wähle Ausschüsse und weitere Gremien aus dem Sitzungskalender. Der Gemeinderat bleibt dabei. Ohne Auswahl werden alle Gremien berücksichtigt.</p><div></div>
  <button id="bodiesDone">Fertig</button> <button id="bodiesClear">Auswahl löschen</button></div>
  <div id="nbChoices" class="neighbor" hidden></div>
+ <article id="homeMonitor" hidden></article>
  <div id="homeGrid"></div>
  <div id="homeCards">
  <article id="homeProjects"></article>
@@ -114,7 +115,7 @@ function startHome({ft,data,topics,rules,budgets,labels,cities,all,go,select,tod
  for(const city of cities)picker.add(new Option(city,city))
  picker.value=town
  rrMotions.picker=picker;rrMotions()
- rrOwnProjects(picker)
+ rrOwnProjects(picker,{ft,all,go})
  const panels=el('homeGrid')
  const available=new Map(),seen=new Map()
  const records=data.filter(r=>r[8]&&r[8]<=today&&r[1]!=='Nur Tagesordnungstitel').sort((a,b)=>b[8].localeCompare(a[8]))

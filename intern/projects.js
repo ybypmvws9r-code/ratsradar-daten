@@ -227,13 +227,13 @@ function rrOwnHits(project,records,annual){
    if(r.investment?.categoryOnly)continue
    for(const [title,plan,actual,page] of r.investment?.projects||[]){
     const why=match.reason(title)
-    if(why)money.push({title,plan,actual,page,year:r.year,url:r.url,why,id:'m'+rrFingerprint([city,r.year,title,page,plan,actual])})
+    if(why)money.push({title,plan,actual,page,year:r.year,url:r.url,why,id:'m3'+rrFingerprint([city,r.year,title,page]),oldId:'m'+rrFingerprint([city,r.year,title,page,plan,actual])})
    }
   }
  }
  return {cases,money:money.sort((a,b)=>a.year-b.year),group:match.group}
 }
-function rrOwnProjects(picker){
+function rrOwnProjects(picker,context){
  const root=document.getElementById('homeProjects')
  const key='rr20-own-projects-v1'
  let projects=[],original,editing=''
@@ -266,6 +266,10 @@ function rrOwnProjects(picker){
  add(editor,'button','Projekt speichern').type='submit'
  button(editor,'Abbrechen',()=>{editor.hidden=true;editing='';status.textContent=''})
  const list=add(root,'div')
+ const watch=rrWatchProjects({...context,add,button,openProject(id){
+  const d=[...list.children].find(el=>el.dataset.project===id)
+  if(d){d.open=true;d.scrollIntoView({block:'start'})}
+ }})
  document.getElementById('homeProjectJump').onclick=()=>root.scrollIntoView({block:'start'})
  function edit(p){
   if(!editor.hidden&&!confirm('Aktuelle Eingaben verwerfen?'))return
@@ -299,6 +303,7 @@ function rrOwnProjects(picker){
   button(actions,'Bearbeiten',()=>edit(p))
   button(actions,'Löschen',()=>{
    if(confirm('Eigenes Projekt „'+p.title+'“ mit seinen Zuordnungen löschen?')&&save(projects.filter(x=>x.id!==p.id))){
+    watch.forget(p.id)
     if(editing===p.id){editor.hidden=true;editing=''}
     draw()
    }
@@ -315,7 +320,7 @@ function rrOwnProjects(picker){
    function vote(value){
     const changed={...p,votes:{...p.votes,[x.id]:value}}
     if(save(projects.map(q=>q.id===p.id?changed:q))){
-     p.votes=changed.votes;show(box,p)
+     p.votes=changed.votes;watch.update(projects);show(box,p)
      if(value===0&&hidden.open)box.lastElementChild.open=true
     }
    }
@@ -357,19 +362,33 @@ function rrOwnProjects(picker){
  function draw(open){
   list.replaceChildren()
   for(const p of projects){
-   const d=add(list,'details')
+   const d=add(list,'details');d.dataset.project=p.id
    add(d,'summary',p.city+' · '+p.title)
    const box=add(d,'div')
    d.ontoggle=()=>{if(d.open)show(box,p)}
    d.open=p.id===open
   }
   list.hidden=!projects.length
+  watch.update(projects)
  }
  try{
   original=localStorage.getItem(key)
   projects=JSON.parse(original||'[]')
   if(!Array.isArray(projects)||projects.some(p=>!p||!p.votes||!['title','city','keywords','refs','id'].every(k=>typeof p[k]==='string')))throw Error()
+  // Migrate matching 2.8 receipts while the original amounts are still known.
+  let migrated=false
+  for(const p of projects){
+   if(!Object.keys(p.votes).some(k=>k.startsWith('m')))continue
+   for(const x of rrOwnHits(p,[],rrProjects.records).money){
+    if(Object.hasOwn(p.votes,x.oldId)){
+     p.votes[x.id]??=p.votes[x.oldId]
+     delete p.votes[x.oldId]
+     migrated=true
+    }
+   }
+  }
+  if(migrated)save(projects)
   draw()
  }catch{original=undefined;projects=[];status.textContent='Lokale Projekte konnten nicht geladen werden.'}
- rrOwnProjects.ready=()=>{for(const d of list.querySelectorAll(':scope>details[open]'))d.ontoggle()}
+ rrOwnProjects.ready=()=>{watch.update(projects);for(const d of list.querySelectorAll(':scope>details[open]'))d.ontoggle()}
 }

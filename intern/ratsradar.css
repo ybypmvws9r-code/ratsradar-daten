@@ -496,3 +496,11 @@ body :is(#cases16,#ask11,#searchPage) .neighbor>label>input[type=checkbox]{flex:
 #homeProjects :is(form,details) button{margin:6px 6px 0 0}
 #homeProjects .rrStation :is(b,a){display:block;margin:6px 0}
 #homeProjects details details{background:white;margin-top:12px}
+#home20 #homeMonitor[hidden]{display:none}
+#homeMonitor>div+div,#homeMonitor details>div{border-top:1px solid #d5e5df;padding-top:12px}
+#homeMonitor details{background:var(--rr-pale);padding:12px 16px;border-radius:12px;margin-top:8px}
+#homeMonitor summary{cursor:pointer;font:600 14px/1.5 var(--rr-font)}
+#homeMonitor small,#homeMonitor b{display:block;overflow-wrap:anywhere}
+#homeMonitor details>div{background:white;border-radius:10px;padding:12px;margin-top:10px}
+#homeMonitor details :is(button,a){display:inline-block;margin:8px 8px 0 0}
+#home20 #homeMonitor .homeLink{white-space:normal;overflow-wrap:anywhere;text-align:left}
