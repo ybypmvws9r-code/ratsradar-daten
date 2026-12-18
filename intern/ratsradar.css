@@ -68,7 +68,7 @@ body :is(input,select,button,summary,a):focus-visible {
   outline-offset: 3px;
   box-shadow: 0 0 0 3px white;
 }
-body :is(#tabs button,#views button,#hhCompare,#hhProfile,#hhTrend,#hhAlerts,#hhAnnual,#hhAnalysis,#hhInvestment,#hhAnnualPanel .jaReset,#hhDebt,#md97 .controls button,#openRR,#kClear,#reset,#hhAll,#caseReset,#caseList .rrSessionLink) {
+body :is(#tabs button,#views button,#hhCompare,#hhProfile,#hhTrend,#hhAlerts,#hhAnnual,#hhAnalysis,#hhInvestment,#hhFinance,#hhAnnualPanel .jaReset,#hhDebt,#md97 .controls button,#openRR,#kClear,#reset,#hhAll,#caseReset,#caseList .rrSessionLink) {
   font: 600 15px/1.35 var(--rr-font) !important;
   min-height: var(--rr-control);
   padding: 9px 13px !important;
@@ -80,9 +80,9 @@ body :is(#tabs button,#views button,#hhCompare,#hhProfile,#hhTrend,#hhAlerts,#hh
 body #tabs button { background: transparent; }
 body :is(#tabs,#views,#md97 .controls) { gap: 6px; }
 body :is(#tabs,#views,#md97 .controls) button:hover,
-body :is(#hhCompare,#hhProfile,#hhTrend,#hhAlerts,#hhAnnual,#hhAnalysis,#hhInvestment,#hhAnnualPanel .jaReset,#hhDebt,#kClear,#reset,#hhAll,#caseReset,#caseList .rrSessionLink):hover { background: #d2e6df; }
+body :is(#hhCompare,#hhProfile,#hhTrend,#hhAlerts,#hhAnnual,#hhAnalysis,#hhInvestment,#hhFinance,#hhAnnualPanel .jaReset,#hhDebt,#kClear,#reset,#hhAll,#caseReset,#caseList .rrSessionLink):hover { background: #d2e6df; }
 body :is(#tabs,#views,#md97 .controls) button[aria-pressed=true],
-body :is(#hhCompare,#hhProfile,#hhTrend,#hhAlerts,#hhAnnual,#hhAnalysis,#hhInvestment,#hhAnnualPanel .jaReset,#hhDebt)[aria-pressed=true],body #openRR {
+body :is(#hhCompare,#hhProfile,#hhTrend,#hhAlerts,#hhAnnual,#hhAnalysis,#hhInvestment,#hhFinance,#hhAnnualPanel .jaReset,#hhDebt)[aria-pressed=true],body #openRR {
   background: var(--rr-teal) !important;
   color: white !important;
 }
@@ -101,7 +101,7 @@ body #fr .yr b {
 }
 @media (max-width: 600px) {
   body :is(#tabs,#views,#md97 .controls) button,
-  body :is(#hhCompare,#hhProfile,#hhTrend,#hhAlerts,#hhAnnual,#hhAnalysis,#hhInvestment,#hhAnnualPanel .jaReset,#hhDebt) { padding-inline: 10px !important; font-size: 14px !important; }
+  body :is(#hhCompare,#hhProfile,#hhTrend,#hhAlerts,#hhAnnual,#hhAnalysis,#hhInvestment,#hhFinance,#hhAnnualPanel .jaReset,#hhDebt) { padding-inline: 10px !important; font-size: 14px !important; }
   body #fr .yr { gap: 6px; padding-inline: 0; }
 }
 @media (forced-colors: active) {
@@ -446,7 +446,7 @@ main:has(#hh100:not([hidden]) #hhDebtPanel:not([hidden]))>#rrInfo{margin-top:8px
 #hhAnnualPanel .lineH{flex-wrap:wrap;gap:6px;margin:8px 0}
 #hh100 #hhAnnualPanel .lineH strong{white-space:normal;max-width:100%;overflow-wrap:anywhere;text-align:right}
 @media(max-width:600px){#hh100 #hhAnnualPanel .gridH{grid-template-columns:minmax(0,1fr)}}
-#hhAnnualPanel .jaPeriod{border-top:1px solid #d5e5df;padding:8px 0}
+#hhFinancePanel .financePeriod,#hhAnnualPanel .jaPeriod{border-top:1px solid #d5e5df;padding:8px 0}
 #hhAnnualPanel .jaAxis{position:relative;background:#eef4f2;height:10px;border-radius:5px}
 #hhAnnualPanel .jaAxis::after{content:"";position:absolute;left:50%;top:-3px;height:16px;border-left:1px solid #345651}
 #hhAnnualPanel .jaAxis i{position:absolute;height:100%;background:var(--rr-teal);border-radius:4px}

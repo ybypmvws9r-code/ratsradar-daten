@@ -78,7 +78,74 @@ function setupDebt(root,by){
  }
  panel.onchange=e=>{e.stopPropagation();render()}
  panel.onclick=e=>{const b=e.target.closest('[data-town]');if(b){picker.value=names[+b.dataset.town];render();picker.focus()}}
+ const finance=document.createElement('section')
+ finance.id='hhFinancePanel'
+ finance.hidden=true
+ panel.after(finance)
+ const button=by('hhProfile').cloneNode(false)
+ button.id='hhFinance'
+ button.textContent='Finanzprofil'
+ by('hhProfile').after(button)
+ finance.innerHTML='<div class="gridH"><label>Kommune<select id="financeTown"></select></label><label>Bezugsjahr<select id="financeYear"></select></label></div><div aria-live="polite"></div>'
+ const city=by('financeTown'),period=by('financeYear')
+ for(const name of names)city.add(new Option(name,name))
+ for(const y of [2025,2024,2023,2022])period.add(new Option(y,y))
+ const fmt=(v,unit=' €')=>v==null?'k. A.':v.toLocaleString('de-DE',{maximumFractionDigits:unit===' %'?1:2})+unit
+ function indicators(name,i){
+  const d=cities[name],r=show.annual?.[name]?.find(x=>x.year===2022+i),inv=r?.investment
+  const pop=d.pop[i],levy=d.levy[i]
+  return [
+   ['Schulden je Einwohner',d.debt[i]/pop],
+   ['Investitionen je Einwohner',inv?inv.actual/100/pop:null],
+   ['Personalaufwandsquote',r?.staff?100*r.staff[0]/r.actual[1]:null,' %'],
+   ['Ordentliches Ergebnis je Einwohner',r?r.actual[2]/100/pop:null],
+   ['Planumsetzung Investitionen',inv?.plan?100*inv.actual/inv.plan:null,' %',inv?.updated],
+   ['Kreisumlage je Einwohner · Plan',levy==null?null:levy/pop],
+   ['Steuerkraftsumme je Einwohner · Plan',i?d.taxBase[i]/pop:null]
+  ]
+ }
+ function profile(){
+  const name=city.value,y=+period.value,i=y-2022,d=cities[name],pop=d.pop[i]
+  const record=show.annual?.[name]?.find(x=>x.year===y)
+  const peers=names.filter(n=>n!==name&&Math.abs(cities[n].pop[i]-pop)<=pop*.25)
+  const sample=peers.map(n=>indicators(n,i))
+  const prior=i?indicators(name,i-1):[]
+  const source=(page,label)=>link(record.url+'#page='+page,label+' · S. '+page)
+  const rows=indicators(name,i).map(([label,value,unit,basis],k)=>{
+   const values=sample.map(a=>a[k]).filter(a=>a[3]===basis&&Number.isFinite(a[1])).map(a=>a[1]).sort((a,b)=>a-b)
+   const n=values.length,m=Math.floor(n/2)
+   const median=n>=3?(values[m]+values[n-1-m])/2:null
+   const prev=prior[k]
+   const delta=prev&&basis===prev[3]&&prev[1]!=null&&value!=null?value-prev[1]:null
+   return '<div class="financePeriod"><div class="lineH"><b>'+label+'</b><strong>'+fmt(value,unit)+'</strong></div><small>'+
+    (delta==null?'':(delta>0?'+':'')+fmt(delta,unit?' Prozentpunkte':' €')+' zum Vorjahr · ')+
+    (value==null?'Kein vergleichbarer Wert':median==null?'Zu wenige Vergleichswerte ('+n+')':'Median '+fmt(median,unit)+' · '+n+' Orte')+'</small></div>'
+  }).join('')
+  const result=finance.lastElementChild
+  result.innerHTML='<article class="rowH"><h3>'+name+' · '+y+'</h3><p>'+fmt(pop,'')+' Einwohner am 30.06. · Kernhaushalt</p>'+rows+
+   (!record?'<p>Für dieses Jahr fehlt ein geprüfter Jahresabschluss.</p>':'')+
+   '<details class="hhSources"><summary>Vergleichsgruppe und Berechnung</summary><p>Andere Orte mit bis zu 25 % mehr oder weniger Einwohnern im selben Jahr. Median ab drei belegten Werten je Kennzahl. Bei der Planumsetzung zählt nur dieselbe Ansatzart.</p><p>'+(peers.join(' · ')||'Keine passenden Orte')+'</p>'+
+   '<p>Schulden zum 31.12. beim nichtöffentlichen Bereich. Personalaufwand geteilt durch ordentliche Aufwendungen. Planumsetzung misst Investitionsauszahlungen im Verhältnis zum Ansatz, keinen Baufortschritt.</p>'+
+   (i?'<p>Kreisumlage laut Planung '+euro(d.levy[i])+'. Steuerkraftsumme laut Anlage 10 '+euro(d.taxBase[i])+'. Hebesatz '+rates[i]+' %. Die Einwohnerzahl stammt aus der Schuldenstatistik des Bezugsjahres. Der Kreisplan kann einen anderen Stichtag verwenden.</p>':'<p>Für 2022 fehlt die Aufteilung der Kreisumlage.</p>')+
+   [stat(i),i?levySource(i):'',record?source(record.pages[2],'Ergebnis'):'',record?.staff?source(record.staff[1],'Personal'):'',record?.investment?source(record.investment.pages[0],'Investitionen'):''].filter(Boolean).join(' · ')+'</details></article>'+
+   '<article class="rowH"><h3>Entwicklung · 2022–2025</h3><p>Schulden und Investitionen je Einwohner</p>'+
+   d.pop.map((_,j)=>{const a=indicators(name,j);return '<div class="financePeriod"><b>'+(2022+j)+'</b><div class="lineH"><span>Schulden '+fmt(a[0][1])+'</span><span>Investitionen '+fmt(a[1][1])+'</span></div></div>'}).join('')+'</article>'
+ }
+ finance.onchange=e=>{e.stopPropagation();profile()}
+ button.onclick=()=>{
+  const selected=by('hhProfile').getAttribute('aria-pressed')==='true'?by('hhCity').selectedOptions[0]?.text:picker.value
+  if(names.includes(selected))city.value=selected
+  show(false)
+  by('hhRegular').hidden=true
+  for(const id of ['hhCompare','hhProfile','hhTrend','hhAlerts'])by(id).setAttribute('aria-pressed','false')
+  finance.hidden=false
+  button.setAttribute('aria-pressed','true')
+  hero.innerHTML='<b>2022–2025 · 44 KOMMUNEN</b><h2>Finanzprofil</h2>Entwicklung und Vergleich mit ähnlich großen Orten'
+  profile()
+ }
  function show(on){
+  finance.hidden=true
+  button.setAttribute('aria-pressed','false')
   panel.hidden=!on;by('hhRegular').hidden=on
   tab.setAttribute('aria-pressed',String(on))
   hero.innerHTML=on?'<b>2022–2027 · LANDKREIS ESSLINGEN</b><h2>Verschuldung &amp; Kreisumlage</h2>44 Kommunen und der Landkreis':initial

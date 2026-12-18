@@ -28,6 +28,10 @@ def validate_annual(data):
                     or not url.hostname or url.username or url.fragment):
                 raise ValueError('Ungültiger oder mehrfach zugeordneter Abschluss')
             hashes.add(sha)
+            if 'staff' in r:
+                cost, page = r['staff']
+                if type(cost) is not int or not 0 <= cost <= r['actual'][1] or type(page) is not int or page < 1:
+                    raise ValueError('Personalaufwand oder Belegseite ungültig')
             if 'investment' in r:
                 inv=r['investment']
                 if (not all(type(inv[k]) is int and 0<=inv[k]<10**14 for k in ('plan','actual','operating'))

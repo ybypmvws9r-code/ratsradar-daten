@@ -8,6 +8,14 @@ class AnnualTests(unittest.TestCase):
         self.data = load('annual')
         self.rows = self.data['Großbettlingen']
 
+    def test_personnel_evidence(self):
+        r = next(r for r in self.rows if r['year']==2023)
+        self.assertEqual(r['staff'], [416483328,39])
+        for bad in ([0,0],[-1,39],[r['actual'][1]+1,39]):
+            r['staff'] = bad
+            with self.assertRaises(ValueError):
+                validate_annual(self.data)
+
     def test_investment_sources(self):
         inv = {r['year']: r['investment'] for r in self.rows}
         pair = [inv[2022], inv[2023]]

@@ -17,6 +17,9 @@ class DebtTest(unittest.TestCase):
             self.assertEqual(len(r['debt']), 4)
             self.assertEqual(len(r['levy']), 6)
             self.assertIsNone(r['levy'][0])
+        for r in rows:
+            for j, rate in enumerate((.278,.315,.334),1):
+                self.assertLessEqual(abs(r["taxBase"][j]*rate-r["levy"][j]),1)
         for i, total in enumerate([285919545, 308180003, 386566801, 457325472]):
             self.assertEqual(sum(r['debt'][i] for r in rows) + data['county']['debt'][i], total)
         for i in range(1, 6):

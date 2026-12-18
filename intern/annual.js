@@ -318,6 +318,7 @@ function setupAnnual(root,by,debtView){
   hero.innerHTML='<b>JAHRESABSCHLÜSSE · '+years.at(-1)+'–'+years[0]+'</b><h2>'+(investing?'Wie viel wurde investiert?':active?'Wie fiel das Ergebnis aus?':'Plan und Ist im Vergleich')+'</h2>'+names.length+' Kommunen · Kernhaushalte'
   render()
  }
+ if(debtView){debtView.annual=records;by('hhFinance').addEventListener('click',close)}
  by('hhDebt').addEventListener('click',close)
  return close
 }
