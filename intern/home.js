@@ -348,6 +348,91 @@ function rrTownHall(town){
   `<g transform="translate(${a} ${y})">`+(shade?path('M-9 0h18v12H-9z',shade):'')+
   path('M-5 -1h10v14H-5z',cream)+path('M-4 0h8v12H-4z',ink)+line('M0 0v12M-4 4h8',cream,1.1)+'</g>')
  const cupola=(x,y)=>`<g transform="translate(${x} ${y})">`+path('M-6 0v-14H6V0',cream)+path('M-8 -14L0 -24L8 -14M-3 -4v-7a3 3 0 0 1 6 0v7',ink)+dot(0,-24,1.8,gold)+'</g>'
+ // Reusable façade details. Coordinates are in the same viewBox as the pilot towns.
+ const white='#fff0d3',stone='#cbad84',wood='#773d31',slate='#345357',blue='#78b5ad'
+ const rect=(x,y,w,h,c)=>path(`M${x} ${y}h${w}v${h}h-${w}Z`,c)
+ const door=(x,y=99,w=16)=>rect(x-w/2,y,w,120-y,ink)+line(`M${x} ${y}V120`,stone,1.5)
+ const arch=x=>path(`M${x-10} 120v-12a10 10 0 0 1 20 0v12`,ink)
+ const eaves=(x,w,y,roof,wall,cap=clay,inset=22)=>rect(x,y,w,120-y,wall)+
+  path(`M${x-5} ${y}l${inset} -${roof}h${w+10-2*inset}l${inset} ${roof}Z`,cap)+rect(x-5,y,w+10,3,ink)
+ const gable=(x,w,y,top,wall,trim=wood)=>path(`M${x-w/2} 120V${y}L${x} ${top}L${x+w/2} ${y}V120`,wall)+
+  line(`M${x-w/2-4} ${y+4}L${x} ${top}L${x+w/2+4} ${y+4}`,trim,5)
+ const timber=(x,w,y,n,color=wood)=>repeat(n,0,1,i=>{
+  const a=x+i*w/n,b=x+(i+1)*w/n
+  return line(`M${a} ${y}H${b}v19H${a}v-19l${b-a} 19`,color,2.4)
+ })
+ const halfHouse=(x,wall,beams,roof)=>path(`M${x} 12l83 21l45 34v53h-75V65`,roof)+
+  rect(x+52,66,76,54,stone)+windows(4,x+62,73,18)+windows(4,x+62,98,18)+
+  gable(x,104,64,12,wall,ink)+timber(x-52,104,65,6,beams)+timber(x-52,104,84,6,beams)+
+  timber(x-33,66,46,4,beams)+line(`M${x-19} 33h38M${x} 17V65`,beams,3)+
+  windows(3,x-22,49,22)+windows(4,x-39,69,26)+windows(4,x-39,87,26)+door(x,104)
+ const glass=(x,y,w,h,n)=>rect(x,y,w,h,ink)+repeat(n,x+2,w/n,a=>rect(a,y+2,w/n-4,h-4,blue))
+ const dormers=(x,n,y,d)=>repeat(n,x,d,a=>path(`M${a-9} ${y}l9 -8l9 8v12h-18Z`,wood)+windows(1,a,y,0))
+ const houses={
+  'Aichwald':()=>eaves(40,150,55,26,white,slate,8)+dormers(62,4,37,35)+windows(7,53,62,20)+windows(7,53,83,20)+
+   rect(190,72,81,48,stone)+glass(193,76,76,21,6)+glass(193,101,76,19,6)+door(113)+rect(92,99,42,4,slate),
+  'Altbach':()=>eaves(63,184,61,36,'#d58b68',wood,40)+cupola(155,28)+windows(7,80,69,25)+windows(7,80,98,25)+
+   gable(155,64,60,39,'#e4a178',cream)+clock(155,55,7)+windows(3,137,69,18)+arch(155)+rect(122,89,66,3,cream),
+  'Altdorf':()=>gable(91,75,69,29,stone,slate)+glass(56,73,72,47,5)+gable(223,70,62,26,gold,slate)+glass(190,67,65,53,6)+
+   path('M116 120V55L202 34V120',cream)+line('M115 55L203 34V120',slate,4)+glass(121,87,77,33,5)+rect(124,76,44,3,ink),
+  'Altenriet':()=>glass(183,54,65,66,5)+gable(119,134,69,13,white,slate)+windows(2,109,54,20)+glass(74,76,90,44,6)+
+   rect(74,95,90,3,white)+door(119)+rect(189,79,59,5,clay),
+  'Bempflingen':()=>eaves(54,198,49,25,white,clay,11)+rect(79,26,146,11,slate)+
+   windows(10,65,56,20,blue)+windows(10,65,79,20,blue)+glass(56,100,168,20,9)+door(239),
+  'Beuren':()=>cupola(134,26)+halfHouse(134,cream,wood,slate)+rect(81,100,106,20,gold)+arch(134)+
+   line('M85 101l17 19M183 101l-17 19M84 101h100',wood,4)+clock(134,37,6),
+  'Bissingen an der Teck':()=>gable(214,74,57,20,white,slate)+rect(58,54,122,66,cream)+
+   path('M50 54L83 20H214L176 54Z',clay)+glass(61,56,115,23,9)+windows(5,73,93,20)+
+   glass(205,51,17,57,1)+door(189,93)+line('M58 78H177L194 95',slate,5),
+  'Dettingen u.T.':()=>rect(62,28,186,92,white)+rect(57,24,196,6,slate)+glass(68,36,174,19,16)+glass(68,64,174,19,16)+
+   glass(70,95,170,25,8)+repeat(4,64,59,x=>rect(x,91,5,29,stone))+rect(159,86,60,4,ink)+
+   path('M91 120l-9 -10h55l-9 10',stone)+dot(110,103,7,blue),
+  'Erkenbrechtsweiler':()=>eaves(77,156,49,24,white,clay)+dormers(103,3,33,52)+windows(6,90,56,26,blue)+
+   windows(6,90,77,26,blue)+windows(6,90,100,26)+door(155,96,23)+path('M133 97l22 -9l22 9',clay),
+  'Filderstadt':()=>eaves(68,174,67,48,cream,wood,27)+dormers(103,3,46,52)+timber(68,174,70,9)+
+   windows(6,82,73,29)+rect(68,90,174,30,stone)+windows(6,82,98,29)+door(111,68)+
+   path('M90 120V80H113L202 120',ink)+line('M92 66H114L202 107V120M140 79v16M164 90v16',clay,4),
+  'Frickenhausen':()=>gable(99,94,77,55,slate,ink)+glass(56,82,86,38,7)+gable(190,126,56,21,slate,cream)+
+   glass(137,65,106,55,8)+rect(136,88,108,4,stone)+door(190,92,25)+rect(155,57,70,4,cream),
+  'Hochdorf':()=>eaves(46,218,58,37,cream,wood,13)+dormers(75,5,36,40)+windows(9,59,66,24,wood)+windows(9,59,95,24,wood)+
+   door(155,90)+rect(151,57,8,63,stone)+rect(45,86,220,3,wood),
+  'Holzmaden':()=>halfHouse(121,white,wood,clay)+rect(115,9,10,14,wood)+windows(1,121,31,0)+line('M174 68h74M174 91h74M196 68v52M227 68v52',wood,3),
+  'Leinfelden-Echterdingen':()=>eaves(78,154,66,39,cream,slate,18)+cupola(155,28)+dormers(106,3,47,49)+timber(78,154,69,8)+
+   windows(6,91,72,26)+rect(78,89,154,31,stone)+windows(6,91,98,26)+arch(155)+clock(155,27,6),
+  'Lenningen':()=>eaves(70,170,64,39,'#d7845e',slate,17)+cupola(213,34)+dormers(104,3,43,38)+windows(7,83,71,24)+
+   rect(70,91,170,29,cream)+windows(7,83,98,24)+arch(155)+line('M155 66V99',cream,3),
+  'Lichtenwald':()=>eaves(63,184,64,33,white,clay,17)+cupola(187,35)+dormers(95,2,46,49)+windows(7,76,70,26,slate)+
+   windows(7,76,98,26)+rect(169,61,33,59,gold)+clock(185,75,8)+door(185),
+  'Neckartailfingen':()=>halfHouse(113,slate,cream,clay)+rect(60,85,106,35,white)+windows(4,74,94,25)+door(112,101),
+  'Neckartenzlingen':()=>gable(168,114,52,15,cream,slate)+windows(1,168,33,0)+windows(5,128,56,20)+windows(5,128,79,20)+
+   glass(112,99,110,21,8)+rect(81,34,32,86,clay)+glass(86,40,22,80,2)+rect(76,92,152,5,wood),
+  'Neidlingen':()=>eaves(84,142,68,44,white,clay,4)+cupola(112,30)+dormers(141,3,47,30)+timber(84,142,70,8)+
+   windows(6,96,73,24)+arch(109)+arch(201)+door(155,99)+clock(155,96,5),
+  'Neuhausen a.d.F.':()=>glass(213,54,50,66,4)+halfHouse(145,white,'#ae7933',slate)+rect(93,92,104,28,white)+arch(145)+
+   windows(2,104,97,15)+windows(2,171,97,15)+windows(1,145,30,0),
+  'Oberboihingen':()=>gable(93,80,70,30,white,slate)+gable(220,85,66,26,cream,slate)+windows(3,69,76,24)+
+   windows(3,194,71,26)+glass(128,70,64,50,5)+rect(125,65,70,5,clay)+door(94)+door(223),
+  'Ohmden':()=>eaves(79,152,49,29,cream,wood,13)+timber(79,152,51,8)+windows(6,90,54,26,wood)+
+   timber(79,152,71,8)+windows(6,90,74,26,wood)+rect(79,92,152,28,stone)+arch(155)+windows(2,100,97,110),
+  'Owen':()=>eaves(58,194,56,28,'#e0ad5b',wood,16)+cupola(155,30)+clock(155,29,7)+windows(7,77,65,26,ink)+
+   windows(7,77,95,26,ink)+arch(155)+path('M135 87l20 -8l20 8',clay),
+  'Plochingen':()=>halfHouse(125,'#efbe8e','#853827',slate)+windows(1,125,30,0)+rect(73,101,104,19,wood)+
+   repeat(4,86,26,arch)+line('M177 66h76M177 91h76M201 66v54M226 66v54',wood,4),
+  'Schlaitdorf':()=>cupola(148,26)+gable(148,128,78,15,cream,slate)+timber(84,128,78,7,slate)+timber(104,88,59,5,slate)+
+   timber(123,50,40,3,slate)+windows(4,100,81,32)+windows(3,120,62,28)+windows(1,148,42,0)+rect(84,98,128,22,stone)+door(187),
+  'Weilheim a. d. Teck':()=>eaves(60,190,62,34,white,wood,28)+cupola(155,31)+windows(7,77,70,26,slate)+
+   repeat(6,78,31,arch)+rect(60,87,190,4,stone)+rect(119,56,72,6,stone)+clock(155,50,9),
+  'Wernau (Neckar)':()=>gable(155,106,55,7,white,slate)+clock(155,35,7)+windows(3,130,61,25,slate)+
+   windows(4,116,82,26)+repeat(5,113,21,arch)+line('M102 97H208',stone,4),
+  // Detail studies from the upper town square and the Kohlberg municipal entrance.
+  'Denkendorf':()=>eaves(38,235,65,41,stone,wood,24)+dormers(105,5,45,34)+
+   glass(46,71,219,16,16)+glass(46,96,219,24,12)+gable(89,82,60,15,stone,clay)+
+   windows(3,68,64,21)+arch(89)+rect(48,85,82,4,cream),
+  'Kohlberg':()=>rect(77,23,156,97,white)+rect(73,20,164,5,slate)+windows(2,94,34,122,blue)+
+   windows(2,94,62,122,blue)+rect(119,26,72,65,stone)+glass(124,29,62,26,4)+
+   rect(117,53,76,13,cream)+repeat(8,124,9,x=>dot(x,52,4,clay))+
+   glass(124,78,62,31,3)+rect(117,72,76,7,slate)+repeat(3,0,1,i=>rect(123-i*5,109+i*4,64+i*10,3,stone))
+ }
  let hall
  switch(town){
  case 'Großbettlingen':
@@ -381,7 +466,9 @@ function rrTownHall(town){
    repeat(3,119,30,x=>path(`M${x} 120v-7a6 6 0 0 1 12 0v7`,ink))+
    repeat(2,127,56,x=>dot(x,59,3,cream))+repeat(2,138,34,x=>dot(x,46,2.6,cream))
   break
- default:return ''
+ default:
+  if(!Object.hasOwn(houses,town))return ''
+  hall=houses[town]()
  }
  const tree=(x,y)=>`<g transform="translate(${x} 120)">`+dot(0,-y,11,'#8dc9a7')+line(`M0 0v-${y+2}`,ink,3)+'</g>'
  return dot(239,58,47,'#ffdb8d')+path('M0 98Q55 40 170 95T310 68V136H0','#42897a')+
