@@ -54,7 +54,9 @@ jobs:
         env:
           RATSRADAR_KEY: ${{ secrets.RATSRADAR_KEY }}
           RR_CACHE: ${{ runner.temp }}/historical
-        run: python3 -u ../intern/archive15.py ${{ matrix.year }}
+        run: |
+          python3 council_db.py --archive-export
+          python3 -u ../intern/archive15.py ${{ matrix.year }}
       - name: Geprüften Jahresindex verschlüsselt sichern
         if: steps.guard.outputs.ready == 'true' || env.IMPORT == 'true'
         env:

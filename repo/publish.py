@@ -1,27 +1,13 @@
 """Generate a consistent, cacheable data release. No theme files are written."""
 from pathlib import Path
 import hashlib, json, datetime, os
-from urllib.parse import urlsplit
+from council_db import snapshot
 from trends import generate
 
 def encode(o):
     return json.dumps(o,ensure_ascii=False,separators=(',',':'),allow_nan=False).encode()
 def load(path):
     return json.loads(Path(path).read_text())
-def read_sources():
-    sources={}
-    for f in sorted(Path('source').glob('*.json')):
-        rows=load(f)
-        assert rows and rows[0][0] not in sources
-        for r in rows:
-            assert len(r) in (8,9) and r[0]==rows[0][0] and r[3] and r[4]>=2022
-            assert urlsplit(r[5]).scheme=='https' and urlsplit(r[5]).hostname
-            assert not r[6] and not r[7]
-            if len(r)>8 and r[8]:assert datetime.date.fromisoformat(r[8]).year==r[4]
-        sources[rows[0][0]]=(f,rows)
-    assert len(sources)>=33
-    return sources
-
 def publish(folder='public'):
     out=Path(folder); out.mkdir(exist_ok=True,parents=True)
     def write(label,obj):
@@ -30,8 +16,7 @@ def publish(folder='public'):
         filename=label+'-'+digest[:16]+'.json'
         if not (out/filename).exists():(out/filename).write_bytes(content)
         return {'file':filename,'sha256':digest}
-    sources=read_sources()
-    status=load('status.json') if Path('status.json').exists() else {}
+    sources,status=snapshot()
     records=[];files=[]
     for city,(f,rows) in sources.items():
         records.extend(rows)

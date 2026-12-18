@@ -9,7 +9,12 @@ info=json.loads((ft/'status.json').read_text())
 m=json.loads((src/'index.json').read_text())
 sys.path.insert(0,str(Path(__file__).parent/'db110'))
 from build import snapshot
-database=snapshot(src,ft,out,m,info,Path('public'))
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'repo'))
+from council_db import snapshot as council_snapshot
+sources,_=council_snapshot()
+if set(sources)!={item['city'] for item in m['files']}:
+ raise ValueError('Kommunen weichen vom SQLite-Stand ab')
+database=snapshot(src,ft,out,m,info,Path('public'),sources)
 def module_json(name):
  return database['intern/'+name].decode()
 files=[src/'index.json',src/m['analysis']['file'],*(src/x['file'] for x in m['files']),ft/'status.json',ft/info['records']]

@@ -3,7 +3,8 @@ import re, json, html, subprocess, datetime as dt, sys, time, os
 from zoneinfo import ZoneInfo
 from pathlib import Path
 from urllib.parse import urlsplit,urljoin
-from publish import read_sources,load
+from publish import load
+from council_db import snapshot,save,validate
 
 today=dt.datetime.now(ZoneInfo('Europe/Berlin')).date()
 portal=load('cities.json')
@@ -107,9 +108,10 @@ def meetings(city,rows):
         new=list({r[2]:r for r in reversed(new) if r[2] not in older}.values())
     return sorted(new,key=lambda r:r[8],reverse=True)+[r for r in rows if r[5] not in batches]
 
-status=load('status.json') if Path('status.json').exists() else {}
+status={}
 def update(only=None):
-    sources=read_sources()
+    global status
+    sources,status=snapshot()
     failures=[]
     for city in sorted(enabled):
         if only and city not in only:continue
@@ -118,13 +120,13 @@ def update(only=None):
             new=esslingen(old) if city==es else meetings(city,old)
             ensure(len(new)>=len(old)*.95 and all(r[3] and r[5].startswith('https://') for r in new))
             print(city,len(old),'→',len(new),flush=True)
-            tmp=f.with_suffix('.tmp')
-            tmp.write_text('[\n'+',\n'.join(json.dumps(r,ensure_ascii=False) for r in new)+'\n]\n')
-            tmp.replace(f)
+            validate(city,new)
+            sources[city]=(f,new)
             status[city]={'checked':today.isoformat()}
         except Exception as exc:
             status.setdefault(city,{})['error']=today.isoformat()
             failures.append(city);print('::warning::',city,type(exc).__name__,flush=True)
+    save(sources,status)
     Path('status.json').write_text(json.dumps(status,ensure_ascii=False,indent=2))
     if failures:print('Archivstand beibehalten:',failures)
     return failures

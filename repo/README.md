@@ -1,6 +1,8 @@
 # RatsRadar – öffentliche Daten für den Landkreis Esslingen
 
-Python 3.12 und curl genügen. Im Projektordner erzeugt `python publish.py` aus source und status.json die Dateien in public. `python update.py` aktualisiert vorher alle unterstützten Quellen. Für einen Einzeltest etwa `python update.py Altbach` ausführen. Der Abruf verändert Quelldateien. Vorher Änderungen sichern.
+Die führende Quelle der 33 öffentlichen Ratsbestände und ihrer Prüfstände ist `source/councils.sqlite`. In `repo` schreibt `python update.py` geprüfte Änderungen in einer Transaktion. Fehlgeschlagene Abrufe behalten ihre bisherigen Einträge. `python publish.py` liest die Datenbank und schreibt die Webausgabe nach `public`. `status.json` ist ein Kompatibilitätsexport. Nur der ältere PDF-Archivimport erhält bei Bedarf temporäre JSON-Dateien. Die Datenbank enthält ausschließlich bereits öffentliche Ratsmetadaten. Haushaltspläne, Mandate, geschützte Kalender und PDF-Indizes haben weiterhin eigene Importwege.
+
+Mit `python test_council_db.py` lassen sich Aktualisierung, Rücknahme fehlerhafter Änderungen und Archivexport auf Kopien prüfen. Die Erstübernahme mit `python council_db.py --migrate` benötigt die alten Quellen und verweigert das Überschreiben der bestehenden Datenbank.
 
 ## GitHub Pages
 

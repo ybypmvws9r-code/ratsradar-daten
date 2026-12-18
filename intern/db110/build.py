@@ -5,12 +5,13 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from migrate import HERE, Import, digest, export, open_db, require
 from audit import audit
 
-def snapshot(src,ft,out,index,info,public):
+def snapshot(src,ft,out,index,info,public,sources):
     raw={}
     for item in index['files']:
         name=item['file']
         require(Path(name).name==name and name.endswith('.json'),'Quelldatei')
-        content=(src/name).read_bytes()
+        content=json.dumps(sources[item['city']][1],ensure_ascii=False,separators=(',',':'),allow_nan=False).encode()
+        require(content==(src/name).read_bytes(),'SQLite und Veröffentlichung weichen ab')
         require(digest(content)==item['sha256'],'Quellhash')
         raw['repo/source/'+name]=content
     for name in ('calendar.local','flows.local','mandate','budget','budget_history','calendars','kreis2026'):
