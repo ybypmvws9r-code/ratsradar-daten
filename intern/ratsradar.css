@@ -68,7 +68,7 @@ body :is(input,select,button,summary,a):focus-visible {
   outline-offset: 3px;
   box-shadow: 0 0 0 3px white;
 }
-body :is(#tabs button,#views button,#hhCompare,#hhProfile,#hhTrend,#hhAlerts,#hhDebt,#md97 .controls button,#openRR,#kClear,#reset,#hhAll,#caseReset,#caseList .rrSessionLink) {
+body :is(#tabs button,#views button,#hhCompare,#hhProfile,#hhTrend,#hhAlerts,#hhAnnual,#hhAnnualPanel .jaReset,#hhDebt,#md97 .controls button,#openRR,#kClear,#reset,#hhAll,#caseReset,#caseList .rrSessionLink) {
   font: 600 15px/1.35 var(--rr-font) !important;
   min-height: var(--rr-control);
   padding: 9px 13px !important;
@@ -80,9 +80,9 @@ body :is(#tabs button,#views button,#hhCompare,#hhProfile,#hhTrend,#hhAlerts,#hh
 body #tabs button { background: transparent; }
 body :is(#tabs,#views,#md97 .controls) { gap: 6px; }
 body :is(#tabs,#views,#md97 .controls) button:hover,
-body :is(#hhCompare,#hhProfile,#hhTrend,#hhAlerts,#hhDebt,#kClear,#reset,#hhAll,#caseReset,#caseList .rrSessionLink):hover { background: #d2e6df; }
+body :is(#hhCompare,#hhProfile,#hhTrend,#hhAlerts,#hhAnnual,#hhAnnualPanel .jaReset,#hhDebt,#kClear,#reset,#hhAll,#caseReset,#caseList .rrSessionLink):hover { background: #d2e6df; }
 body :is(#tabs,#views,#md97 .controls) button[aria-pressed=true],
-body :is(#hhCompare,#hhProfile,#hhTrend,#hhAlerts,#hhDebt)[aria-pressed=true],body #openRR {
+body :is(#hhCompare,#hhProfile,#hhTrend,#hhAlerts,#hhAnnual,#hhAnnualPanel .jaReset,#hhDebt)[aria-pressed=true],body #openRR {
   background: var(--rr-teal) !important;
   color: white !important;
 }
@@ -101,7 +101,7 @@ body #fr .yr b {
 }
 @media (max-width: 600px) {
   body :is(#tabs,#views,#md97 .controls) button,
-  body :is(#hhCompare,#hhProfile,#hhTrend,#hhAlerts,#hhDebt) { padding-inline: 10px !important; font-size: 14px !important; }
+  body :is(#hhCompare,#hhProfile,#hhTrend,#hhAlerts,#hhAnnual,#hhAnnualPanel .jaReset,#hhDebt) { padding-inline: 10px !important; font-size: 14px !important; }
   body #fr .yr { gap: 6px; padding-inline: 0; }
 }
 @media (forced-colors: active) {
@@ -418,3 +418,9 @@ body .neighbor details{margin:8px 0}
 .rrFlag{padding:.6rem .8rem;border-left:3px solid #ac7011;background:#fff6e2;color:#583b0c;font-size:.9rem} #rrQualityPanel ul{max-height:24rem;overflow:auto;padding-left:1.4rem}
 #rrQualityPanel li{padding-block:.4rem} #rrQualityPanel li a,#rrQualityPanel li small{display:block;width:fit-content}
 .rrPlanDecision{margin:12px 0;padding:14px;background:#edf6f1;border-radius:10px;overflow-wrap:anywhere}.rrPlanDecision a{display:inline-block;margin:4px 14px 4px 0}
+
+#hhAnnualPanel .jaReset{align-self:end;justify-self:start}
+#hhAnnualPanel>details{margin:12px 0}
+#hhAnnualPanel .lineH{flex-wrap:wrap;gap:6px;margin:8px 0}
+#hh100 #hhAnnualPanel .lineH strong{white-space:normal;max-width:100%;overflow-wrap:anywhere;text-align:right}
+@media(max-width:600px){#hh100 #hhAnnualPanel .gridH{grid-template-columns:minmax(0,1fr)}}

@@ -50,18 +50,18 @@ function startBudget(data,standalone=false){
 
  #hh100 #hhResult .rowH,#hh100 #hhResult .rowH summary{margin:0;line-height:1.4}
  #hh100 #hhResult .rowH summary{padding:0}
- #hh100 #hhResult .lineH{flex-wrap:wrap;gap:4px 12px}
- #hh100 #hhResult .lineH b{font-size:18px!important;line-height:1.35;color:#103f3b;font-weight:700;letter-spacing:normal;overflow-wrap:anywhere}
- #hh100 #hhResult strong{font-size:14px!important;font-weight:600;letter-spacing:normal;line-height:1.4;margin:0;padding:0;font-variant-numeric:tabular-nums;color:#345651}
- #hh100 #hhResult .lineH strong{margin-left:auto}
- #hh100 #hhResult .lineH small{font-size:13px;font-weight:500;letter-spacing:normal}
- #hh100 #hhResult .lineH small:last-child{margin-left:auto;color:#076452}
- @media(max-width:540px){#hh100 #hhResult .lineH b{font-size:17px!important}#hh100 #hhResult .panelH{padding:6px 12px}}
+ #hh100 :is(#hhResult,#hhAnnualPanel) .lineH{flex-wrap:wrap;gap:4px 12px}
+ #hh100 :is(#hhResult,#hhAnnualPanel) .lineH b{font-size:18px!important;line-height:1.35;color:#103f3b;font-weight:700;letter-spacing:normal;overflow-wrap:anywhere}
+ #hh100 :is(#hhResult,#hhAnnualPanel) strong{font-size:14px!important;font-weight:600;letter-spacing:normal;line-height:1.4;margin:0;padding:0;font-variant-numeric:tabular-nums;color:#345651}
+ #hh100 :is(#hhResult,#hhAnnualPanel) .lineH strong{margin-left:auto}
+ #hh100 :is(#hhResult,#hhAnnualPanel) .lineH small{font-size:13px;font-weight:500;letter-spacing:normal}
+ #hh100 :is(#hhResult,#hhAnnualPanel) .lineH small:last-child{margin-left:auto;color:#076452}
+ @media(max-width:540px){#hh100 :is(#hhResult,#hhAnnualPanel) .lineH b{font-size:17px!important}#hh100 :is(#hhResult,#hhAnnualPanel) .panelH{padding:6px 12px}}
  #hh100 [hidden]{display:none!important}
  #hh100 .hhCards{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:14px 0}
- #hh100 #hhResult .hhCards>.rowH{background:white;border:1px solid #d5e5df;border-radius:14px;padding:clamp(14px,2vw,22px);overflow-wrap:anywhere}
+ #hh100 :is(#hhResult,#hhAnnualPanel) .hhCards>.rowH{background:white;border:1px solid #d5e5df;border-radius:14px;padding:clamp(14px,2vw,22px);overflow-wrap:anywhere}
  #hh100 .hhSources{background:#edf4f6;border-radius:10px;padding:0 14px;margin:12px 0 0}
- #hh100 #hhResult .hhSources>summary{display:flex;align-items:center;gap:8px;min-height:44px;font:600 14px/1.4 var(--rr-font);color:#104c49}
+ #hh100 :is(#hhResult,#hhAnnualPanel) .hhSources>summary{display:flex;align-items:center;gap:8px;min-height:44px;font:600 14px/1.4 var(--rr-font);color:#104c49}
  #hh100 .hhSources>summary::before,#hh100 details.rowH>summary small:last-child::before{content:"";display:inline-block;border:5px solid transparent;border-left:7px solid currentColor;border-right:0;margin-right:3px}
  #hh100 .hhSources[open]>summary::before,#hh100 details.rowH[open]>summary small:last-child::before{transform:rotate(90deg)}
  #hh100 .hhSources[open]{padding-bottom:10px}
@@ -96,7 +96,7 @@ function startBudget(data,standalone=false){
  <circle cx="209" cy="91" r="32"/><circle cx="209" cy="91" r="26" fill="#ffdb8d"/></g>
  <text x="209" y="104" text-anchor="middle" fill="#945819" style="font:700 39px Georgia">€</text></svg></div>
  <button id="hhCompare" aria-pressed="true">Ortsvergleich</button><button id="hhProfile" aria-pressed="false">Kommunalprofil</button>
- <button id="hhTrend">Entwicklung</button><button id="hhAlerts">Auffälligkeiten</button> <button id="hhDebt" aria-pressed="false">Verschuldung &amp; Kreisumlage</button><section id="hhDebtPanel" hidden></section><div id="hhRegular">
+ <button id="hhTrend">Entwicklung</button><button id="hhAlerts">Auffälligkeiten</button> <button id="hhAnnual" aria-pressed="false">Plan-Ist-Vergleich</button> <button id="hhDebt" aria-pressed="false">Verschuldung &amp; Kreisumlage</button><section id="hhAnnualPanel" hidden></section><section id="hhDebtPanel" hidden></section><div id="hhRegular">
  <div class="gridH" id="hhExtra" hidden><label>Ansicht<select id="hhScope"><option value="towns">Ortsvergleich</option><option value="city">Kommunalprofil</option></select></label><label>Planjahr<select id="hhYear"><option value="curve">Entwicklung 2022–2026</option><option value="both">2025 und 2026</option><option>2022</option><option>2023</option><option>2024</option><option>2025</option><option>2026</option></select></label><label>Vergleichsjahr<select id="hhPeriod"></select></label><label>Sortierung nach<select id="hhRank"><option value="euros">Veränderung in Euro</option><option value="rate">Veränderung in Prozent</option><option value="median">Abstand zum Median</option></select></label></div>
  <div class="gridH"><label id="hhTopicLabel">Aufgabenbereich<select id="hhTopic">${Object.entries(groups).map(([g,list])=>'<optgroup label="'+g+'">'+opts(list.filter(n=>ids.includes(n)),n=>topics[n]+' · '+n)+'</optgroup>').join('')}</select></label><label id="hhCityLabel" hidden>Kommune<select id="hhCity">${opts(data.map((_,i)=>i),i=>data[i].name)}</select></label><label>Kennzahl<select id="hhMetric">${opts(measures.map((_,i)=>i),i=>measures[i])}</select></label></div>
  <div id="hhGroup" class="gridH"><label>Vergleichsgruppe<select id="hhMode"><option value="all">Alle verfügbaren Kommunen</option><option value="peer">Ähnliche Größe (±40 %)</option><option value="own">Eigene Auswahl</option></select></label><label id="hhBaseBox" hidden>Referenzkommune<select id="hhBase">${opts(data.map((_,i)=>i),i=>data[i].name+' · '+data[i].pop.toLocaleString('de-DE')+' EW')}</select></label></div>
@@ -106,6 +106,8 @@ function startBudget(data,standalone=false){
 
  const debtView=typeof setupDebt==="function"?setupDebt(root,by):null
  by("hhDebt").hidden=!debtView
+ const closeAnnual=typeof setupAnnual==='function'?setupAnnual(root,by,debtView):null
+ by('hhAnnual').hidden=!closeAnnual
  const has=(d,y)=>ids.filter(k=>point(d,k,y)!=null).length
  const availability=allCities.map(d=>years.map(y=>has(d,y)))
  const jump=(a,b)=>a!=null&&b!=null&&Math.abs(b-a)>=100000&&Math.abs(b-a)>=Math.abs(a)*.5
@@ -259,6 +261,7 @@ function startBudget(data,standalone=false){
  }
  let planYear='2026',trendYear='curve',selectedTown=by('hhCity').selectedOptions[0].text
  function switchView(id,scope){
+  closeAnnual?.()
   debtView?.(false)
   if(scope!=null)profile=scope
   by('hhScope').value=profile?'city':'towns'
@@ -284,7 +287,7 @@ function startBudget(data,standalone=false){
   by('hhRank').parentElement.hidden=!alerts||by('hhScope').value!=='city'
   by('hhScope').parentElement.hidden=!trend
  }
- const warning=root.querySelector('.warnH'),normal=warning.textContent
+ const warning=by('hhRegular').querySelector('.warnH'),normal=warning.textContent
  function draw(){
   syncYears()
   const historical=!trend&&planYear!=='2026'

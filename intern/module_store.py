@@ -5,7 +5,7 @@ from contextlib import closing
 from pathlib import Path
 
 DB=Path(__file__).resolve().parents[1]/'repo/source/councils.sqlite'
-MODULES=('budget','budget_history','mandate')
+MODULES=('budget','budget_history','mandate','annual')
 
 def read(db,module):
     if module not in MODULES:

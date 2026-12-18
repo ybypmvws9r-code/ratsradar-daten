@@ -49,7 +49,7 @@ else:
 docs=json.loads(gzip.decompress((ft/info['records']).read_bytes()))[1]
 assert all(not d[-1] for d in docs)
 s=(app/'index.html').read_text().replace('<link rel="stylesheet" href="./rr/app.css">','<style>'+(app/'rr/app.css').read_text()+'</style>')
-s=re.sub(r'<title>RatsRadar [^<]+</title>','<title>RatsRadar 2.2 · Landkreis Esslingen</title>',s)
+s=re.sub(r'<title>RatsRadar [^<]+</title>','<title>RatsRadar 2.3 · Landkreis Esslingen</title>',s)
 s=s.replace('PDF-Suche für 2026','PDF-Suche ab 2026').replace('PDF-Suche 2026 · <span','PDF-Suche ab 2026 · <span')
 s=s.replace('Vor 2026 bleibt die Metadatensuche erhalten.', 'Frühere Jahre können im PDF-Archiv ergänzt werden.')
 s=s.replace('<section class="pdfPanel">','<section class="pdfPanel"><details id="rrHistory"></details>')
@@ -68,9 +68,12 @@ for f in ['authors','search','app','load']:
   hook='factionRadar(data,authorMap,ordered,years,snapshot)'
   assert code.count(hook)==1
   code=code.replace(hook,hook+';startMandate('+mandate+')')
-  code=re.sub(r'Version 0[.]9[.][56]', 'Version 2.2', code)
+  code=re.sub(r'Version 0[.]9[.][56]', 'Version 2.3', code)
   code+='\n'+(mod/'mandate.js').read_text()
   code+='\n'+(mod/'debt.js').read_text().replace('/*DEBT*/{}',(mod/'debt.json').read_text().replace('<',r'\u003c'))+'\n'
+  from annual import validate_annual
+  annual=validate_annual(json.loads(module_json('annual.json')))
+  code+='\n'+(mod/'annual.js').read_text().replace('/*ANNUAL*/{}',json.dumps(annual).replace('<',r'\u003c'))+'\n'
   checked=reviewed_plans(json.loads(module_json('budget.json')),json.loads(module_json('budget_history.json')))
   decisions=confirmed_plans(json.loads(module_json('budget.json')),checked)
   code+='\n'+(mod/'budget.js').read_text().replace('/*DECISIONS*/[]',json.dumps(decisions).replace('<',r'\u003c')).replace('/*CHECKS22*/{}',json.dumps(checked).replace('<',r'\u003c')).replace('/*BUDGET_HISTORY*/{}',module_json('budget_history.json').replace('<',r'\u003c'))

@@ -1,0 +1,37 @@
+"""Checked core-budget comparisons. Values are signed integer cents, costs positive."""
+import json
+import re
+from pathlib import Path
+from urllib.parse import urlsplit
+
+
+def validate_annual(data):
+    cities = json.loads(Path(__file__).with_name('debt.json').read_text())['cities']
+    seen = set()
+    hashes = set()
+    for city, records in data.items():
+        if city not in cities or not records:
+            raise ValueError('Unbekannte Kommune oder leere Abschlussreihe')
+        for r in records:
+            year = r['year']
+            if type(year) is not int or not 2022 <= year <= 2025 or (city, year) in seen:
+                raise ValueError('Abschlussjahr fehlt oder ist doppelt')
+            seen.add((city, year))
+            url = urlsplit(r['url'])
+            sha = r['sha256']
+            if (not re.fullmatch('[a-f0-9]{64}',sha) or sha in hashes or url.scheme!='https'
+                    or not url.hostname or url.username or url.fragment):
+                raise ValueError('Ungültiger oder mehrfach zugeordneter Abschluss')
+            hashes.add(sha)
+            if len(r['pages'])!=3 or not all(type(p) is int and p>0 for p in r['pages']):
+                raise ValueError('Belegseite fehlt')
+            for key in ('plan','actual'):
+                income,cost,result = r[key]
+                if not all(type(x) is int and abs(x)<10**14 for x in r[key]) or min(income,cost)<=0:
+                    raise ValueError('Ungültiger Betrag')
+                # Whole-euro tables can differ by one euro after rounding.
+                if abs(income-cost-result) > (100 if all(x%100==0 for x in r[key]) else 0):
+                    raise ValueError('Ergebnis stimmt nicht · '+city+' '+str(year))
+    if len(seen)<36:
+        raise ValueError('Jahresabschlüsse unvollständig')
+    return data
