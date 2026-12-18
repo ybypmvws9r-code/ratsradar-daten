@@ -68,7 +68,7 @@ body :is(input,select,button,summary,a):focus-visible {
   outline-offset: 3px;
   box-shadow: 0 0 0 3px white;
 }
-body :is(#tabs button,#views button,#hhCompare,#hhProfile,#hhTrend,#hhAlerts,#hhAnnual,#hhAnalysis,#hhInvestment,#hhFinance,#hhAnnualPanel .jaReset,#hhDebt,#md97 .controls button,#openRR,#kClear,#reset,#hhAll,#caseReset,#caseList .rrSessionLink) {
+body :is(#tabs button,#views button,#hhCompare,#hhProfile,#hhTrend,#hhAlerts,#hhAnnual,#hhAnalysis,#hhInvestment,#hhFinance,#hhAnnualPanel .jaReset,#hhDebt,#md97 .controls button,#openRR,#kClear,#reset,#hhAll,#caseReset,:is(#caseList,.rrProjects) .rrSessionLink) {
   font: 600 15px/1.35 var(--rr-font) !important;
   min-height: var(--rr-control);
   padding: 9px 13px !important;
@@ -80,7 +80,7 @@ body :is(#tabs button,#views button,#hhCompare,#hhProfile,#hhTrend,#hhAlerts,#hh
 body #tabs button { background: transparent; }
 body :is(#tabs,#views,#md97 .controls) { gap: 6px; }
 body :is(#tabs,#views,#md97 .controls) button:hover,
-body :is(#hhCompare,#hhProfile,#hhTrend,#hhAlerts,#hhAnnual,#hhAnalysis,#hhInvestment,#hhFinance,#hhAnnualPanel .jaReset,#hhDebt,#kClear,#reset,#hhAll,#caseReset,#caseList .rrSessionLink):hover { background: #d2e6df; }
+body :is(#hhCompare,#hhProfile,#hhTrend,#hhAlerts,#hhAnnual,#hhAnalysis,#hhInvestment,#hhFinance,#hhAnnualPanel .jaReset,#hhDebt,#kClear,#reset,#hhAll,#caseReset,:is(#caseList,.rrProjects) .rrSessionLink):hover { background: #d2e6df; }
 body :is(#tabs,#views,#md97 .controls) button[aria-pressed=true],
 body :is(#hhCompare,#hhProfile,#hhTrend,#hhAlerts,#hhAnnual,#hhAnalysis,#hhInvestment,#hhFinance,#hhAnnualPanel .jaReset,#hhDebt)[aria-pressed=true],body #openRR {
   background: var(--rr-teal) !important;
@@ -377,7 +377,7 @@ body #home20 .rrMark,body #caseList .rrMark,body #list .rrMark{display:inline-gr
 body button.rrMark>svg{position:static;display:block;width:21px;height:21px;pointer-events:none}
 body button.rrMark[aria-pressed=true] svg path{fill:currentColor}
 #home20 .homeEntry>div{min-width:0;overflow-wrap:anywhere}
-#caseList .rrSessionLink{display:block;margin:10px 0 4px}
+:is(#caseList,.rrProjects) .rrSessionLink{display:block;margin:10px 0 4px}
 
 #homeBodies>div{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));column-gap:18px}
 #home20 :is(#homeBodies,#homeChoices) label{display:grid;grid-template-columns:20px minmax(0,1fr);align-items:start;gap:10px;min-height:44px;line-height:1.4;hyphens:auto}
@@ -454,3 +454,13 @@ main:has(#hh100:not([hidden]) #hhDebtPanel:not([hidden]))>#rrInfo{margin-top:8px
 #hhAnnualPanel .gridH label[hidden]{display:none}
 #hhAnnualPanel .jaProject{border-top:1px solid #d5e6df;margin-top:12px;padding-top:12px;overflow-wrap:anywhere}
 #hhAnnualPanel .hhSources .jaReset{display:block;margin:8px 0;max-width:100%;white-space:normal}
+
+#cases16 .rrProjects{padding:12px 16px;margin:14px 0;background:var(--rr-pale);border-radius:12px;overflow-wrap:anywhere}
+#cases16 .rrProjects summary{cursor:pointer;font:600 14px/1.5 var(--rr-font);color:var(--rr-teal)}
+#cases16 .rrProjects label{display:block;margin:14px 0}
+#cases16 .rrProjects select{width:100%;min-width:0}
+#cases16 .rrProjects details{margin:12px 0}
+#cases16 .rrStation,#home20 .rrStation{background:white;border:1px solid #d5e5df;border-radius:14px;padding:16px;margin:10px 0}
+#cases16 .rrStation b,#cases16 .rrStation small{display:block;margin-bottom:6px}
+body button.rrProjectLink,#cases16 button.rrProjectLink,#hh100 button.rrProjectLink{display:block;cursor:pointer;margin:8px 0;white-space:normal;overflow-wrap:anywhere;text-align:left;background:var(--rr-pale);color:var(--rr-teal);border:0;border-radius:var(--rr-radius);padding:10px 13px;font:650 14px/1.35 var(--rr-font);max-width:100%}
+#cases16 .rrProjects>div>button.rrProjectLink{background:var(--rr-teal);color:white}

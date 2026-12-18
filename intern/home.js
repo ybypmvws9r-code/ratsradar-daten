@@ -56,6 +56,7 @@ function rrMark(node,item){
   s.refreshSaved?.()
  }
  node.append(button)
+ if(item.id.startsWith("r")&&!node.closest(".homeEntry"))rrProjectLink(node,item.city,item.title)
 }
 function startHome({ft,data,topics,rules,budgets,labels,cities,all,go,select,today,fmt,esc,link}){
  const el=id=>document.getElementById(id)
@@ -165,6 +166,16 @@ function startHome({ft,data,topics,rules,budgets,labels,cities,all,go,select,tod
    for(const item of ft.savedDocuments(state.saved))available.set(item.id,item)
   }
   for(const id of [...state.saved].reverse()){
+   const project=rrProjects().find(p=>p.id===id)
+   if(project){
+    const row=document.createElement('div')
+    row.className='rrStation'
+    const changed=startCases.savedItems&&state.read('seen-'+id,[])[0]!==rrProjectData(project).stamp
+    note(row,project.city+' · '+(changed?'Projekt geändert':'Gemerktes Projekt'))
+    button(row,project.title+' →',()=>rrProjects.open(project))
+    box.append(row)
+    continue
+   }
    if(available.has(id))show(available.get(id),box)
    else{
     const p=document.createElement('p');p.textContent='Fundstelle im aktuellen Stand nicht verfügbar. '

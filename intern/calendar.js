@@ -337,6 +337,7 @@ function startCalendar(meetings,sources,data,budgets,labels,authors,topics,rules
    ${finance.test(title)?'<span>Finanzhinweis</span>':''} ${m.facts?.[nr]?'<span>'+esc((m.facts[nr].recommend?'Empfehlung · ':'')+m.facts[nr].vote)+'</span>':/beschluss|vergabe|genehmigung/i.test(title)?'<span>Entscheidung prüfen</span>':''}
    ${link(u,file?'Vorlage und Unterlagen':'Zum Tagesordnungspunkt')}${m.resolutions?.[nr]?' · '+link(m.resolutions[nr],'Beschluss (PDF)'):''}${plan(title,c)}${compare(title,c,m.day)}`
    navigation(a,c,m,x)
+   rrProjectLink(a,c,title)
    startBorder.related?.(a,c,title)
    view.append(a)
   }

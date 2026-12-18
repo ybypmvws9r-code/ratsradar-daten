@@ -1,6 +1,7 @@
 // Each record uses one year's own Ergebnisrechnung for both columns.
 function setupAnnual(root,by,debtView){
  const records=/*ANNUAL*/{}
+ rrProjects.records=records
  const tab=by('hhAnnual'),panel=by('hhAnnualPanel'),hero=root.querySelector('.heroH>div')
  const names=Object.keys(records).sort((a,b)=>a.localeCompare(b,'de'))
  const metrics=['Ordentliche Erträge','Ordentliche Aufwendungen','Ordentliches Ergebnis']
@@ -194,7 +195,13 @@ function setupAnnual(root,by,debtView){
     add(line,'strong',value)
    }
    source(box,page)
+   rrProjectLink(box,city,title,true)
    search(box,term)
+  }
+  if(!projects.length||categoryOnly){
+   for(const p of rrProjects().filter(p=>p.city===city)){
+    rrProjectLink(panel,city,p.title,true)
+   }
   }
   if(!projects.length)add(panel,'p','Keine geprüften Plan-Ist-Werte zu Einzelmaßnahmen verfügbar.')
   if(!note)add(panel,'small','Keine gesonderte Verwaltungserläuterung erfasst.')
