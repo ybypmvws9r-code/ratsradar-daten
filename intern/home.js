@@ -41,9 +41,10 @@ function rrCase(r){
 function rrMark(node,item){
  const s=rrPersonal(),button=document.createElement('button')
  button.type='button';button.className='rrMark';button.dataset.save=item.id
+ button.innerHTML='<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24"><path d="M5 4Q5 3 6 3H18Q19 3 19 4V21L12 16L5 21Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" fill="none"/></svg>'
  function paint(b){
   const on=s.saved.has(item.id)
-  b.textContent=on?'Gemerkt':'Merken'
+  b.title=on?'Aus Merkliste entfernen':'Merken'
   b.setAttribute('aria-pressed',String(on))
   b.setAttribute('aria-label',(on?'Aus Merkliste entfernen – ':'Merken – ')+item.title)
  }
@@ -143,7 +144,7 @@ function startHome({ft,data,topics,rules,budgets,labels,cities,all,go,select,tod
   const box=el('homeSaved')
   el('homeJump').textContent='Merkliste · '+state.saved.size
   box.innerHTML='<h2>Meine Merkliste</h2>'
-  if(!state.saved.size){note(box,'Mit „Merken“ speicherst du Fundstellen aus der Suche, dem Vorgangsradar und deiner Übersicht.');return}
+  if(!state.saved.size){note(box,'Mit dem Lesezeichen speicherst du Fundstellen aus der Suche, dem Vorgangsradar und deiner Übersicht.');return}
   if(!available.size){
    for(const r of data){const v=rrRow(r);available.set(v.id,v)}
    for(const e of recentEvents){const v=entry(e);available.set(v.id,v)}

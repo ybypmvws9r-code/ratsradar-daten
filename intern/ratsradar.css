@@ -68,7 +68,7 @@ body :is(input,select,button,summary,a):focus-visible {
   outline-offset: 3px;
   box-shadow: 0 0 0 3px white;
 }
-body :is(#tabs button,#views button,#hhCompare,#hhProfile,#hhTrend,#hhAlerts,#md97 .controls button,#openRR,#kClear,#reset,#hhAll) {
+body :is(#tabs button,#views button,#hhCompare,#hhProfile,#hhTrend,#hhAlerts,#md97 .controls button,#openRR,#kClear,#reset,#hhAll,#caseReset,#caseList .rrSessionLink) {
   font: 600 15px/1.35 var(--rr-font) !important;
   min-height: var(--rr-control);
   padding: 9px 13px !important;
@@ -80,7 +80,7 @@ body :is(#tabs button,#views button,#hhCompare,#hhProfile,#hhTrend,#hhAlerts,#md
 body #tabs button { background: transparent; }
 body :is(#tabs,#views,#md97 .controls) { gap: 6px; }
 body :is(#tabs,#views,#md97 .controls) button:hover,
-body :is(#hhCompare,#hhProfile,#hhTrend,#hhAlerts,#kClear,#reset,#hhAll):hover { background: #d2e6df; }
+body :is(#hhCompare,#hhProfile,#hhTrend,#hhAlerts,#kClear,#reset,#hhAll,#caseReset,#caseList .rrSessionLink):hover { background: #d2e6df; }
 body :is(#tabs,#views,#md97 .controls) button[aria-pressed=true],
 body :is(#hhCompare,#hhProfile,#hhTrend,#hhAlerts)[aria-pressed=true],body #openRR {
   background: var(--rr-teal) !important;
@@ -351,7 +351,7 @@ body #tabs button{padding-inline:6px!important}
 #home20 .homeEntry small{display:block;color:#486963;font-size:13px;margin:0 0 4px}
 #home20 .homeEntry :is(a,.homeLink){padding:0;text-align:left;background:none;color:#10534c;font:620 15px/1.4 var(--rr-font);text-decoration:none}
 #home20 .homeEntry :is(a,.homeLink):hover{text-decoration:underline}
-body #home20 .rrMark,body #caseList .rrMark,body #list .rrMark{font-size:13px;padding:8px 10px;min-height:36px}
+body #home20 .rrMark,body #caseList .rrMark,body #list .rrMark{display:inline-grid;place-items:center;box-sizing:border-box;flex:0 0 44px;width:44px;min-width:44px;height:44px;padding:0;white-space:nowrap}
 #caseList .rrMark{float:right;margin:0 0 6px 10px}
 #home20 .homeBar{font-size:14px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 8px}
 #home20 .homeBar i{height:5px;border-radius:6px;grid-column:1/-1;display:block;background:#17786a}
@@ -372,3 +372,7 @@ body #home20 .rrMark,body #caseList .rrMark,body #list .rrMark{font-size:13px;pa
  #home20 .homeTools button{flex:1 1 auto;padding-inline:8px}
  #home20 .homeTools label{flex-basis:100%}
 }
+
+body button.rrMark[aria-pressed=true] svg path{fill:currentColor}
+#home20 .homeEntry>div{min-width:0;overflow-wrap:anywhere}
+#caseList .rrSessionLink{display:block;margin:10px 0 4px}

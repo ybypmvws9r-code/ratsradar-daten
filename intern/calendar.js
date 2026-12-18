@@ -314,12 +314,12 @@ function startCalendar(meetings,sources,data,budgets,labels,authors,topics,rules
   const m=all.find(p=>p.c===t.city&&p.day===t.first&&(p.url===t.url||p.protocol&&p.protocol===t.url||p.items?.some(x=>x[3]===t.url&&x[1]===t.title)))
   if(!m)return
   const b=document.createElement('button')
-  b.textContent='Im Sitzungsradar öffnen';b.type='button'
+  b.className='rrSessionLink';b.textContent='Im Sitzungsradar öffnen →';b.type='button'
   b.onclick=()=>{go(m);requestAnimationFrame(()=>{
    const i=m.items?.findIndex(x=>String(x[0])===t.nr||x[1]===t.title)
    if(i>=0)el('sessionView').querySelectorAll('.rrMeeting[open] article')[i+1]?.scrollIntoView({block:'center'})
   })}
-  li.append(' · ',b)
+  li.append(b)
  }
  function one(m,c,view){
   const status=meetingStatus(m)
