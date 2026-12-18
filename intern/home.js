@@ -99,6 +99,7 @@ function startHome({ft,data,topics,rules,budgets,labels,cities,all,go,select,tod
  <details class="homePrivacy"><summary>Persönliche Einstellungen und Datenschutz</summary>
  <p id="homeStorage">Kommune, Themen, Ausschüsse, Merkliste und Vergleichsstand bleiben in diesem Browserprofil. Auf gemeinsam genutzten Geräten können andere mit Zugang zum RatsRadar sie sehen. Es gibt keine Synchronisierung.</p>
  <button id="homeClear">Persönliche Einstellungen löschen</button></details>`
+ const skyline=root.querySelector('header svg'),defaultArt=skyline.innerHTML
  const picker=el('homeCity')
  for(const city of cities)picker.add(new Option(city,city))
  picker.value=town
@@ -230,6 +231,10 @@ function startHome({ft,data,topics,rules,budgets,labels,cities,all,go,select,tod
   }
  }
  function render(){
+  if(skyline.dataset.city!==town){
+   skyline.innerHTML=rrTownHall(town)||defaultArt
+   skyline.dataset.city=town
+  }
   panels.replaceChildren()
   const meetings=all.filter(m=>m.c===town)
   const chosen=[...selectedByTown.get(town)].filter(n=>meetings.some(m=>m.body===n)).sort((a,b)=>a.localeCompare(b,'de'))
@@ -330,4 +335,57 @@ function startHome({ft,data,topics,rules,budgets,labels,cities,all,go,select,tod
   for(const t of el('tabs').children)t.setAttribute('aria-pressed',String(t===tab))
   setupBodies();render()
  })
+}
+// Original pavilion illustrations for the personal header, in a 310 × 136 viewBox.
+function rrTownHall(town){
+ const ink='#083e3c',clay='#a74732',cream='#ffe7b5',gold='#ffd17c'
+ const path=(d,c)=>`<path d="${d}" fill="${c}"/>`
+ const line=(d,c,w=2)=>`<path d="${d}" stroke="${c}" stroke-width="${w}" fill="none"/>`
+ const dot=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`
+ const repeat=(n,x,step,draw)=>Array.from({length:n},(_,i)=>draw(x+i*step)).join('')
+ const clock=(x,y,r)=>dot(x,y,r+2,ink)+dot(x,y,r,gold)+line(`M${x} ${y-r+1}v${r-1}l4 2`,ink,1.8)
+ const windows=(n,x,y,gap,shade)=>repeat(n,x,gap,a=>
+  `<g transform="translate(${a} ${y})">`+(shade?path('M-9 0h18v12H-9z',shade):'')+
+  path('M-5 -1h10v14H-5z',cream)+path('M-4 0h8v12H-4z',ink)+line('M0 0v12M-4 4h8',cream,1.1)+'</g>')
+ const cupola=(x,y)=>`<g transform="translate(${x} ${y})">`+path('M-6 0v-14H6V0',cream)+path('M-8 -14L0 -24L8 -14M-3 -4v-7a3 3 0 0 1 6 0v7',ink)+dot(0,-24,1.8,gold)+'</g>'
+ let hall
+ switch(town){
+ case 'Großbettlingen':
+  hall=path('M55 67H228V120H55Z',cream)+path('M228 67L246 33L260 61V120H228Z','#e7b779')+
+   path('M46 69L90 32H247L230 69Z',clay)+cupola(151,35)+line('M48 69H232L246 32L264 63',ink,4)+
+   repeat(4,92,33,x=>`<g transform="translate(${x} 49)">`+path('M-10 10V0H10V10',ink)+line('M-12 0H12', '#722f25',4)+windows(1,0,1,0)+'</g>')+
+   windows(7,70,75,24,'#983c30')+windows(3,70,100,24,'#983c30')+windows(3,166,100,24,'#983c30')+
+   windows(1,244,74,0,clay)+windows(1,244,99,0,clay)+path('M130 120V100Q142 91 154 100V120',ink)+line('M142 99V120',gold,1)+line('M130 92H154',ink,2)
+  break
+ case 'Neuffen':
+  hall=cupola(156,30)+path('M80 120V62L138 10L195 62V120',cream)+path('M195 62H248V120H195','#eac98e')+
+   path('M138 10L202 25L254 63H195', '#833f32')+path('M80 94H248V120H80',gold)+
+   repeat(5,84,22,x=>line(`M${x} 94V59l22 33M${x} 92l22 -33v35`,'#693b2c',2.4))+
+   line('M78 94H249M78 76H249M78 58H249M92 47H182M106 36H170M120 25H155M138 12V58M100 48V58M120 30V58M155 30V58M175 48V58','#573728',3)+
+   line('M72 65L138 7L202 65M195 60V120M248 62V120',ink,4)+
+   windows(4,95,61,28)+windows(4,95,79,28)+windows(2,209,61,24)+windows(2,209,79,24)+clock(138,45,7)+
+   repeat(4,86,28,x=>path(`M${x} 120v-12a10 10 0 0 1 20 0v12`,ink))+windows(2,209,101,24)
+  break
+ case 'Nürtingen':
+  hall=cupola(169,29)+path('M42 59H261V120H42Z','#f0c684')+path('M34 59L77 26H231L269 59Z',clay)+
+   repeat(4,81,48,x=>path(`M${x} 51V40l8 -4l8 4v11`,ink)+windows(1,x+8,40,0))+
+   path('M134 59V41L152 20L171 41V59',cream)+line('M130 43L152 18L175 43M35 59H268',ink,3)+clock(152,43,9)+
+   windows(10,55,64,21,'#537676')+windows(10,55,83,21,'#537676')+line('M42 79H261M42 98H261',cream,3)+
+   windows(4,55,103,21)+windows(4,181,103,21)+path('M130 120V104H174V120',ink)+line('M152 104V120',gold,2)
+  break
+ case 'Esslingen am Neckar':
+  hall=path('M102 120V66H113V53H128V40H141V29H148V14H162V29H169V40H182V53H197V66H208V120Z','#ad4144')+
+   path('M148 29V11Q155 -3 162 11V29',ink)+dot(155,4,2,gold)+windows(1,155,12,0)+
+   line('M98 66H212M109 53H201M124 40H186M137 29H173M102 85H208M102 105H208',cream,2.7)+
+   windows(7,113,70,14)+windows(7,113,89,14)+clock(155,46,9)+dot(155,60,4,gold)+
+   repeat(3,119,30,x=>path(`M${x} 120v-7a6 6 0 0 1 12 0v7`,ink))+
+   repeat(2,127,56,x=>dot(x,59,3,cream))+repeat(2,138,34,x=>dot(x,46,2.6,cream))
+  break
+ default:return ''
+ }
+ const tree=(x,y)=>`<g transform="translate(${x} 120)">`+dot(0,-y,11,'#8dc9a7')+line(`M0 0v-${y+2}`,ink,3)+'</g>'
+ return dot(239,58,47,'#ffdb8d')+path('M0 98Q55 40 170 95T310 68V136H0','#42897a')+
+  path('M0 117Q80 82 164 112T310 92V136H0','#276e63')+
+  (town==='Esslingen am Neckar'?repeat(2,57,195,x=>path(`M${x-25} 120V81l25 -32l25 32v39`,cream)+line(`M${x-28} 82l28 -36l28 36M${x-25} 81h50M${x-25} 99h50`,ink,3)+windows(3,x-16,84,16)+windows(3,x-16,103,16)):'')+
+  hall+tree(26,22)+tree(281,30)+tree(298,17)+path('M0 128L38 118H272L310 123V136H0',ink)
 }

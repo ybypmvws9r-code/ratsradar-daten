@@ -367,7 +367,7 @@ body #home20 .rrMark,body #caseList .rrMark,body #list .rrMark{display:inline-gr
 @media(max-width:700px){
  #homeGrid{grid-template-columns:minmax(0,1fr)}
  #home20 header{flex-direction:column;padding:18px 16px 6px;align-items:flex-start}
- #home20 header svg{align-self:center;width:185px;margin-top:8px}
+ #home20 header svg{align-self:center;width:min(210px,100%);margin-top:8px}
  #home20 article{padding:16px}
  #home20 .homeTools button{flex:1 1 auto;padding-inline:8px}
  #home20 .homeTools label{flex-basis:100%}
