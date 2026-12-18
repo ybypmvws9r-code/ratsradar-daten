@@ -49,9 +49,10 @@ async function startBorder({state,el,fmt,esc,today,rules,data}){
   return `<div class="nbItem">${source(t.url,t.name)} · ${esc(t.area)}<small>${t.rows.length?t.rows.length+' Termine · '+t.total+' TOP':'Nur Quellenlink'} · ${esc(t.status)} · Abrufversuch ${fmt(t.checked)}</small></div>`
  }
  const directory=document.createElement('details')
- directory.className='neighbor'
+ directory.className='neighbor homeDirectory'
  directory.innerHTML='<summary>Nachbarkommunen · Quellen und Datenstand</summary><p>Nur direkte Nachbarn. Lücken sind möglich. Eine leere Suche schließt Beratungen nicht aus. Termine und TOP sind getrennt gezählt. PDF-Seitensuche für Ortsnamen und ausgewählte Sachbegriffe, ohne vollständige Texterkennung.</p><p>'+entries.length.toLocaleString('de-DE')+' TOP · '+Object.keys(docs).length+' geprüfte PDF-Links · '+towns.length+' Orte</p>'+towns.map(t=>describe(t)+'<small>Angrenzend an '+esc(Object.keys(t.near).join(', '))+'</small>').join('')+'<p>Grenzen © GeoBasis-DE / BKG 2026 · VG250, gemeinsame Grenzlinien · '+source('https://www.govdata.de/dl-de/by-2-0','dl-de/by-2-0')+'</p>'
- el('home20').append(directory)
+ directory.hidden=el('home20').hidden
+ el('rrInfo').querySelector('.homePrivacy').after(directory)
  const toggle=el('nbPrefs'),picker=el('nbChoices')
  function open(show){
   picker.hidden=!show;toggle.setAttribute('aria-expanded',String(show))

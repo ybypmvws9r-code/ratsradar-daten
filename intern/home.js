@@ -101,6 +101,9 @@ function startHome({ft,data,topics,rules,budgets,labels,cities,all,go,select,tod
  <details class="homePrivacy"><summary>Persönliche Einstellungen und Datenschutz</summary>
  <p id="homeStorage">Kommune, Themen, Ausschüsse, Nachbarn, Merkliste und Vergleichsstand bleiben in diesem Browserprofil. Auf gemeinsam genutzten Geräten können andere mit Zugang zum RatsRadar sie sehen. Es gibt keine Synchronisierung.</p>
  <button id="homeClear">Persönliche Einstellungen löschen</button></details>`
+ const privacy=root.querySelector('.homePrivacy')
+ privacy.hidden=root.hidden
+ el('rrInfo').prepend(privacy)
  const skyline=root.querySelector('header svg'),defaultArt=skyline.innerHTML
  const picker=el('homeCity')
  for(const city of cities)picker.add(new Option(city,city))
@@ -334,6 +337,7 @@ function startHome({ft,data,topics,rules,budgets,labels,cities,all,go,select,tod
  el('tabs').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return
   root.hidden=b!==tab;tab.setAttribute('aria-pressed',String(b===tab))
+  for(const panel of el('rrInfo').querySelectorAll('.homePrivacy,.homeDirectory'))panel.hidden=root.hidden
   if(root.hidden)return
   for(const id of ['trends','searchPage','fr','extraPage','hh100','md97','ask11','session12','cases16'])el(id).hidden=true
   for(const t of el('tabs').children)t.setAttribute('aria-pressed',String(t===tab))
