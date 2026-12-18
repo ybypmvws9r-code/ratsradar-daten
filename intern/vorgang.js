@@ -194,6 +194,7 @@ function startCases(rows,data,authors,meetings){
  }
  function card(r){
   const box=add(list,'article')
+  rrMark(box,rrCase(r))
   if(r.timeline){
    const created=r.timeline.find(t=>t.info[2])?.info[2]
    add(box,'small',[r.city,r.info[1],created&&'Vorlage vom '+fmt(created)].filter(Boolean).join(' · '))
@@ -337,6 +338,15 @@ function startCases(rows,data,authors,meetings){
   el('caseCount').textContent=n?n+' Fundstelle'+(n===1?'':'n')+' in '+cities+' Kommune'+(cities===1?'':'n'):'Keine Fundstelle für diese Auswahl. Andere Kategorie wählen oder Filter zurücksetzen.'
   if(stage===0&&counts[4]&&counts[4]<n)el('caseCount').textContent+=' · davon '+counts[4]+' weitere Beratungen und Vorlagen'
   list.replaceChildren();matches.slice(0,limit).forEach(card);more.hidden=n<=limit
+ }
+ startCases.savedItems=catalog
+ startCases.openSaved=id=>{
+  const r=catalog().find(r=>rrCase(r).id===id)
+  if(!r)return
+  tab.click();el('caseReset').click()
+  list.replaceChildren();stages.hidden=more.hidden=true
+  el('caseCount').textContent='Gemerkter Vorgang · Filter ändern oder zurücksetzen für die Suche'
+  card(r);list.scrollIntoView({block:'start'})
  }
  function resetLimit(){limit=15;draw()}
  function init(){

@@ -277,6 +277,7 @@ function fullText(data,el,rerender){
    const row=document.createElement('div');row.className='pdfRow'
    const a=document.createElement('a');a.textContent=(name||'Original-PDF')+' ↗';a.href=pages.length?url.split('#')[0]+'#page='+pages[0]:url;a.target='_blank';a.rel='noopener noreferrer'
    row.append(a)
+   if(typeof rrMark==='function')rrMark(row,rrDocument(r,name,url))
    const spans=document.createElement('span');spans.className='pageLinks'
    if(pages.length){
     spans.append(terms>1?(common.size?'Alle Suchbegriffe auf grün markierten Seiten · ':'Suchbegriffe auf getrennten Seiten · '):'Direkt zu Seite ')
@@ -349,5 +350,13 @@ function fullText(data,el,rerender){
   const result=await find(plan.words,0,plan,true)
   return [...(result||[])].map(([row,links])=>[row,links.map(([id,pages,shared])=>[docs[id][2],pages,shared.size])])
  }
- return {yearInfo,includeYear,yearLabel,lookup,pdfCount,start,run,matches,decorate,reset,tally,waiting:()=>pending||error}
+ function savedDocuments(ids){
+  const found=[]
+  for(const [row,links] of access)for(const id of links){
+   const [,name,url]=docs[id],item=rrDocument(row,name,url)
+   if(ids.has(item.id))found.push(item)
+  }
+  return found
+ }
+ return {savedDocuments,yearInfo,includeYear,yearLabel,lookup,pdfCount,start,run,matches,decorate,reset,tally,waiting:()=>pending||error}
 }

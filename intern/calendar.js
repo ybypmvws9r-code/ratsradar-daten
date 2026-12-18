@@ -53,7 +53,7 @@ function rrResult(parent,e){
  }
  parent.append(box)
 }
-function startCalendar(meetings,sources,data,budgets,labels,authors){
+function startCalendar(meetings,sources,data,budgets,labels,authors,topics,rules,ft){
  const el=id=>document.getElementById(id)
  const root=document.createElement('section'),tab=document.createElement('button')
  root.id='session12';root.hidden=true;tab.id='sessionTab';tab.textContent='Sitzungsradar'
@@ -428,4 +428,6 @@ function startCalendar(meetings,sources,data,budgets,labels,authors){
    renderSession()
   }
  })
+ startCalendar.place=c=>{select.value=c;bodies();period.value='future';tab.click()}
+ startHome({ft,data,topics,rules,budgets,labels,cities,all,go,select,today,fmt,esc,link})
 }

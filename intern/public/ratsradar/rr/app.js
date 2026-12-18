@@ -320,7 +320,7 @@ const tags=document.createElement('div');tags.className='tags'
 for(const label of topics.get(dataRow))tags.append(button(label,()=>selectTopic(label)))
 if(tags.childElementCount)card.lastChild.before(tags)
 if(t!=='Amtsblatt')card.querySelector('h2').after(attribution(authorMap.get(dataRow)))
-ft.decorate(card,dataRow);if(typeof rrResult==='function')rrResult(card,rrEvidence.get?.(dataRow));list.append(card)
+ft.decorate(card,dataRow);if(typeof rrResult==='function')rrResult(card,rrEvidence.get?.(dataRow));if(typeof rrMark==='function')rrMark(card.querySelector('footer')||card,rrRow(dataRow));list.append(card)
 }}
 function update(){limit=20;render()}
 el('more').onclick=()=>{limit+=30;render()}

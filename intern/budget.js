@@ -300,4 +300,24 @@ function startBudget(data,standalone=false){
  by('hhCompare').onclick=()=>switchView('',false)
  by('hhProfile').onclick=()=>switchView('',true)
  draw()
+ startBudget.latest=name=>{
+  const i=allCities.findIndex(d=>d.name===name)
+  return i<0?undefined:years.filter((_,k)=>availability[i][k]).at(-1)
+ }
+ startBudget.place=name=>{
+  by('hhTab').click()
+  const latest=startBudget.latest(name)
+  if(!latest){
+   const coverage=by('hhCoverage')
+   coverage.open=true;coverage.scrollIntoView()
+   return
+  }
+  planYear=String(latest);by('hhMetric').value='1'
+  selectedTown=name;by('hhCity').selectedIndex=-1
+  switchView('',true)
+  const menu=by('hhCity')
+  menu.selectedIndex=Array.from(menu.options).findIndex(o=>o.text===name)
+  draw()
+  root.scrollIntoView()
+ }
 }
