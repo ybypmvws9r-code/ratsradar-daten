@@ -70,6 +70,15 @@ function setupAnnual(root,by,debtView){
    total+=rows.length
    const card=add(cards,'article',null,'rowH')
    add(add(card,'div',null,'lineH'),'b',city)
+   if(rows.some(r=>r.investment)){
+    const jump=add(card,'button','Investitionen vergleichen →','jaReset')
+    jump.onclick=()=>{
+     town.value=city
+     year.value=''
+     investmentTab.click()
+     panel.scrollIntoView()
+    }
+   }
    if(comparable){
     const same=rows.length-above-below
     add(card,'p',above+'× über Plan · '+below+'× unter Plan'+(same?' · '+same+'× im Plan':'')+' · '+deficits+' von '+rows.length+' Jahren mit Defizit')
@@ -108,6 +117,88 @@ function setupAnnual(root,by,debtView){
   }
   status.textContent=places?places+(places===1?' Kommune':' Kommunen')+' · '+total+(total===1?' Abschluss':' Abschlüsse'):'Keine Kommune erfüllt diese Auswahl.'
  }
+ function investmentRanges(card,rows,percent){
+  if(year.value)return
+  const windows=[]
+  for(let size=4;size>=2;size--){
+   for(let i=0;i+size<=rows.length;i++){
+    const group=rows.slice(i,i+size)
+    if(group.every((r,j)=>r.year===group[0].year-j&&r.investment.updated===group[0].investment.updated))windows.push(group)
+   }
+  }
+  if(!windows.length){
+   add(card,'small','Für den Mehrjahresvergleich fehlen aufeinanderfolgende Abschlüsse mit gleicher Ansatzart.')
+   return
+  }
+  const label=add(card,'label','Planumsetzung über mehrere Jahre')
+  const select=add(label,'select')
+  for(const group of windows)select.add(new Option(group.at(-1).year+'–'+group[0].year))
+  const result=add(card,'p')
+  result.setAttribute('aria-live','polite')
+  select.onchange=()=>{
+   const sum=k=>windows[select.selectedIndex].reduce((s,r)=>s+r.investment[k],0)
+   const plan=sum('plan'),actual=sum('actual')
+   result.replaceChildren()
+   add(result,'strong',percent(actual,plan))
+   result.append(' · '+money(actual)+' ausgezahlt · '+money(plan)+' geplant')
+  }
+  select.onchange()
+ }
+ function projectDetails(item,city,r){
+  const {projects=[],note,categoryOnly}=r.investment
+  const panel=add(item,'details',null,'hhSources')
+  add(panel,'summary',categoryOnly?'Auszahlungsart und Vorgänge':projects.length?'Investitionsmaßnahmen und Vorgänge':'Erläuterungen und Vorgänge')
+  function source(parent,page){
+   const link=add(parent,'a','Abschluss '+r.year+' · PDF S. '+page+' ↗')
+   link.href=r.url+'#page='+page
+   link.target='_blank'
+   link.rel='noopener noreferrer'
+  }
+  const terms=new Set()
+  function search(parent,term){
+   if(terms.has(term))return
+   terms.add(term)
+   const button=add(parent,'button','Vorgänge zu „'+term+'“ suchen →','jaReset')
+   button.type='button'
+   button.onclick=()=>{
+    const back=by('hhTab')
+    by('caseTab').click()
+    const menu=by('caseCity'),q=by('caseQ')
+    const match=[...menu.options].find(o=>o.value===city)||[...menu.options].find(o=>['Neuhausen','Weilheim','Kirchheim','Wernau'].some(n=>city.startsWith(n+' ')&&o.value.split(' ')[0]===n))
+    if(!match){
+     back.click()
+     button.textContent='Kein örtlicher Vorgangsbestand verfügbar'
+     button.disabled=true
+     return
+    }
+    by('caseReset').click()
+    menu.value=match.value
+    q.value=term
+    q.dispatchEvent(new Event('input',{bubbles:true}))
+    q.scrollIntoView({block:'center'})
+   }
+  }
+  add(panel,'small','Die Suche umfasst alle Jahre in '+city+'. Treffer sind mögliche Bezüge und belegen keine Zuordnung.')
+  if(note){
+   add(panel,'p','Verwaltungsbericht (sinngemäß) · '+note[0])
+   source(panel,note[1])
+   search(panel,note[2])
+  }
+  if(projects.length)add(panel,'p',categoryOnly?'Gesamtsumme dieser Auszahlungsart. Einzelmaßnahmen sind hier nicht aufgeschlüsselt.':'Ausgewählte größere Positionen nach Auszahlung. Die Auswahl ist unvollständig und kann Sammelposten enthalten.')
+  for(const [title,plan,actual,page,term] of projects){
+   const box=add(panel,'div',null,'jaProject')
+   add(box,'b',title)
+   for(const [key,value] of [['Plan',money(plan)],['Ist',money(actual)],['Ist minus Plan',signed(actual-plan)]]){
+    const line=add(box,'div',null,'lineH')
+    add(line,'small',key)
+    add(line,'strong',value)
+   }
+   source(box,page)
+   search(box,term)
+  }
+  if(!projects.length)add(panel,'p','Keine geprüften Plan-Ist-Werte zu Einzelmaßnahmen verfügbar.')
+  if(!note)add(panel,'small','Keine gesonderte Verwaltungserläuterung erfasst.')
+ }
  function renderInvestments(){
   cards.replaceChildren()
   const percent=(value,base)=>base?(value/base).toLocaleString('de-DE',{style:'percent',minimumFractionDigits:1,maximumFractionDigits:1}):'nicht berechenbar'
@@ -121,6 +212,7 @@ function setupAnnual(root,by,debtView){
    total+=rows.length
    const card=add(cards,'article',null,'rowH')
    add(add(card,'div',null,'lineH'),'b',city)
+   investmentRanges(card,rows,percent)
    for(const r of rows){
     const {plan,actual,operating,pages,updated}=r.investment
     const item=add(card,'div',null,'jaPeriod')
@@ -132,6 +224,7 @@ function setupAnnual(root,by,debtView){
      add(l,'small',name)
      add(l,'strong',value)
     }
+    row(item,'Laufende Auszahlungen',money(operating))
     row(item,'Planumsetzung',percent(actual,plan))
     for(const [label,v] of [[updated?'Fortgeschriebener Ansatz':'Planansatz',plan],['Investiv ausgezahlt',actual]]){
      row(item,label,money(v))
@@ -142,7 +235,7 @@ function setupAnnual(root,by,debtView){
     row(item,'Ist minus Plan',signed(actual-plan))
     const detail=add(item,'details',null,'hhSources')
     add(detail,'summary','Berechnung und Belegseiten')
-    row(detail,'Laufende Auszahlungen',money(operating))
+    projectDetails(item,city,r)
     row(detail,'Laufende und investive Auszahlungen',money(actual+operating))
     add(detail,'p','Investitionsquote = '+money(actual)+' / '+money(actual+operating)+' · '+percent(actual,actual+operating))
     add(detail,'p',plan?'Planumsetzung = '+money(actual)+' / '+money(plan)+' · '+percent(actual,plan):'Bei einem Ansatz von 0 € ist keine Planumsetzung in Prozent berechenbar.')

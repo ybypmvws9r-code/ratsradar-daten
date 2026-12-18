@@ -8,6 +8,17 @@ class AnnualTests(unittest.TestCase):
         self.data = load('annual')
         self.rows = self.data['Großbettlingen']
 
+    def test_investment_sources(self):
+        inv = {r['year']: r['investment'] for r in self.rows}
+        pair = [inv[2022], inv[2023]]
+        self.assertEqual(round(100*sum(r['actual'] for r in pair)/sum(r['plan'] for r in pair),1),99.2)
+        project = inv[2023]['projects'][0]
+        self.assertEqual(project[1:4],[66500000,109742200,21])
+        self.assertEqual(project[4],'Feuerwehrgerätehaus')
+        project[3] = 0
+        with self.assertRaises(ValueError):
+            validate_annual(self.data)
+
     def test_coverage_and_values(self):
         validate_annual(self.data)
         self.assertGreaterEqual(len(self.data),16)

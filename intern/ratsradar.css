@@ -452,3 +452,5 @@ main:has(#hh100:not([hidden]) #hhDebtPanel:not([hidden]))>#rrInfo{margin-top:8px
 #hhAnnualPanel .jaAxis i{position:absolute;height:100%;background:var(--rr-teal);border-radius:4px}
 #hhAnnualPanel .jaAxis .jaBelow{background:#a64e29}
 #hhAnnualPanel .gridH label[hidden]{display:none}
+#hhAnnualPanel .jaProject{border-top:1px solid #d5e6df;margin-top:12px;padding-top:12px;overflow-wrap:anywhere}
+#hhAnnualPanel .hhSources .jaReset{display:block;margin:8px 0;max-width:100%;white-space:normal}

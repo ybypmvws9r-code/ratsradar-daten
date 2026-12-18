@@ -35,6 +35,16 @@ def validate_annual(data):
                         or not all(type(p) is int and p>0 for p in inv['pages'])
                         or not re.fullmatch('[a-f0-9]{64}',inv.get('sha256',sha))):
                     raise ValueError('Ungültige Finanzrechnung · '+city+' '+str(year))
+                def check_source(title,page,term):
+                    if (type(page) is not int or page<1 or
+                            not all(isinstance(v,str) and v.strip() for v in (title,term))):
+                        raise ValueError('Unvollständiger Investitionsbeleg')
+                if 'note' in inv:
+                    check_source(*inv['note'])
+                for title,planned,paid,page,term in inv.get('projects',[]):
+                    check_source(title,page,term)
+                    if not all(type(v) is int and 0<=v<10**14 for v in (planned,paid)):
+                        raise ValueError('Ungültiger Maßnahmenbetrag')
             if len(r['pages'])!=3 or not all(type(p) is int and p>0 for p in r['pages']):
                 raise ValueError('Belegseite fehlt')
             for key in ('plan','actual'):
