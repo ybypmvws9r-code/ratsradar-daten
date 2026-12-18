@@ -18,7 +18,12 @@ function setupAnnual(root,by,debtView){
  analysis.textContent='Haushaltsanalyse'
  analysis.setAttribute('aria-pressed','false')
  tab.after(analysis)
- let analysing=false
+ const investmentTab=document.createElement('button')
+ investmentTab.id='hhInvestment'
+ investmentTab.textContent='Investitionen'
+ investmentTab.setAttribute('aria-pressed','false')
+ analysis.after(investmentTab)
+ let analysing=false,investing=false
  const signed=v=>(v>0?'+':'')+money(v)
  const grid=add(panel,'div',null,'gridH')
  function filter(title,id,options){
@@ -44,6 +49,7 @@ function setupAnnual(root,by,debtView){
  add(info,'p','Beide Werte stammen aus dem Jahresabschluss des Kernhaushalts. Ein fortgeschriebener Ansatz enthält Änderungen gegenüber der ursprünglichen Planung. Eigenbetriebe und Zweckverbände sind ausgeschlossen. Fehlende Abschlüsse bleiben offen. Die verfügbaren Kommunen wechseln je Jahr.')
  add(info,'p','Aufwendungen enthalten auch Abschreibungen. Das ordentliche Ergebnis ist die Differenz aus Erträgen und Aufwendungen. Rundungen im Original können bis zu einem Euro ausmachen. Die Unterlagen belegen die Zahlen, der formale Feststellungsbeschluss wurde nicht für alle Abschlüsse geprüft.')
  const method=add(info,'p','Die Übersicht zählt verfügbare Jahre mit gleicher Planbasis. Lücken werden ausgelassen. Ein Defizit ist ein negatives Ist-Ergebnis. Wiederholte Defizite allein belegen kein strukturelles Problem. Die Abweichung zeigt weder die Ursache noch die Qualität der Planung.')
+ const investmentInfo=add(info,'p','Grundlage ist die Finanzrechnung des Kernhaushalts. Tilgungen und andere Finanzierungsvorgänge sind aus der Quote ausgeschlossen. Übertragene Mittel oder Nachträge können zu Werten über 100 % führen. Ein niedriger Wert allein belegt keine Verzögerung. Maßgeblich ist der jeweils ausgewiesene Ansatz.')
  const status=add(panel,'strong')
  status.setAttribute('role','status')
  const cards=add(panel,'div',null,'hhCards')
@@ -102,10 +108,65 @@ function setupAnnual(root,by,debtView){
   }
   status.textContent=places?places+(places===1?' Kommune':' Kommunen')+' · '+total+(total===1?' Abschluss':' Abschlüsse'):'Keine Kommune erfüllt diese Auswahl.'
  }
+ function renderInvestments(){
+  cards.replaceChildren()
+  const percent=(value,base)=>base?(value/base).toLocaleString('de-DE',{style:'percent',minimumFractionDigits:1,maximumFractionDigits:1}):'nicht berechenbar'
+  hint.textContent='Die Investitionsquote zeigt den Anteil an den laufenden und investiven Auszahlungen. Die Planumsetzung zeigt, wie viel vom Jahresansatz ausgezahlt wurde. Sie misst keinen Baufortschritt.'
+  let places=0,total=0
+  for(const city of names){
+   if(town.value&&town.value!==city)continue
+   const rows=records[city].filter(r=>r.investment&&(!year.value||r.year===Number(year.value))).sort((a,b)=>b.year-a.year)
+   if(!rows.length)continue
+   places++
+   total+=rows.length
+   const card=add(cards,'article',null,'rowH')
+   add(add(card,'div',null,'lineH'),'b',city)
+   for(const r of rows){
+    const {plan,actual,operating,pages,updated}=r.investment
+    const item=add(card,'div',null,'jaPeriod')
+    const line=add(item,'div',null,'lineH')
+    add(line,'b',String(r.year))
+    add(line,'strong','Investitionsquote '+percent(actual,actual+operating))
+    const row=(parent,name,value)=>{
+     const l=add(parent,'div',null,'lineH')
+     add(l,'small',name)
+     add(l,'strong',value)
+    }
+    row(item,'Planumsetzung',percent(actual,plan))
+    for(const [label,v] of [[updated?'Fortgeschriebener Ansatz':'Planansatz',plan],['Investiv ausgezahlt',actual]]){
+     row(item,label,money(v))
+     const bar=add(add(item,'div',null,'trackH'),'i')
+     bar.style.width=100*v/Math.max(1,actual,plan)+'%'
+     bar.style.background=label==='Investiv ausgezahlt'?'var(--rr-teal)':'#86b7aa'
+    }
+    row(item,'Ist minus Plan',signed(actual-plan))
+    const detail=add(item,'details',null,'hhSources')
+    add(detail,'summary','Berechnung und Belegseiten')
+    row(detail,'Laufende Auszahlungen',money(operating))
+    row(detail,'Laufende und investive Auszahlungen',money(actual+operating))
+    add(detail,'p','Investitionsquote = '+money(actual)+' / '+money(actual+operating)+' · '+percent(actual,actual+operating))
+    add(detail,'p',plan?'Planumsetzung = '+money(actual)+' / '+money(plan)+' · '+percent(actual,plan):'Bei einem Ansatz von 0 € ist keine Planumsetzung in Prozent berechenbar.')
+    for(const [i,page] of pages.entries()){
+     if(i&&page===pages[0])continue
+     const label=pages[0]===pages[1]?'Finanzrechnung':i?'Laufende Auszahlungen':'Investitionen'
+     const link=add(add(detail,'div'),'a',label+' '+r.year+' · PDF S. '+page+' ↗')
+     link.href=r.url+'#page='+page
+     link.target='_blank'
+     link.rel='noopener noreferrer'
+    }
+   }
+  }
+  status.textContent=total?total+(total===1?' Finanzrechnung':' Finanzrechnungen')+' · '+places+(places===1?' Kommune':' Kommunen'):'Für diese Auswahl liegt keine geprüfte Finanzrechnung vor.'
+ }
  function render(){
-  for(const select of [year,metric])select.parentElement.hidden=analysing
+  investmentInfo.hidden=!investing
+  for(const p of info.querySelectorAll('p'))if(p!==investmentInfo&&p!==method)p.hidden=investing
+  metric.parentElement.hidden=analysing||investing
+  year.parentElement.hidden=analysing
+
   scope.parentElement.hidden=!analysing||!!town.value
   method.hidden=!analysing
+  if(investing)return renderInvestments()
   if(analysing)return renderAnalysis()
   const m=Number(metric.value)
   hint.textContent=['Mehrerträge erhöhen das Ergebnis.','Aufwendungen werden als positive Beträge gezeigt. Ein Plus bedeutet höheren Aufwand als geplant.','Ein Plus bedeutet eine Verbesserung gegenüber dem Plan, auch bei einem verbleibenden Defizit.'][m]+' Abweichung = Ist minus Plan.'
@@ -147,18 +208,21 @@ function setupAnnual(root,by,debtView){
   const count=cards.childElementCount
   status.textContent=count?count+(count===1?' Abschluss':' Abschlüsse')+' · '+places+(places===1?' Kommune':' Kommunen'):'Für diese Auswahl liegt kein geprüfter Vergleich vor. Bitte ein anderes Jahr wählen.'
  }
- function close(){panel.hidden=true;analysis.setAttribute('aria-pressed','false');tab.setAttribute('aria-pressed','false')}
+ function close(){panel.hidden=true;investmentTab.setAttribute('aria-pressed','false');analysis.setAttribute('aria-pressed','false');tab.setAttribute('aria-pressed','false')}
  tab.onclick=()=>openView(false)
  analysis.onclick=()=>openView(true)
- function openView(active){
+ investmentTab.onclick=()=>openView(false,true)
+ function openView(active,investments=false){
+  investing=investments
+  investmentTab.setAttribute('aria-pressed',String(investing))
   analysing=active
   analysis.setAttribute('aria-pressed',String(active))
   debtView?.(false)
   for(const id of ['hhCompare','hhProfile','hhTrend','hhAlerts'])by(id).setAttribute('aria-pressed','false')
   by('hhRegular').hidden=true
-  tab.setAttribute('aria-pressed',String(!active))
+  tab.setAttribute('aria-pressed',String(!active&&!investing))
   panel.hidden=false
-  hero.innerHTML='<b>JAHRESABSCHLÜSSE · '+years.at(-1)+'–'+years[0]+'</b><h2>'+(active?'Wie fiel das Ergebnis aus?':'Plan und Ist im Vergleich')+'</h2>'+names.length+' Kommunen · Kernhaushalte'
+  hero.innerHTML='<b>JAHRESABSCHLÜSSE · '+years.at(-1)+'–'+years[0]+'</b><h2>'+(investing?'Wie viel wurde investiert?':active?'Wie fiel das Ergebnis aus?':'Plan und Ist im Vergleich')+'</h2>'+names.length+' Kommunen · Kernhaushalte'
   render()
  }
  by('hhDebt').addEventListener('click',close)

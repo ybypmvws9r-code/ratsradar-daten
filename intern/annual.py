@@ -28,6 +28,13 @@ def validate_annual(data):
                     or not url.hostname or url.username or url.fragment):
                 raise ValueError('Ungültiger oder mehrfach zugeordneter Abschluss')
             hashes.add(sha)
+            if 'investment' in r:
+                inv=r['investment']
+                if (not all(type(inv[k]) is int and 0<=inv[k]<10**14 for k in ('plan','actual','operating'))
+                        or type(inv['updated']) is not bool or len(inv['pages'])!=2
+                        or not all(type(p) is int and p>0 for p in inv['pages'])
+                        or not re.fullmatch('[a-f0-9]{64}',inv.get('sha256',sha))):
+                    raise ValueError('Ungültige Finanzrechnung · '+city+' '+str(year))
             if len(r['pages'])!=3 or not all(type(p) is int and p>0 for p in r['pages']):
                 raise ValueError('Belegseite fehlt')
             for key in ('plan','actual'):

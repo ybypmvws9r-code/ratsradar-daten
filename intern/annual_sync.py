@@ -9,6 +9,7 @@ from annual import validate_annual, last_closed_year
 from annual_sources import ACCOUNT, ALIASES, DOMAINS, discover, fetch, safe
 from budget_history import indexes
 import module_store
+from investment import extract_investment
 
 OTHER = re.compile('entwurf|zweckverband|eigenbetrieb|stadtwerke|gmbh|wasserver|abwasser|stiftung|verwaltungsverband|wohnungsbau|\\bgvv\\b',re.I)
 NUMBER = re.compile(r'(?<![\d.])-?\d+(?:\.\d{3})*(?:,\d{2})?-?(?![\d,]|\.\d)')
@@ -49,7 +50,10 @@ def parse(city, url, sha, text):
         for values in (plan,actual):
             values[1]=abs(values[1])
             if min(values[:2])<=0 or abs(values[0]-values[1]-values[2])>(0 if any(x%100 for x in values) else 100):return
-        return dict(year=year,plan=plan,actual=actual,pages=refs,url=url,sha256=sha,updated=True,scan=False)
+        record=dict(year=year,plan=plan,actual=actual,pages=refs,url=url,sha256=sha,updated=True,scan=False)
+        investment=extract_investment(text,year)
+        if investment:record['investment']=investment
+        return record
 
 def candidates(data,tmp):
     known={r['url'] for records in data.values() for r in records}
