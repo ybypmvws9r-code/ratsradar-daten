@@ -7,6 +7,11 @@ if not app.exists():app=Path(__file__).parent.parent/'public/ratsradar'
 ft=Path(sys.argv[3])
 info=json.loads((ft/'status.json').read_text())
 m=json.loads((src/'index.json').read_text())
+sys.path.insert(0,str(Path(__file__).parent/'db110'))
+from build import snapshot
+database=snapshot(src,ft,out,m,info,Path('public'))
+def module_json(name):
+ return database['intern/'+name].decode()
 files=[src/'index.json',src/m['analysis']['file'],*(src/x['file'] for x in m['files']),ft/'status.json',ft/info['records']]
 county=ft/'kreis.json'
 if not county.exists():county=out.parent/'kreis.json'
@@ -37,7 +42,7 @@ else:
 docs=json.loads(gzip.decompress((ft/info['records']).read_bytes()))[1]
 assert all(not d[-1] for d in docs)
 s=(app/'index.html').read_text().replace('<link rel="stylesheet" href="./rr/app.css">','<style>'+(app/'rr/app.css').read_text()+'</style>')
-s=re.sub(r'<title>RatsRadar [^<]+</title>','<title>RatsRadar 1.9 · Landkreis Esslingen</title>',s)
+s=re.sub(r'<title>RatsRadar [^<]+</title>','<title>RatsRadar 1.10 · Landkreis Esslingen</title>',s)
 s=s.replace('PDF-Suche für 2026','PDF-Suche ab 2026').replace('PDF-Suche 2026 · <span','PDF-Suche ab 2026 · <span')
 s=s.replace('Vor 2026 bleibt die Metadatensuche erhalten.', 'Frühere Jahre können im PDF-Archiv ergänzt werden.')
 s=s.replace('<section class="pdfPanel">','<section class="pdfPanel"><details id="rrHistory"></details>')
@@ -50,29 +55,29 @@ for f in ['authors','search','app','load']:
   code=code.replace("'use strict'", "'use strict'\nconst rrArchive15="+json.dumps(years).replace('<',r'\u003c')+';',1)
  if f=='app':
   mod=Path(__file__).parent
-  mandate=json.dumps(json.loads((mod/'mandate.json').read_text()),ensure_ascii=False,separators=(',',':'))
+  mandate=json.dumps(json.loads(module_json('mandate.json')),ensure_ascii=False,separators=(',',':'))
   hook='factionRadar(data,authorMap,ordered,years,snapshot)'
   assert code.count(hook)==1
   code=code.replace(hook,hook+';startMandate('+mandate+')')
-  code=re.sub(r'Version 0[.]9[.][56]', 'Version 1.9', code)
+  code=re.sub(r'Version 0[.]9[.][56]', 'Version 1.10', code)
   code+='\n'+(mod/'mandate.js').read_text()
-  code+='\n'+(mod/'budget.js').read_text().replace('/*BUDGET_HISTORY*/{}',(mod/'budget_history.json').read_text().replace('<',r'\u003c'))
-  code=code.replace(';startMandate(', ';startBudget('+(mod/'budget.json').read_text()+');startMandate(',1)
+  code+='\n'+(mod/'budget.js').read_text().replace('/*BUDGET_HISTORY*/{}',module_json('budget_history.json').replace('<',r'\u003c'))
+  code=code.replace(';startMandate(', ';startBudget('+module_json('budget.json')+');startMandate(',1)
   from expand import expand
   saved=out.with_name('cases.json')
   cases=json.loads(saved.read_text()) if saved.exists() else expand(src,m,ft,info,app)
   assert cases['date']==m['date'] and isinstance(cases['rows'],list)
   pilot=json.dumps(cases,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')
   labels=(mod/'budget.js').read_text().split(' const topics=',1)[1].splitlines()[0]
-  code=code.replace('render();ft.start()', 'render();const ready=ft.start();startAsk('+pilot+',data,authorMap,snapshot,request("kreis.json").then(r=>r.json()).catch(()=>null),ready,ft,'+mandate+','+(mod/'budget.json').read_text()+','+labels+',rrMeetings)',1)
+  code=code.replace('render();ft.start()', 'render();const ready=ft.start();startAsk('+pilot+',data,authorMap,snapshot,request("kreis.json").then(r=>r.json()).catch(()=>null),ready,ft,'+mandate+','+module_json('budget.json')+','+labels+',rrMeetings)',1)
   code+='\n'+(mod/'sources.js').read_text()
-  flows=json.loads((mod/'flows.local.json').read_text())
+  flows=json.loads(module_json('flows.local.json'))
   code+='\nconst rrFlows='+json.dumps(flows,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')+';\n'
   code+='\n'+(mod/'vorgang.js').read_text()+'\n'+(mod/'ask.js').read_text()
   code+='\n'+(mod/'calendar.js').read_text()
-  meetings=json.dumps(json.loads((mod/'calendar.local.json').read_text()),ensure_ascii=False).replace('<',r'\u003c')
+  meetings=json.dumps(json.loads(module_json('calendar.local.json')),ensure_ascii=False).replace('<',r'\u003c')
   from daily import review
-  report=review(m,info,json.loads(meetings),json.loads((mod/'budget.json').read_text()),json.loads((mod/'mandate.json').read_text()))
+  report=review(m,info,json.loads(meetings),json.loads(module_json('budget.json')),json.loads(module_json('mandate.json')))
   code+='\nconst rrQuality='+json.dumps(report).replace('<',r'\u003c')+';\n'+(mod/'coverage.js').read_text()
   code=code.replace(' data.push(...additions)', ''' data.push(...additions)
  const rrMeetings='''+meetings+'''
@@ -84,7 +89,7 @@ for f in ['authors','search','app','load']:
   code=code.replace("year.value=years.at(-1)", "year.value=years.filter(y=>y<=Number(new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Berlin',year:'numeric'}).format(new Date()))).at(-1)")
   code=code.replace('kRoot.replaceChildren()', "kRoot.replaceChildren();count+=rrRegion(kRoot,rrMeetings._extra?.['Region Stuttgart'],filter,matches)")
   code=code.replace("Kreis 2026 · ","Kreis ab 2026 · ").replace("coverage.textContent='2026 · ","coverage.textContent='Ab 2026 · ")
-  code=code.replace('startAsk(', 'rrCoverage(data,index,rrMeetings,snapshot,'+(mod/'budget.json').read_text()+','+mandate+',authorMap);startCalendar(rrMeetings'+','+(mod/'calendars.json').read_text()+',data,'+(mod/'budget.json').read_text()+','+labels+',authorMap);startAsk(',1)
+  code=code.replace('startAsk(', 'rrCoverage(data,index,rrMeetings,snapshot,'+module_json('budget.json')+','+mandate+',authorMap);startCalendar(rrMeetings'+','+module_json('calendars.json')+',data,'+module_json('budget.json')+','+labels+',authorMap);startAsk(',1)
  if f=='load':
   code=code[:code.index('const baseURL=')]+'''const baseURL=new URL("https://offline.invalid/");
 let externalData
@@ -130,7 +135,12 @@ with out.open('w') as stream:
  stream.write('<script type="application/octet-stream" id="payload">')
  pos=0;offsets={}
  for p in dict.fromkeys(files):
-  b=p.read_bytes()
+  if 'repo/source/'+p.name in database:
+   b=database['repo/source/'+p.name]
+  elif p==ft/info['records']:
+   b=database['packed/records.bin']
+  else:
+   b=p.read_bytes()
   if p.suffix!='.bin':b=gzip.compress(b,mtime=0)
   data=base64.b64encode(b).decode()
   offsets[p.name]=[pos,pos+len(data)]
