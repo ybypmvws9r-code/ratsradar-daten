@@ -13,7 +13,7 @@ function setupDebt(root,by){
  panel.innerHTML=`<div class="gridH"><label>Gebiet<select id="debtPlace"><option value="">Landkreis Esslingen</option>${names.map(n=>'<option>'+n+'</option>').join('')}</select></label>
  <label>Vergleichsjahr<select id="debtYear">${rates.map((_,i)=>'<option value="'+i+'" '+(i===5?'selected':'')+'>'+(2022+i)+(i>3?' · Plan':' · Ist-Schulden')+'</option>').join('')}</select></label></div>
  <div id="debtValues" aria-live="polite"></div>
- <details><summary>Quellen und Berechnung</summary>
+ <details class="rrInfoPanel"><summary>Quellen und Berechnung</summary>
  <p>Schulden der Kernhaushalte beim nichtöffentlichen Bereich zum 31.12. Ohne Eigenbetriebe und weitere Beteiligungen. Pro Kopf mit Bevölkerung zum 30.06. des jeweiligen Jahres. Statistische Ämter des Bundes und der Länder, integrierte kommunale Schulden, Tabelle BW.</p>
  ${sum.map((_,i)=>stat(i)).join(' · ')}
  <p>Die Kreisumlage ist eine jährliche Zahlung der Kommunen an den Kreis. Steuerkraftsumme × Hebesatz. Für 2023 gilt die Vorjahresspalte des Plans 2024. Ab 2024 gilt die jeweilige Plansumme. Für 2022 fehlt eine geprüfte Aufteilung.</p>
@@ -61,9 +61,20 @@ function setupDebt(root,by){
    <div class="panelH"><h3>Finanzplanung 2026 und 2027</h3>
    ${n?creditPanel(d): '<p>Der Kreis rechnet einschließlich Investitionskostenzuschüssen für die medius Kliniken mit einer Gesamtverschuldung von <b>243.308.022 €</b> Ende 2026 und <b>231.014.601 €</b> Ende 2027. Die Abgrenzung weicht von der amtlichen Statistik ab.</p>'+link(urls[5],'Fortschreibung · Anlage 3')}
    <p>Die Angaben zeigen neue Kreditermächtigungen oder geplante Einzahlungen laut Finanzplan, teils einschließlich vergleichbarer Vorgänge. Ein Ansatz von 0 € schließt Abrufe aus Vorjahren nicht aus. Tilgungen verändern den Schuldenstand ebenfalls. „k. A.“ bedeutet fehlender Nachweis.</p></div>
-   <details><summary>Alle 44 Kommunen · ${y}</summary><p>${i<4?'Ist-Schulden zum 31.12.':'Kreditansatz laut Planung'} und Kreisumlage ${i===5?'(Entwurf)':'(Plan)'}</p>
+   <details class="rrInfoPanel"><summary>Alle 44 Kommunen · ${y}</summary><p>${i<4?'Ist-Schulden zum 31.12.':'Kreditansatz laut Planung'} und Kreisumlage ${i===5?'(Entwurf)':'(Plan)'}</p>
    ${i>3?'<p>Kreditangaben für '+coverage[i-4]+' von 44 Kommunen. Fehlende Werte werden nicht als null gezählt.</p>':''}
-   ${names.map((name,j)=>{const a=cities[name];return '<div class="debtRow"><button data-town="'+j+'">'+name+'</button><span>'+(i<4?'Schulden ':'Kredite ')+euro(i<4?a.debt[i]:a.credit?.[i-4])+(i>3&&a.older?' · ältere Planung verfügbar':'')+'</span><span>Umlage '+euro(a.levy[i])+'</span></div>'}).join('')}</details>`
+   <div class="debtTable">
+    <div class="debtColumns" aria-hidden="true"><span>Kommune</span><span>${i<4?'Schulden':'Kreditansatz'}</span><span>Kreisumlage</span></div>
+    ${names.map((name,j)=>{
+      const a=cities[name]
+      return `<div class="debtRow debtColumns">
+       <button type="button" data-town="${j}">${name} →</button>
+       <span><small>${i<4?'Schulden':'Kreditansatz'}</small>${euro(i<4?a.debt[i]:a.credit?.[i-4])}</span>
+       <span><small>Kreisumlage</small>${euro(a.levy[i])}</span>
+       ${i>3&&a.older?'<small>Ältere Planung verfügbar</small>':''}
+      </div>`
+    }).join('')}
+   </div></details>`
  }
  panel.onchange=e=>{e.stopPropagation();render()}
  panel.onclick=e=>{const b=e.target.closest('[data-town]');if(b){picker.value=names[+b.dataset.town];render();picker.focus()}}

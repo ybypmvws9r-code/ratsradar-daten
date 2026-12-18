@@ -41,7 +41,7 @@ function startBudget(data,standalone=false){
  #hh100 button{background:#e5efeb;color:#104b45;border:0;padding:10px 13px;border-radius:8px;font:inherit;font-weight:bold;cursor:pointer;margin:0 6px 6px 0}
  #hh100 button[aria-pressed=true]{color:white;background:#104c49}
  #hh100 .panelH{background:white;border:1px solid #d5e5df;border-radius:14px;padding:8px 18px;margin:14px 0}
- #hh100 summary{cursor:pointer;list-style:none}#hh100 summary::-webkit-details-marker{display:none}#hh100 .rowH{padding:14px 0;border-bottom:1px solid #dfece7}
+ #hh100 summary{cursor:pointer}#hh100 .hhSources>summary,#hh100 .rowH>summary,#hhRegular summary{list-style:none}#hhRegular summary::-webkit-details-marker{display:none}#hh100 .rowH{padding:14px 0;border-bottom:1px solid #dfece7}
  #hh100 .lineH{display:flex;justify-content:space-between;gap:8px;align-items:baseline}#hh100 .lineH strong{white-space:nowrap;flex-shrink:0}
  #hh100 .trackH{height:10px;border-radius:6px;background:#edf3ef;margin:7px 0;overflow:hidden}#hh100 .trackH i{display:block;height:100%;background:#167569;border-radius:6px}
  #hh100 a{color:#076452;text-decoration:underline;margin-right:12px}#hh100 .warnH{border-left:3px solid #e5a331;background:#fff8e6;color:#654208;padding:10px 14px;font-size:14px;margin:10px 0}
