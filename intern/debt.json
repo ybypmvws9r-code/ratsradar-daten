@@ -1,0 +1,1163 @@
+{
+ "county": {
+  "id": "08116",
+  "debt": [
+   155132901,
+   153846667,
+   208224109,
+   233636280
+  ],
+  "pop": [
+   538046,
+   541772,
+   536681,
+   535990
+  ],
+  "levy": [
+   null,
+   251464270,
+   323432499,
+   366532870,
+   375734112,
+   370700200
+  ]
+ },
+ "cities": {
+  "Denkendorf": {
+   "id": "081160015015",
+   "debt": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pop": [
+    11332,
+    11262,
+    11190,
+    11101
+   ],
+   "levy": [
+    null,
+    4749720,
+    6126751,
+    6826811,
+    6963386,
+    8690184
+   ],
+   "credit": [
+    0,
+    0,
+    "https://denkendorf.ris-portal.de/sitzungen?p_p_id=RisSitzung&p_p_lifecycle=2&p_p_state=normal&p_p_mode=view&p_p_cacheability=cacheLevelPage&_RisSitzung_sitzungId=186659&_RisSitzung_resource=singleDocument&_RisSitzung_schriftgutId=2488054#page=28",
+    "Planfassung prüfen"
+   ]
+  },
+  "Esslingen am Neckar": {
+   "id": "081160019019",
+   "debt": [
+    47901872,
+    45340906,
+    42567309,
+    49518420
+   ],
+   "pop": [
+    93950,
+    95271,
+    96458,
+    95671
+   ],
+   "levy": [
+    null,
+    49190649,
+    68756479,
+    82661237,
+    75730960,
+    63797159
+   ],
+   "credit": [
+    5000000,
+    10000000,
+    "https://www.esslingen.de/site/Esslingen_Layout_2022/get/params_E-138285999_Dattachment/25060097/Haushaltsplan%20und%20Satzung%20-%20DHH%202026-2027.pdf#page=67",
+    "Nachtrag separat"
+   ]
+  },
+  "Neuhausen auf den Fildern": {
+   "id": "081160047047",
+   "debt": [
+    115368,
+    9663864,
+    11327728,
+    18877304
+   ],
+   "pop": [
+    12176,
+    12429,
+    12490,
+    12456
+   ],
+   "levy": [
+    null,
+    5174607,
+    7527003,
+    8807742,
+    7470490,
+    8270526
+   ],
+   "credit": [
+    4000000,
+    1000000,
+    "https://neuhausen-fildern.ris-portal.de/sitzungen?p_p_id=RisSitzung&p_p_lifecycle=2&p_p_state=normal&p_p_mode=view&p_p_cacheability=cacheLevelPage&_RisSitzung_sitzungId=184223&_RisSitzung_resource=singleDocument&_RisSitzung_schriftgutId=2488287#page=81",
+    "Einbringung"
+   ]
+  },
+  "Wernau (Neckar)": {
+   "id": "081160072072",
+   "debt": [
+    1836913,
+    1722701,
+    1608489,
+    1494277
+   ],
+   "pop": [
+    12253,
+    12444,
+    12263,
+    12247
+   ],
+   "levy": [
+    null,
+    5197410,
+    5707329,
+    6759397,
+    8744760,
+    8530208
+   ],
+   "credit": [
+    0,
+    0,
+    "https://www.wernau.de/medien/dokumente/amt-fuer-finanzen-und-personal/haushaltsplaene/0-haushaltsplan-inkl.-wirtschaftsplaene-2026-stand-beschlussfassung-26.01.2026.pdf?cid=2b7#page=34",
+    "Plan 2026"
+   ]
+  },
+  "Aichwald": {
+   "id": "081160076076",
+   "debt": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pop": [
+    7618,
+    7620,
+    7281,
+    7245
+   ],
+   "levy": [
+    null,
+    3438876,
+    4179176,
+    4398744,
+    4772836,
+    4835135
+   ],
+   "credit": [
+    5200000,
+    1900000,
+    "https://www.aichwald.de/site/Aichwald-Responsive/get/params_E1745121818/21002563/Haushaltsplan%202026%20-%20Haushaltseinbringung.pdf#page=28",
+    "Einbringung"
+   ]
+  },
+  "Filderstadt": {
+   "id": "081160077077",
+   "debt": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pop": [
+    46150,
+    46451,
+    46250,
+    46192
+   ],
+   "levy": [
+    null,
+    22801398,
+    29385114,
+    31781579,
+    34049212,
+    34657728
+   ]
+  },
+  "Leinfelden-Echterdingen": {
+   "id": "081160078078",
+   "debt": [
+    1177155,
+    2079579,
+    1005545,
+    919714
+   ],
+   "pop": [
+    40357,
+    40593,
+    41176,
+    41313
+   ],
+   "levy": [
+    null,
+    20549834,
+    25642657,
+    35709474,
+    33763451,
+    33314926
+   ]
+  },
+  "Ostfildern": {
+   "id": "081160080080",
+   "debt": [
+    26925447,
+    25765510,
+    24968028,
+    32934835
+   ],
+   "pop": [
+    39908,
+    39774,
+    39657,
+    39817
+   ],
+   "levy": [
+    null,
+    19096248,
+    24596760,
+    25604471,
+    27280078,
+    29076012
+   ]
+  },
+  "Aichtal": {
+   "id": "081160081081",
+   "debt": [
+    2580000,
+    2375500,
+    2200000,
+    2060200
+   ],
+   "pop": [
+    9968,
+    9978,
+    9623,
+    9588
+   ],
+   "levy": [
+    null,
+    4179355,
+    5190293,
+    5616697,
+    6118190,
+    6698912
+   ]
+  },
+  "Dettingen unter Teck": {
+   "id": "081165001016",
+   "debt": [
+    3189590,
+    4053196,
+    4766715,
+    4980234
+   ],
+   "pop": [
+    6250,
+    6354,
+    6131,
+    6117
+   ],
+   "levy": [
+    null,
+    2717147,
+    3113543,
+    3512568,
+    4284131,
+    3735306
+   ]
+  },
+  "Kirchheim unter Teck": {
+   "id": "081165001033",
+   "debt": [
+    220400,
+    157200,
+    94000,
+    11870043
+   ],
+   "pop": [
+    41607,
+    42002,
+    42314,
+    42282
+   ],
+   "levy": [
+    null,
+    19620522,
+    24889801,
+    27589849,
+    29031300,
+    29607414
+   ]
+  },
+  "Notzingen": {
+   "id": "081165001048",
+   "debt": [
+    1376464,
+    1270580,
+    1164696,
+    1058812
+   ],
+   "pop": [
+    3606,
+    3636,
+    3657,
+    3688
+   ],
+   "levy": [
+    null,
+    1518982,
+    1719642,
+    1766697,
+    2077560,
+    2307392
+   ]
+  },
+  "Erkenbrechtsweiler": {
+   "id": "081165002018",
+   "debt": [
+    1080073,
+    1005813,
+    1232153,
+    870394
+   ],
+   "pop": [
+    2186,
+    2200,
+    2020,
+    1978
+   ],
+   "levy": [
+    null,
+    843677,
+    967277,
+    1104817,
+    1209894,
+    1235864
+   ],
+   "credit": [
+    0,
+    0,
+    "https://erkenbrechtsweiler.ris-portal.de/sitzungen?p_p_id=RisSitzung&p_p_lifecycle=2&p_p_state=normal&p_p_mode=view&p_p_cacheability=cacheLevelPage&_RisSitzung_sitzungId=188403&_RisSitzung_resource=singleDocument&_RisSitzung_schriftgutId=2541767#page=49",
+    "Planfassung prüfen"
+   ]
+  },
+  "Owen": {
+   "id": "081165002054",
+   "debt": [
+    13017,
+    0,
+    0,
+    0
+   ],
+   "pop": [
+    3440,
+    3500,
+    3410,
+    3416
+   ],
+   "levy": [
+    null,
+    1638178,
+    2413143,
+    2288922,
+    1900236,
+    2156272
+   ]
+  },
+  "Lenningen": {
+   "id": "081165002079",
+   "debt": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pop": [
+    8307,
+    8261,
+    7983,
+    7920
+   ],
+   "levy": [
+    null,
+    3403707,
+    3939611,
+    4479723,
+    5122532,
+    5007947
+   ]
+  },
+  "Altdorf": {
+   "id": "081165003005",
+   "debt": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pop": [
+    1689,
+    1698,
+    1691,
+    1695
+   ],
+   "levy": [
+    null,
+    722382,
+    1080085,
+    1110907,
+    1102649,
+    918850
+   ]
+  },
+  "Altenriet": {
+   "id": "081165003006",
+   "debt": [
+    547660,
+    424200,
+    398860,
+    373520
+   ],
+   "pop": [
+    2007,
+    2011,
+    1942,
+    1947
+   ],
+   "levy": [
+    null,
+    776955,
+    987916,
+    1046472,
+    1050166,
+    1177662
+   ]
+  },
+  "Bempflingen": {
+   "id": "081165003008",
+   "debt": [
+    1840034,
+    1670206,
+    1550118,
+    1430030
+   ],
+   "pop": [
+    3506,
+    3480,
+    3332,
+    3305
+   ],
+   "levy": [
+    null,
+    1442020,
+    1723080,
+    1770331,
+    1967371,
+    2087934
+   ]
+  },
+  "Neckartailfingen": {
+   "id": "081165003041",
+   "debt": [
+    790542,
+    714155,
+    637386,
+    560218
+   ],
+   "pop": [
+    4007,
+    3992,
+    3832,
+    3789
+   ],
+   "levy": [
+    null,
+    1607958,
+    1970838,
+    2757632,
+    2357263,
+    1972422
+   ]
+  },
+  "Neckartenzlingen": {
+   "id": "081165003042",
+   "debt": [
+    1291577,
+    1151622,
+    1011667,
+    3371713
+   ],
+   "pop": [
+    6423,
+    6494,
+    6203,
+    6205
+   ],
+   "levy": [
+    null,
+    3256941,
+    2506046,
+    3536602,
+    3421408,
+    2941540
+   ],
+   "credit": [
+    6100000,
+    0,
+    "https://www.neckartenzlingen.de/fileadmin/Dateien/Neckartenzlingen/Dateien/Haushalt/2026_Haushalt_Neckartenzlingen.pdf#page=48",
+    "Planfassung prüfen"
+   ]
+  },
+  "Schlaitdorf": {
+   "id": "081165003063",
+   "debt": [
+    61403,
+    51952,
+    42501,
+    33050
+   ],
+   "pop": [
+    1945,
+    1967,
+    1871,
+    1898
+   ],
+   "levy": [
+    null,
+    837312,
+    1041304,
+    1070681,
+    1314640,
+    1227857
+   ]
+  },
+  "Beuren": {
+   "id": "081165004011",
+   "debt": [
+    2640180,
+    2640180,
+    2370003,
+    2231589
+   ],
+   "pop": [
+    3720,
+    3710,
+    3627,
+    3562
+   ],
+   "levy": [
+    null,
+    1493619,
+    1822937,
+    1883229,
+    2018484,
+    2155067
+   ],
+   "credit": [
+    700000,
+    3300000,
+    "https://www.beuren.de/fileadmin/Dateien/Website_2021_B%C3%BCrger/Dateien/Rathaus_Service/Haushalt_Finanzen/Haushaltsplan_mit_Seitenzahlen.pdf#page=32",
+    "Beschlussdatum offen"
+   ]
+  },
+  "Kohlberg": {
+   "id": "081165004036",
+   "debt": [
+    1327326,
+    1249580,
+    1170944,
+    1091253
+   ],
+   "pop": [
+    2353,
+    2295,
+    2253,
+    2298
+   ],
+   "levy": [
+    null,
+    915611,
+    1163041,
+    1185403,
+    1345025,
+    1350333
+   ]
+  },
+  "Neuffen": {
+   "id": "081165004046",
+   "debt": [
+    1664750,
+    3091250,
+    3471917,
+    6796250
+   ],
+   "pop": [
+    6263,
+    6334,
+    6109,
+    6137
+   ],
+   "levy": [
+    null,
+    2606705,
+    3138761,
+    3223216,
+    3482648,
+    3615219
+   ],
+   "credit": [
+    1361000,
+    348000,
+    "https://neuffen.ris-portal.de/sitzungen?p_p_id=RisSitzung&p_p_lifecycle=2&p_p_state=normal&p_p_mode=view&p_p_cacheability=cacheLevelPage&_RisSitzung_sitzungId=185876&_RisSitzung_resource=singleDocument&_RisSitzung_schriftgutId=2592175#page=50",
+    "Planfassung prüfen"
+   ]
+  },
+  "Frickenhausen": {
+   "id": "081165005020",
+   "debt": [
+    5736572,
+    5385328,
+    5031298,
+    4718172
+   ],
+   "pop": [
+    9370,
+    9309,
+    9151,
+    9212
+   ],
+   "levy": [
+    null,
+    3452319,
+    4364208,
+    5181399,
+    6805964,
+    6780489
+   ],
+   "credit": [
+    0,
+    0,
+    "https://frickenhausen.ris-portal.de/sitzungen?p_p_id=RisSitzung&p_p_lifecycle=2&p_p_state=normal&p_p_mode=view&p_p_cacheability=cacheLevelPage&_RisSitzung_sitzungId=192499&_RisSitzung_resource=singleDocument&_RisSitzung_schriftgutId=2675835#page=52",
+    "Planfassung prüfen"
+   ]
+  },
+  "Großbettlingen": {
+   "id": "081165005022",
+   "debt": [
+    1620007,
+    1620007,
+    1356279,
+    1222984
+   ],
+   "pop": [
+    4443,
+    4358,
+    4209,
+    4190
+   ],
+   "levy": [
+    null,
+    1636500,
+    2161155,
+    2454610,
+    2747939,
+    2826264
+   ],
+   "credit": [
+    0,
+    0,
+    "https://www.grossbettlingen.de/fileadmin/Dateien/Website/Dateien/Ortsrecht/Gesamtwerk_mit_EigB_2026.pdf#page=29",
+    "Planfassung prüfen"
+   ]
+  },
+  "Nürtingen": {
+   "id": "081165005049",
+   "debt": [
+    5517729,
+    22452278,
+    39049327,
+    47571376
+   ],
+   "pop": [
+    41099,
+    41354,
+    40763,
+    40873
+   ],
+   "levy": [
+    null,
+    18913135,
+    24850531,
+    26075713,
+    27532758,
+    30086653
+   ],
+   "credit": [
+    3000000,
+    12000000,
+    "https://www.nuertingen.de/fileadmin/Dateien/PDF-Dateien/2_Rathaus_und_Buergerservice/Stadtkaemmerei/Haushaltsplan/HHPL_2026_2027_Endfassung.pdf#page=397",
+    "Planfassung prüfen"
+   ]
+  },
+  "Oberboihingen": {
+   "id": "081165005050",
+   "debt": [
+    2321250,
+    2126250,
+    1931250,
+    1736250
+   ],
+   "pop": [
+    5666,
+    5732,
+    5646,
+    5631
+   ],
+   "levy": [
+    null,
+    2515676,
+    2639393,
+    2940157,
+    3547461,
+    3548216
+   ]
+  },
+  "Unterensingen": {
+   "id": "081165005068",
+   "debt": [
+    3059905,
+    2943415,
+    7506924,
+    7060560
+   ],
+   "pop": [
+    5009,
+    5022,
+    4922,
+    4957
+   ],
+   "levy": [
+    null,
+    2106355,
+    2533979,
+    2550423,
+    2700879,
+    3025706
+   ]
+  },
+  "Wolfschlugen": {
+   "id": "081165005073",
+   "debt": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pop": [
+    6354,
+    6412,
+    6208,
+    6206
+   ],
+   "levy": [
+    null,
+    2810312,
+    3175546,
+    3683574,
+    4187318,
+    3707288
+   ]
+  },
+  "Altbach": {
+   "id": "081165006004",
+   "debt": [
+    3877857,
+    3708314,
+    3538743,
+    2907145
+   ],
+   "pop": [
+    6417,
+    6457,
+    6099,
+    6060
+   ],
+   "levy": [
+    null,
+    2261110,
+    3166440,
+    4790589,
+    4847111,
+    4477227
+   ],
+   "credit": [
+    0,
+    null,
+    "https://altbach.ris-portal.de/sitzungen?p_p_id=RisSitzung&p_p_lifecycle=2&p_p_state=normal&p_p_mode=view&p_p_cacheability=cacheLevelPage&_RisSitzung_sitzungId=220377&_RisSitzung_resource=singleDocument&_RisSitzung_schriftgutId=2833737#page=40",
+    "Nachtrag separat"
+   ]
+  },
+  "Deizisau": {
+   "id": "081165006014",
+   "debt": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pop": [
+    6871,
+    6924,
+    6736,
+    6714
+   ],
+   "levy": [
+    null,
+    3022259,
+    3923192,
+    4533951,
+    4361342,
+    4130246
+   ]
+  },
+  "Plochingen": {
+   "id": "081165006056",
+   "debt": [
+    5036422,
+    3800786,
+    2778887,
+    2521059
+   ],
+   "pop": [
+    14547,
+    14573,
+    14410,
+    14479
+   ],
+   "levy": [
+    null,
+    6611703,
+    8039848,
+    10348372,
+    10120649,
+    8831981
+   ]
+  },
+  "Baltmannsweiler": {
+   "id": "081165007007",
+   "debt": [
+    0,
+    0,
+    5400000,
+    5312067
+   ],
+   "pop": [
+    5701,
+    5698,
+    5536,
+    5504
+   ],
+   "levy": [
+    null,
+    2380233,
+    2826300,
+    2828267,
+    3296977,
+    3348862
+   ]
+  },
+  "Hochdorf": {
+   "id": "081165007027",
+   "debt": [
+    1189318,
+    1069047,
+    953413,
+    837260
+   ],
+   "pop": [
+    4842,
+    4990,
+    4788,
+    4743
+   ],
+   "levy": [
+    null,
+    2015386,
+    2335784,
+    2388451,
+    2664047,
+    2978465
+   ]
+  },
+  "Lichtenwald": {
+   "id": "081165007037",
+   "debt": [
+    319300,
+    295725,
+    272150,
+    248575
+   ],
+   "pop": [
+    2682,
+    2663,
+    2560,
+    2552
+   ],
+   "levy": [
+    null,
+    1066882,
+    1333043,
+    1358911,
+    1490287,
+    1569112
+   ],
+   "credit": [
+    0,
+    0,
+    "https://daten2.verwaltungsportal.de/dateien/seitengenerator/7b64653e3e94908dde22fe49f5405f62221630/2026_-_Haushalts-_und_Wirtschaftsplan_komplett.pdf#page=49",
+    "Plan 2026"
+   ]
+  },
+  "Reichenbach an der Fils": {
+   "id": "081165007058",
+   "debt": [
+    1777391,
+    1578756,
+    2912184,
+    2912184
+   ],
+   "pop": [
+    8313,
+    8633,
+    8354,
+    8405
+   ],
+   "levy": [
+    null,
+    3266503,
+    4205485,
+    4699673,
+    5005345,
+    5109708
+   ]
+  },
+  "Bissingen an der Teck": {
+   "id": "081165008012",
+   "debt": [
+    803174,
+    712021,
+    1135045,
+    1064458
+   ],
+   "pop": [
+    3492,
+    3514,
+    3395,
+    3378
+   ],
+   "levy": [
+    null,
+    1343691,
+    1686560,
+    2552081,
+    1936938,
+    1856049
+   ],
+   "credit": [
+    300000,
+    0,
+    "https://bissingen-teck.ris-portal.de/sitzungen?p_p_id=RisSitzung&p_p_lifecycle=2&p_p_state=normal&p_p_mode=view&p_p_cacheability=cacheLevelPage&_RisSitzung_sitzungId=193376&_RisSitzung_resource=singleDocument&_RisSitzung_schriftgutId=2499025#page=39",
+    "Planfassung prüfen"
+   ]
+  },
+  "Holzmaden": {
+   "id": "081165008029",
+   "debt": [
+    975000,
+    2404167,
+    3216459,
+    3123125
+   ],
+   "pop": [
+    2374,
+    2380,
+    2294,
+    2247
+   ],
+   "levy": [
+    null,
+    1028320,
+    967745,
+    1099598,
+    2024903,
+    2043153
+   ],
+   "credit": [
+    0,
+    400000,
+    "https://holzmaden.ris-portal.de/sitzungen?p_p_id=RisSitzung&p_p_lifecycle=2&p_p_state=normal&p_p_mode=view&p_p_cacheability=cacheLevelPage&_RisSitzung_sitzungId=201675&_RisSitzung_resource=singleDocument&_RisSitzung_schriftgutId=2880917#page=52",
+    "Planfassung prüfen"
+   ]
+  },
+  "Neidlingen": {
+   "id": "081165008043",
+   "debt": [
+    119047,
+    65908,
+    42771,
+    27302
+   ],
+   "pop": [
+    1834,
+    1806,
+    1700,
+    1713
+   ],
+   "levy": [
+    null,
+    1250696,
+    2141158,
+    173969,
+    1110278,
+    1502018
+   ],
+   "credit": [
+    0,
+    null,
+    "https://neidlingen.ris-portal.de/sitzungen?p_p_id=RisSitzung&p_p_lifecycle=2&p_p_state=normal&p_p_mode=view&p_p_cacheability=cacheLevelPage&_RisSitzung_sitzungId=194902&_RisSitzung_resource=singleDocument&_RisSitzung_schriftgutId=2503683#page=23",
+    "Entwurf"
+   ]
+  },
+  "Ohmden": {
+   "id": "081165008053",
+   "debt": [
+    478905,
+    446503,
+    413965,
+    822628
+   ],
+   "pop": [
+    1723,
+    1759,
+    1752,
+    1735
+   ],
+   "levy": [
+    null,
+    645265,
+    802867,
+    839266,
+    987984,
+    1068107
+   ],
+   "credit": [
+    392000,
+    98900,
+    "https://www.gemeinde-ohmden.de/fileadmin/Website/Bilder/Haushalt/Haushaltsplan_2026_Gesamtwerk_Endfassung.pdf#page=44",
+    "Planfassung prüfen"
+   ]
+  },
+  "Weilheim an der Teck": {
+   "id": "081165008070",
+   "debt": [
+    1374996,
+    1296837,
+    1215938,
+    1132191
+   ],
+   "pop": [
+    10324,
+    10352,
+    9900,
+    9894
+   ],
+   "levy": [
+    null,
+    4541092,
+    5641555,
+    6742015,
+    6888699,
+    8717400
+   ],
+   "credit": [
+    0,
+    0,
+    "https://www.weilheim-teck.de/fileadmin/Dateien/Dateien/Haushaltsplan/Haushaltsplanentwurf_2026.pdf#page=46",
+    "Entwurf"
+   ]
+  },
+  "Köngen": {
+   "id": "081165009035",
+   "debt": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pop": [
+    9812,
+    9827,
+    9604,
+    9668
+   ],
+   "levy": [
+    null,
+    4702577,
+    5511305,
+    5268632,
+    6261521,
+    6748910
+   ]
+  },
+  "Wendlingen am Neckar": {
+   "id": "081165009071",
+   "debt": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pop": [
+    16152,
+    16253,
+    15891,
+    15962
+   ],
+   "levy": [
+    null,
+    8114443,
+    11537818,
+    9530018,
+    10637042,
+    12112273
+   ]
+  }
+ },
+ "urls": [
+  "https://www.landkreis-esslingen.de/site/LRA-ES-Internet-2019/get/params_E2092026684/25787419/Entwurf%20HHPlan%20Landkreis%20Esslingen%202027.pdf",
+  "https://www.landkreis-esslingen.de/site/LRA-ES-Internet-2019/get/params_E1075408082/24915019/Haushaltsplan%202026.pdf",
+  "https://eslra-sitzungsdienst.komm.one/bi/getfile.asp?id=21625&type=do",
+  "https://eslra-sitzungsdienst.komm.one/bi/getfile.asp?id=21645&type=do",
+  "https://eslra-sitzungsdienst.komm.one/bi/getfile.asp?id=21646&type=do",
+  "https://eslra-sitzungsdienst.komm.one/bi/getfile.asp?id=21647&type=do",
+  "https://www.landkreis-esslingen.de/site/LRA-ES-Internet-2019/get/params_E-1061762003/23669600/Haushaltsplan%202025%20gesperrt%20mit%20Sprungmarken.pdf",
+  "https://www.landkreis-esslingen.de/site/LRA-ES-Internet-2019/get/params_E2053147770/23455743/2024%20Plan%20endg%C3%BCltig%20mit%20Sprungmarken%20und%20Lesezeichen%20-%20gesperrt.pdf"
+ ]
+}

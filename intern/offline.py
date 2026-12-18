@@ -66,6 +66,7 @@ for f in ['authors','search','app','load']:
   code=code.replace(hook,hook+';startMandate('+mandate+')')
   code=re.sub(r'Version 0[.]9[.][56]', 'Version 2.1', code)
   code+='\n'+(mod/'mandate.js').read_text()
+  code+='\n'+(mod/'debt.js').read_text().replace('/*DEBT*/{}',(mod/'debt.json').read_text().replace('<',r'\u003c'))+'\n'
   code+='\n'+(mod/'budget.js').read_text().replace('/*BUDGET_HISTORY*/{}',module_json('budget_history.json').replace('<',r'\u003c'))
   code=code.replace(';startMandate(', ';startBudget('+module_json('budget.json')+');startMandate(',1)
   from expand import expand

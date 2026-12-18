@@ -68,7 +68,7 @@ body :is(input,select,button,summary,a):focus-visible {
   outline-offset: 3px;
   box-shadow: 0 0 0 3px white;
 }
-body :is(#tabs button,#views button,#hhCompare,#hhProfile,#hhTrend,#hhAlerts,#md97 .controls button,#openRR,#kClear,#reset,#hhAll,#caseReset,#caseList .rrSessionLink) {
+body :is(#tabs button,#views button,#hhCompare,#hhProfile,#hhTrend,#hhAlerts,#hhDebt,#md97 .controls button,#openRR,#kClear,#reset,#hhAll,#caseReset,#caseList .rrSessionLink) {
   font: 600 15px/1.35 var(--rr-font) !important;
   min-height: var(--rr-control);
   padding: 9px 13px !important;
@@ -80,9 +80,9 @@ body :is(#tabs button,#views button,#hhCompare,#hhProfile,#hhTrend,#hhAlerts,#md
 body #tabs button { background: transparent; }
 body :is(#tabs,#views,#md97 .controls) { gap: 6px; }
 body :is(#tabs,#views,#md97 .controls) button:hover,
-body :is(#hhCompare,#hhProfile,#hhTrend,#hhAlerts,#kClear,#reset,#hhAll,#caseReset,#caseList .rrSessionLink):hover { background: #d2e6df; }
+body :is(#hhCompare,#hhProfile,#hhTrend,#hhAlerts,#hhDebt,#kClear,#reset,#hhAll,#caseReset,#caseList .rrSessionLink):hover { background: #d2e6df; }
 body :is(#tabs,#views,#md97 .controls) button[aria-pressed=true],
-body :is(#hhCompare,#hhProfile,#hhTrend,#hhAlerts)[aria-pressed=true],body #openRR {
+body :is(#hhCompare,#hhProfile,#hhTrend,#hhAlerts,#hhDebt)[aria-pressed=true],body #openRR {
   background: var(--rr-teal) !important;
   color: white !important;
 }
@@ -101,7 +101,7 @@ body #fr .yr b {
 }
 @media (max-width: 600px) {
   body :is(#tabs,#views,#md97 .controls) button,
-  body :is(#hhCompare,#hhProfile,#hhTrend,#hhAlerts) { padding-inline: 10px !important; font-size: 14px !important; }
+  body :is(#hhCompare,#hhProfile,#hhTrend,#hhAlerts,#hhDebt) { padding-inline: 10px !important; font-size: 14px !important; }
   body #fr .yr { gap: 6px; padding-inline: 0; }
 }
 @media (forced-colors: active) {
@@ -397,3 +397,20 @@ body .neighbor a{color:#07574c;text-decoration:underline}
 body .neighbor button,#home20 #nbChoices button{background:#104c49;color:white;border:0;border-radius:8px;padding:9px 13px;font:600 14px var(--rr-font)}
 body .neighbor p,body .neighbor small{font-size:14px;font-weight:400}
 body .neighbor details{margin:8px 0}
+
+#hhDebtPanel {margin-top:18px}
+#hhDebtPanel .debtGrid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:12px;margin:14px 0}
+#hhDebtPanel .panelH {background:white;border:1px solid #cfe3dc;border-radius:14px;padding:16px;margin:12px 0}
+#hhDebtPanel .panelH strong {display:block;font-size:1.28rem;margin:6px 0;color:#104b45}
+#hhDebtPanel .debtCurve {display:grid;grid-template-columns:repeat(4,1fr);align-items:end;gap:6px;text-align:center}
+#hhDebtPanel .debtCurve span {display:block;background:#82b5a9;margin:6px auto;width:65%;border-radius:4px 4px 0 0}
+#hhDebtPanel .debtCurve div:last-child span {background:#116c60}
+#hhDebtPanel .debtCurve small {font-size:clamp(11px,1.3vw,13px)}
+#hhDebtPanel .debtNote,#hhDebtPanel details {background:#e5efeb;border-radius:12px;padding:14px;margin:12px 0}
+#hhDebtPanel summary {cursor:pointer;font-weight:600}
+#hhDebtPanel .debtRow {display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-top:1px solid #c0d8d1;padding:8px 0}
+#hhDebtPanel .debtRow button {background:white}
+@media(max-width:500px){
+ #hhDebtPanel .debtCurve {grid-template-columns:repeat(2,1fr)}
+ #hhDebtPanel .debtRow button {width:100%}
+}
