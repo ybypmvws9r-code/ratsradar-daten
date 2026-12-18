@@ -3,7 +3,7 @@ run-name: ${{ github.event.schedule == '17 4 * * *' && 'RatsRadar · Morgenlauf 
 on:
   push:
     branches: [main]
-    paths: ['intern/module_store.py', 'repo/source/councils.sqlite', 'intern/vorgang.js', 'intern/public/ratsradar/rr/search.js', 'intern/supplement.py', 'intern/coverage.js', 'intern/daily.py', 'intern/calendar.js', 'intern/calendar_store.py', 'intern/calendar_sync.py', 'intern/calendars.json', 'intern/lock.py', 'intern/budget.js', 'intern/mandate.js', 'intern/ask.js', 'intern/decisions.py', 'intern/expand.py', 'intern/offline.py', 'intern/sources.js', 'intern/ratsradar.css']
+    paths: ['intern/pdf_sql.py', 'intern/protected_db.py', 'intern/module_store.py', 'repo/source/councils.sqlite', 'intern/vorgang.js', 'intern/public/ratsradar/rr/search.js', 'intern/supplement.py', 'intern/coverage.js', 'intern/daily.py', 'intern/calendar.js', 'intern/calendar_store.py', 'intern/calendar_sync.py', 'intern/calendars.json', 'intern/lock.py', 'intern/budget.js', 'intern/mandate.js', 'intern/ask.js', 'intern/decisions.py', 'intern/expand.py', 'intern/offline.py', 'intern/sources.js', 'intern/ratsradar.css']
   schedule:
     - cron: '17 4 * * *'
       timezone: Europe/Berlin
@@ -135,7 +135,9 @@ jobs:
           restore-keys: kreis95-${{ hashFiles('intern/privacy.py','intern/kommone.py') }}-
       - name: Sitzungskalender vorbereiten
         if: vars.RATSRADAR_INTERN == '1'
-        run: python -m pip install cryptography lxml playwright
+        run: |
+          python -m pip install cryptography lxml playwright
+          python ../intern/test111.py
       - name: Jahreswechsel und doppelte Beratungen testen
         run: python ../intern/test14.py
       - name: PDF-Archiv mit Testdaten prüfen
@@ -171,6 +173,7 @@ jobs:
           RR_STAMP: ${{ hashFiles('intern/privacy.py','intern/exclude.txt','intern/archive15.py') }}
         run: |
           (cd .. && python intern/archive_guard.py publish)
+          python ../intern/pdf_sql.py archive
           python ../intern/archive15.py publish
       - id: meetings
         name: Öffentliche Termine und Tagesordnungen abgleichen
@@ -267,6 +270,11 @@ jobs:
         with:
           path: ${{ runner.temp }}/budget-checked.json
           key: hh5-${{ hashFiles('intern/budget_history.py','intern/radar_sync.py','intern/exclude.txt') }}-${{ github.run_id }}
+      - name: Aktuellen PDF-Index in SQLite übernehmen
+        if: vars.RATSRADAR_INTERN == '1' && !inputs.ui_only && github.event_name != 'push' && !inputs.county
+        env:
+          RATSRADAR_KEY: ${{ secrets.RATSRADAR_KEY }}
+        run: python ../intern/pdf_sql.py current
       - name: Interne Anwendung mit Haushaltsvergleich erstellen
         if: vars.RATSRADAR_INTERN == '1' && !inputs.ui_only && github.event_name != 'push' && !inputs.county
         run: |
@@ -318,6 +326,7 @@ jobs:
           salt = re.search(rb"salt:bytes\('([A-Za-z0-9+/=]+)'\)", page)
           password = os.environ.pop("RATSRADAR_PASSWORD", "").strip().encode()
           key = b64decode(os.environ.pop("RATSRADAR_KEY").strip(), validate=True)
+          sql_key = key
           if salt:
               key = hashlib.pbkdf2_hmac("sha256", password, b64decode(salt[1]), 1000000, 32)
           try:
@@ -367,6 +376,10 @@ jobs:
           folder.mkdir(mode=0o700)
           for name, data in files.items():
               (folder / name).write_bytes(data)
+          sys.path.insert(0, str(Path('../intern').resolve()))
+          from pdf_sql import current
+          current(tmp, sql_key, folder)
+          del sql_key
           # UI-only deployments keep the existing reviewed evidence linked to this snapshot.
           marker = b'startAsk({"towns"'
           if marker in html:
@@ -381,6 +394,14 @@ jobs:
           print("Unverändert übernommen", meta["date"], info["docs"], "PDFs,", info["pages"], "Seiten")
           PYTHON
           python ../intern/lock.py "$RUNNER_TEMP/app.html" public/ratsradar-intern.html
+      - name: Geprüfte verschlüsselte SQLite-Datenbanken speichern
+        if: vars.RATSRADAR_INTERN == '1'
+        run: |
+          python ../intern/pdf_sql.py publish
+          if ! git diff --quiet -- ../intern/calendar.enc ../intern/flows.enc; then
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'RatsRadar 1.11 – geschützte SQLite-Kalender' -- ../intern/calendar.enc ../intern/flows.enc
+            git push
+          fi
       - uses: actions/upload-pages-artifact@v3
         with:
           path: repo/public

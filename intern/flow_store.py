@@ -3,6 +3,7 @@ import base64,datetime,gzip,hashlib,json,os,re
 from pathlib import Path
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 import privacy
+from protected_db import MAGIC,read_schedule,schedule,replace
 root=Path(__file__).parent
 context=b'RatsRadar.public.flows.v1'
 domains={'nuertingen','plochingen','filderstadt'}
@@ -48,16 +49,15 @@ def run(seed=None):
     path=root/'flows.enc'
     if seed is None:
         b=path.read_bytes()
-        rows=json.loads(gzip.decompress(aes.decrypt(b[:12],b[12:],context)))
+        rows=read_schedule(b,aes,context)
     else:rows=seed
     before=rows.copy()
     folder=Path(os.environ['RUNNER_TEMP'])/'rr-meetings'
     for f in folder.glob('*.json'):
         if f.stem.split('-')[0] in domains:
             rows[f.stem]=json.loads(f.read_text())
-    if seed is not None or before!=rows:
-        iv=os.urandom(12)
-        path.write_bytes(iv+aes.encrypt(iv,gzip.compress(json.dumps(rows,ensure_ascii=False).encode()),context))
+    if seed is not None or not b.startswith(MAGIC) or before!=rows:
+        replace(path,schedule(rows,aes,context,flows=True))
     (root/'flows.local.json').write_text(json.dumps(rows,ensure_ascii=False,separators=(',',':')))
     print(len(rows),'Sitzungen im Beratungsverzeichnis')
 if __name__=='__main__':run()

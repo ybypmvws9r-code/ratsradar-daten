@@ -211,7 +211,7 @@ def sync():
    new=list(pool.map(fn,data)) if isinstance(data,list) else dict(pool.map(fn,data.items()))
    changes[module]=new
  module_store.write(changes)
- report='### RatsRadar 1.10 · Quellenprüfung '+TODAY+'\n\n'+'\n'.join('- '+x for x in sorted(log))+'\n'
+ report='### RatsRadar 1.11 · Quellenprüfung '+TODAY+'\n\n'+'\n'.join('- '+x for x in sorted(log))+'\n'
  print(report)
  if os.getenv('GITHUB_STEP_SUMMARY'):
   with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:f.write(report)

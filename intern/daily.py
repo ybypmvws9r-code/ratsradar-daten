@@ -109,7 +109,7 @@ def stamp(report):
             print(f'::warning::Kommunen mit Abrufproblemen: {len(report["errors"])}. Ersatzlauf bleibt zugelassen.')
         if os.getenv("GITHUB_STEP_SUMMARY"):
             with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:
-                print("### Quellenprüfung 1.9", file=out)
+                print("### Quellenprüfung 1.11", file=out)
                 for key, title in [("errors","Abrufprobleme"), ("gaps","PDF-Lücken ab 2026")]:
                     print(f'**{title} · {len(report[key])} Kommunen**', file=out)
                     for city, reasons in sorted(report[key].items()):

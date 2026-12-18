@@ -44,7 +44,7 @@ def snapshot(src,ft,out,index,info,public,sources):
         audit(db)
         result=export(db,report['run'])
         require(result==raw,'SQLite-Export')
-        print('SQLite 1.10 geprüft',len(index['files']),'Ratsquellen')
+        print('SQLite 1.11 geprüft',len(index['files']),'Ratsquellen')
         return result
     finally:
         db.close()

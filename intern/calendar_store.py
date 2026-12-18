@@ -1,4 +1,5 @@
 """Encrypted history for incremental agenda updates. Never place the cleartext in Pages."""
+from protected_db import MAGIC,read_schedule,schedule,replace
 import base64, json, os, gzip, sys
 from pathlib import Path
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
@@ -7,15 +8,14 @@ root=Path(__file__).parent
 path=root/'calendar.enc'
 context=b'RatsRadar-calendar-v1'
 def save(rows,cipher):
-    nonce=os.urandom(12)
-    raw=gzip.compress(json.dumps(rows,ensure_ascii=False).encode())
-    path.write_bytes(base64.b64encode(nonce+cipher.encrypt(nonce,raw,context)))
+    replace(path,base64.b64encode(schedule(rows,cipher,context)))
 def cipher():
     return AESGCM(sha256(context+base64.b64decode(os.environ.pop('RATSRADAR_KEY').strip(),validate=True)).digest())
 if __name__=='__main__':
     aes=cipher()
     blob=base64.b64decode(path.read_bytes())
-    rows=json.loads(gzip.decompress(aes.decrypt(blob[:12],blob[12:],context)))
+    rows=read_schedule(blob,aes,context)
+    if not blob.startswith(MAGIC):save(rows,aes)
     if '--refresh' in sys.argv:
         from calendar_sync import run
         new=run(rows)
