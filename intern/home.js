@@ -89,12 +89,15 @@ function startHome({ft,data,topics,rules,budgets,labels,cities,all,go,select,tod
  </svg></header>
  <div class="homeTools"><label>Meine Kommune<select id="homeCity"></select></label>
  <button id="homePrefs" aria-expanded="false" aria-controls="homeChoices">Meine Themen</button>
+ <button id="homeCommittees" hidden aria-expanded="false" aria-controls="homeBodies">Meine Ausschüsse</button>
  <button id="homeJump">Merkliste</button></div>
  <div id="homeChoices" hidden><p>Wähle die Themen für deine Übersicht. Die Zuordnung folgt dem Themenradar.</p><div></div><button id="homeDone">Fertig</button></div>
+ <div id="homeBodies" hidden><p>Wähle Ausschüsse und weitere Gremien aus dem Sitzungskalender. Der Gemeinderat bleibt dabei. Ohne Auswahl werden alle Gremien berücksichtigt.</p><div></div>
+ <button id="bodiesDone">Fertig</button> <button id="bodiesClear">Auswahl löschen</button></div>
  <div id="homeGrid"></div>
  <article id="homeSaved" tabindex="-1"></article>
  <details class="homePrivacy"><summary>Persönliche Einstellungen und Datenschutz</summary>
- <p id="homeStorage">Kommune, Themen, Merkliste und Vergleichsstand bleiben in diesem Browserprofil. Auf gemeinsam genutzten Geräten können andere mit Zugang zum RatsRadar sie sehen. Es gibt keine Synchronisierung.</p>
+ <p id="homeStorage">Kommune, Themen, Ausschüsse, Merkliste und Vergleichsstand bleiben in diesem Browserprofil. Auf gemeinsam genutzten Geräten können andere mit Zugang zum RatsRadar sie sehen. Es gibt keine Synchronisierung.</p>
  <button id="homeClear">Persönliche Einstellungen löschen</button></details>`
  const picker=el('homeCity')
  for(const city of cities)picker.add(new Option(city,city))
@@ -176,9 +179,62 @@ function startHome({ft,data,topics,rules,budgets,labels,cities,all,go,select,tod
  state.refreshSaved=()=>{if(!root.hidden)saved()}
  document.addEventListener('rr-current-loaded',state.refreshSaved)
  document.addEventListener('rr-archive-loaded',state.refreshSaved)
+ const committees=el('homeCommittees'), options=el('homeBodies')
+ const selectedByTown=new Map()
+ const council=name=>/^Gemeinderat\b/i.test(name)
+ const bodyName=name=>name.replace(/^Technischen Ausschusses/,'Technischer Ausschuss').replace(/^Gemeinsamen Ausschusses/,'Gemeinsamer Ausschuss').replace(/^Ausschusses /,'Ausschuss ')
+ function toggleBodies(open){
+  options.hidden=!open
+  committees.setAttribute('aria-expanded',String(open))
+  if(open)prefs(false)
+ }
+ committees.onclick=()=>toggleBodies(options.hidden)
+ el('bodiesDone').onclick=()=>{toggleBodies(false);committees.focus()}
+ function setupBodies(){
+  toggleBodies(false)
+  const names=[...new Set(all.filter(m=>m.c===town&&m.body&&!council(m.body)).map(m=>m.body))].sort((a,b)=>a.localeCompare(b,'de'))
+  committees.hidden=!names.length
+  if(!selectedByTown.has(town))selectedByTown.set(town,new Set(state.read('bodies-'+town,[])))
+  const selected=selectedByTown.get(town)
+  const list=options.querySelector('div')
+  list.replaceChildren()
+  for(const name of names){
+   const label=document.createElement('label'),input=document.createElement('input')
+   input.type='checkbox';input.checked=selected.has(name)
+   input.onchange=()=>{
+    if(input.checked)selected.add(name);else selected.delete(name)
+    state.write('bodies-'+town,[...selected]);render()
+   }
+   label.append(input,' '+bodyName(name));list.append(label)
+  }
+  el('bodiesClear').onclick=()=>{
+   selected.clear();state.write('bodies-'+town,[])
+   list.querySelectorAll('input').forEach(box=>box.checked=false);render()
+  }
+ }
+ function showBodies(names,meetings){
+  if(!names.length)return
+  const box=panel('Meine Ausschüsse',true)
+  for(const name of names){
+   const rows=meetings.filter(m=>m.body===name)
+   const upcoming=rows.find(m=>m.day>=today)
+   const meeting=upcoming||rows.at(-1)
+   const row=document.createElement('div'),info=document.createElement('div')
+   row.className='homeEntry'
+   const title=document.createElement('strong')
+   title.textContent=bodyName(name);info.append(title)
+   note(info,(upcoming?'Nächster Termin':'Kein kommender Termin erfasst · Letzte Sitzung')+' · '+fmt(meeting.day)+(meeting.time?' · '+meeting.time+' Uhr':''))
+   row.append(info)
+   button(row,'Sitzung öffnen →',()=>go(meeting))
+   box.append(row)
+  }
+ }
  function render(){
   panels.replaceChildren()
-  const next=all.find(m=>m.c===town&&m.day>=today)
+  const meetings=all.filter(m=>m.c===town)
+  const chosen=[...selectedByTown.get(town)].filter(n=>meetings.some(m=>m.body===n)).sort((a,b)=>a.localeCompare(b,'de'))
+  committees.textContent='Meine Ausschüsse'+(chosen.length?' · '+chosen.length:'')
+  const next=meetings.find(m=>m.day>=today&&(!chosen.length||council(m.body)||chosen.includes(m.body)))
   const session=panel('Meine nächste Sitzung')
   if(next){
    const parts=next.day.split('-')
@@ -191,7 +247,7 @@ function startHome({ft,data,topics,rules,budgets,labels,cities,all,go,select,tod
     }
     session.append(ul)
    }else note(session,'Noch keine öffentlichen Tagesordnungspunkte erfasst.')
-  }else note(session,'Keine kommende Sitzung erfasst. Bitte prüfe den kommunalen Kalender.')
+  }else note(session,'Keine kommende Sitzung für diese Auswahl erfasst. Bitte prüfe den kommunalen Kalender.')
   button(session,next?'Sitzung öffnen →':'Sitzungsradar öffnen →',()=>{
    if(next)go(next);else startCalendar.place(town)
   })
@@ -207,6 +263,7 @@ function startHome({ft,data,topics,rules,budgets,labels,cities,all,go,select,tod
    note(budget,plan.status||'Planwerte, keine Ist-Ausgaben.')
   }else note(budget,latest===2026?'Nur einzelne Ansätze erfasst.':latest?'Keine Planwerte für 2026 erfasst. Letzte verfügbare Werte von '+latest+'.':'Für diese Kommune sind keine vergleichbaren Planwerte erfasst.')
   button(budget,latest?'Kommunalprofil '+latest+' öffnen →':'Datenabdeckung ansehen →',()=>startBudget.place(town))
+  showBodies(chosen,meetings)
   const local=records.filter(r=>r[0]===town)
   const localItems=local.map(rrRow)
   const votes=recentEvents.filter(e=>e.city===town).map(entry)
@@ -238,6 +295,7 @@ function startHome({ft,data,topics,rules,budgets,labels,cities,all,go,select,tod
   saved()
  }
  function prefs(open){
+  if(open)toggleBodies(false)
   el('homeChoices').hidden=!open
   el('homePrefs').setAttribute('aria-expanded',String(open))
   el('homePrefs').textContent='Meine Themen · '+state.topics.size
@@ -256,20 +314,20 @@ function startHome({ft,data,topics,rules,budgets,labels,cities,all,go,select,tod
  el('homeDone').onclick=()=>{prefs(false);el('homePrefs').focus()}
  el('homeJump').onclick=()=>el('homeSaved').focus()
  el('homeClear').onclick=()=>{
-  if(!confirm('Kommune, Themen, Merkliste und Vergleichsstände in diesem Browser löschen?'))return
+  if(!confirm('Kommune, Themen, Ausschüsse, Merkliste und Vergleichsstände in diesem Browser löschen?'))return
   try{
    for(const k of Object.keys(localStorage))if(k.startsWith('rr20-')||k==='rr-town')localStorage.removeItem(k)
   }catch{}
   location.reload()
  }
- picker.onchange=()=>{town=picker.value;select.value=town;select.onchange();render()}
- select.addEventListener('change',()=>{town=picker.value=select.value})
+ picker.onchange=()=>{town=picker.value;select.value=town;select.onchange();setupBodies();render()}
+ select.addEventListener('change',()=>{town=picker.value=select.value;setupBodies()})
  el('tabs').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return
   root.hidden=b!==tab;tab.setAttribute('aria-pressed',String(b===tab))
   if(root.hidden)return
   for(const id of ['trends','searchPage','fr','extraPage','hh100','md97','ask11','session12','cases16'])el(id).hidden=true
   for(const t of el('tabs').children)t.setAttribute('aria-pressed',String(t===tab))
-  render()
+  setupBodies();render()
  })
 }
