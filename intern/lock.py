@@ -21,7 +21,7 @@ src,out=map(Path,sys.argv[1:])
 nonce=secrets.token_bytes(12)
 payload=base64.b64encode(nonce+AESGCM(key).encrypt(nonce,src.read_bytes(),None)).decode()
 shell="""<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <title>RatsRadar · Interner Test</title><style>body{background:#f4f7f4;color:#123e39;font:17px/1.5 system-ui;margin:12vh auto;padding:16px;max-width:500px}article{padding:30px;background:white;border-radius:20px}input,button{box-sizing:border-box;width:100%;padding:14px;border:1px solid #aacdc3;border-radius:8px;font:inherit;margin-top:12px}button{background:#104c49;color:white;cursor:pointer}</style>
 <article><b>◉ RatsRadar · VERSIONHERE</b><h1>Interner Test</h1><p>Landkreis Esslingen · Anträge, Beratungsergebnisse und Haushalt</p><label>Testkennwort<input type=password id=k autocomplete=current-password autocapitalize=none spellcheck=false></label><button id=openRR>Entsperren</button><p role=status id=hint>Die Suche läuft lokal. Schließen Sie nach dem Test den Tab.</p></article>
 <script type="application/octet-stream" id=box>DATAHERE</script>
@@ -38,7 +38,7 @@ openRR.onclick=async()=>{
  html=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12)))
  }catch{hint.textContent='Entsperren fehlgeschlagen. Kennwort prüfen und die Datei in einem aktuellen Browser öffnen.';return}
  finally{input.value=''}
- document.open();document.write(html);document.close()
+ document.open();document.write(html);document.close();rrStart()
 }
 </script></html>"""
 assert AESGCM(key).decrypt(nonce,base64.b64decode(payload)[12:],None)==src.read_bytes()
@@ -48,6 +48,15 @@ label=' · '+version[1].decode('ascii') if version else ''
 shell=shell.replace(' · VERSIONHERE',label)
 css=Path(__file__).with_name('ratsradar.css').read_text(encoding='utf-8')
 shell=shell.replace('</style>',css+'</style>',1)
+pwa=Path(__file__).with_name('pwa')
+head='<meta name="theme-color" content="#104c49"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./rr180.png">'
+release=hashlib.sha256(nonce).hexdigest()[:20]
+start=(pwa/'start.js').read_text().replace('RR_RELEASE_ID',release)
+shell=shell.replace('<title>',head+'<title>',1).replace('document.write(html)', 'document.write(html.replace("<title>",'+repr(head+'<title>')+'))')
+shell=shell.replace('const bytes=',start+'\nconst bytes=',1)+'<!--rr-locked-->'
+for name in ('manifest.webmanifest','rr180.png','rr192.png','rr512.png','rr-sw.js'):
+ (out.parent/name).write_bytes((pwa/name).read_bytes())
+(out.parent/'rr-version.json').write_text('{"release":"'+release+'"}')
 result=shell.replace('SALTHERE',base64.b64encode(salt).decode()).replace('DATAHERE',payload).encode()
 assert secret not in result and password not in result
 out.write_bytes(result)
