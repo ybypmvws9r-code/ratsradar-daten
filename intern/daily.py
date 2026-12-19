@@ -29,7 +29,11 @@ def previous():
         return INITIAL
 
 def needed(event, last, now):
-    if event != "schedule" or not last or last.get("retry"):
+    if event not in ("schedule", "catchup"):
+        return True
+    if event == "catchup" and (not last or last is INITIAL):
+        raise ValueError("Veröffentlichung nicht verifizierbar")
+    if not last or last.get("retry"):
         return True
     when = dt.datetime.fromisoformat(last["completed"]).astimezone(BERLIN)
     return when.date() != now.astimezone(BERLIN).date() or when > now
@@ -43,7 +47,8 @@ def gate():
             last = None
     if not last:
         print("::warning::Letzter Abruf unbekannt. Automatische Aktualisierung vorsorglich zulassen.")
-    run = needed(os.environ["GITHUB_EVENT_NAME"], last, dt.datetime.now(BERLIN))
+    event = "catchup" if os.getenv("RR_CATCHUP") == "true" else os.environ["GITHUB_EVENT_NAME"]
+    run = needed(event, last, dt.datetime.now(BERLIN))
     message = "Aktualisierung zugelassen" if run else "Heute bereits aktualisiert – kein erneuter PDF-Lauf"
     print(message, last)
     with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:

@@ -1,5 +1,5 @@
 name: RatsRadar
-run-name: ${{ github.event.schedule == '17 4 * * *' && 'RatsRadar · Morgenlauf 04:17' || github.event.schedule == '37 7 * * *' && 'RatsRadar · Ersatzlauf 07:37' || github.event_name == 'push' && 'RatsRadar · Oberfläche' || 'RatsRadar · Manuell' }}
+run-name: ${{ github.event.schedule == '17 4 * * *' && 'RatsRadar · Morgenlauf 04:17' || github.event.schedule == '37 7 * * *' && 'RatsRadar · Ersatzlauf 07:37' || github.event_name == 'push' && 'RatsRadar · Oberfläche' || inputs.catchup && 'RatsRadar · Nachholkontrolle' || inputs.refresh && 'RatsRadar · Datenabruf' || 'RatsRadar · Manuell' }}
 on:
   push:
     branches: [main]
@@ -17,6 +17,10 @@ on:
         default: false
       check_key:
         description: Zugang testen (ohne Veröffentlichung)
+        type: boolean
+        default: false
+      catchup:
+        description: Nur fehlenden Tageslauf nachholen (mit refresh)
         type: boolean
         default: false
       refresh:
@@ -85,6 +89,8 @@ jobs:
           persist-credentials: false
       - name: Heutige Veröffentlichung prüfen
         id: check
+        env:
+          RR_CATCHUP: ${{ inputs.catchup && inputs.refresh }}
         run: python3 intern/daily.py
   build:
     needs: daily
