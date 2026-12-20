@@ -470,6 +470,8 @@ body :is(#cases16,#ask11,#searchPage) .neighbor>label>input[type=checkbox]{flex:
 #home20 #homeMotions{overflow-wrap:anywhere;scroll-margin-top:16px}
 #homeMotions label{display:block;margin:12px 0;font:600 14px/1.5 var(--rr-font)}
 #homeMotions :is(input,textarea,select){display:block;box-sizing:border-box;margin-top:5px;width:100%;max-width:100%;min-width:0;padding:10px;border:1px solid #a8c9bf;border-radius:8px;color:#103f3b;background-color:white;font:400 16px/1.45 var(--rr-font)}
+#homeMotions input[type=date]{-webkit-appearance:none;appearance:none;inline-size:100%;min-inline-size:0;max-inline-size:100%;height:calc(1.45em + 22px);text-align:left;margin-inline:0}
+#homeMotions input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
 #homeMotions textarea{resize:vertical}
 #homeMotions button{margin:4px 6px 4px 0}
 #homeMotions :is(details,.rrDraft){background:var(--rr-pale);border-radius:12px;padding:12px 16px;margin-block:12px}
@@ -519,11 +521,12 @@ main:has(#session12:not([hidden]))>#rrInfo{margin-top:8px}
 .rrApp details{padding:0;margin:0;border:none;background:none}
 .rrApp details[open]{width:100%;padding:12px 16px;background:var(--rr-pale);border-radius:12px}
 .rrApp summary{cursor:pointer;color:var(--rr-teal);font:600 14px/1.5 var(--rr-font)}
-body .rrApp button,body button.rrMenu{background:var(--rr-pale);color:var(--rr-teal);border:none;border-radius:10px;font:600 15px var(--rr-font);padding:10px 14px;min-height:44px;width:auto;cursor:pointer}
-body button.rrMenu,.rrApp [hidden]{display:none}
+body .rrApp button{background:var(--rr-pale);color:var(--rr-teal);border:none;border-radius:10px;font:600 15px var(--rr-font);padding:10px 14px;min-height:44px;width:auto;cursor:pointer}
+body label.rrMenu,.rrApp [hidden]{display:none}
 @media(max-width:600px){
- body button.rrMenu{display:block;width:100%;text-align:left;margin-bottom:8px}
- body #tabs.rrClosed{display:none}
+ body label.rrMenu{display:block;width:100%;text-align:left;margin-bottom:8px}
+ body label.rrMenu select{display:block;width:100%;margin-top:5px}
+ body .rrMenu + #tabs{display:none}
  body:has(#openRR){margin:0 auto;padding:16px}
  body:has(#openRR) article{padding:18px}
 }

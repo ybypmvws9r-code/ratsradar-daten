@@ -45,26 +45,28 @@ function rrStart() {
   document.addEventListener('visibilitychange', () => {if (!document.hidden) check()})
   check()
   if (tabs) {
-    const menu = document.createElement('button')
-    menu.className = 'rrMenu'
-    menu.setAttribute('aria-controls','tabs')
-    tabs.before(menu)
-    function toggle(open) {
-      tabs.classList.toggle('rrClosed', !open)
-      menu.setAttribute('aria-expanded', String(open))
-      menu.textContent = (open ? '▾ Module schließen' : '▸ Module · ' + (tabs.querySelector('[aria-pressed=true]')?.textContent || 'Mein RatsRadar'))
+    const label = document.createElement('label')
+    label.className = 'rrMenu'
+    label.textContent = 'Module'
+    const menu = document.createElement('select')
+    label.append(menu)
+    tabs.before(label)
+    const buttons = () => [...tabs.querySelectorAll('button')]
+    function syncMenu() {
+      const items = buttons()
+      menu.replaceChildren(...items.map((tab, i) => {
+        const option = new Option(tab.textContent.trim(), String(i))
+        option.disabled = tab.disabled
+        return option
+      }))
+      menu.selectedIndex = items.findIndex(tab => tab.getAttribute('aria-pressed') === 'true')
     }
-    menu.onclick = () => toggle(tabs.classList.contains('rrClosed'))
-    tabs.addEventListener('click', e => {
-      if (e.target.closest('button') && matchMedia('(max-width:600px)').matches) {
-        toggle(false)
-        if (!e.detail) menu.focus()
-      }
+    menu.onchange = () => buttons()[menu.selectedIndex]?.click()
+    new MutationObserver(syncMenu).observe(tabs, {
+      subtree:true, childList:true, characterData:true, attributes:true,
+      attributeFilter:['aria-pressed','disabled']
     })
-    new MutationObserver(() => {
-      if (tabs.classList.contains('rrClosed')) toggle(false)
-    }).observe(tabs,{subtree:true,attributes:true,attributeFilter:['aria-pressed']})
-    toggle(false)
+    syncMenu()
   }
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./rr-sw.js').then(() => navigator.serviceWorker.ready)
