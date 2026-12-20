@@ -47,8 +47,17 @@ def event(city,m,shared=False):
     checked=dt.date.fromisoformat(m.get('checked') or m['day'])
     when=m.get('time') or ''
     summary=body+' · '+city
+    finish=None
+    description='Sitzung und Unterlagen · '+source
     if re.fullmatch(r'([01]\d|2[0-3]):[0-5]\d',when):
-        start='DTSTART:'+stamp(dt.datetime.combine(day,dt.time.fromisoformat(when),BERLIN))
+        begin=dt.datetime.combine(day,dt.time.fromisoformat(when),BERLIN)
+        start='DTSTART:'+stamp(begin)
+        end=m.get('endTime') or ''
+        if re.fullmatch(r'([01]\d|2[0-3]):[0-5]\d',end) and end>when:
+            finish=dt.datetime.combine(day,dt.time.fromisoformat(end),BERLIN)
+        else:
+            finish=begin.astimezone(dt.timezone.utc)+dt.timedelta(hours=2)
+            description='Endzeit geschätzt (2 Stunden). Keine bestätigte Endzeit verfügbar. '+description
     else:
         start='DTSTART;VALUE=DATE:'+day.strftime('%Y%m%d')
         summary+=' · Uhrzeit offen'
@@ -58,10 +67,11 @@ def event(city,m,shared=False):
     fallback=m.get('overview') or not ({'sitzungId','SILFDNR','__'} & set(parse_qs(u.query)) or '/meeting/' in u.path)
     uid=ident(city,source,body if fallback else '',m['day'] if fallback else '')
     lines=['BEGIN:VEVENT','UID:'+uid+'@ratsradar.gruene-es.de',
-           'DTSTAMP:'+checked.strftime('%Y%m%dT000000Z'),'SEQUENCE:'+str(checked.toordinal()),
+           'DTSTAMP:'+checked.strftime('%Y%m%dT000000Z'),'SEQUENCE:'+str(checked.toordinal()*2+int(bool(m.get("endTime")))),
            start,'SUMMARY:'+escape(summary)]
+    if finish:lines.append('DTEND:'+stamp(finish))
     if place:lines.append('LOCATION:'+escape(place))
-    return lines+['URL:'+source,'DESCRIPTION:'+escape('Sitzung und Unterlagen · '+source),'END:VEVENT']
+    return lines+['URL:'+source,'DESCRIPTION:'+escape(description),'END:VEVENT']
 
 def serialize(lines):
     return '\r\n'.join(fold(line) for line in lines)+'\r\n'

@@ -27,11 +27,23 @@ def public_protocol(base,h):
     for a in h.xpath('//a[@href]'):
         if re.search(r'(beschlussprotokoll|niederschrift|protokoll)\s+öffentlich\b',text(a),re.I) and not re.search('nicht|gesamt',text(a),re.I):
             return local(base,a.get('href'))
+def timespan(r,start,end):
+    def clock(value):
+        m=re.fullmatch(r'([01]?\d|2[0-3]):([0-5]\d)(?::[0-5]\d)?',value or '')
+        return m[1].zfill(2)+':'+m[2] if m else ''
+    begin=clock(start)
+    if not begin:return r
+    r['time']=begin
+    r.pop('endTime',None)
+    stop=clock(end)
+    if stop>begin:r['endTime']=stop
+    return r
+
 def ris(base):
     for a in html.fromstring(fetch(base)).xpath('//a[contains(@href,"sitzungId=")]'):
-        m=re.search(r'(\d{1,2}:\d{2})(?:\s*[-–—]\s*\d{1,2}:\d{2})? Sitzung (.+?) am (\d\d\.\d\d\.\d{4})\s*(.*)',text(a.getparent().getparent()))
-        if m and accepted(m[2]) and window(date(m[3])) and not re.search('abgesagt|entfällt',text(a),re.I):
-            yield dict(meeting(date(m[3]),m[1],m[4].replace('Schriftstücke vorhanden','').strip(),local(base,a.get('href'))),body=m[2])
+        m=re.search(r'(\d{1,2}:\d{2})(?:\s*[-–—]\s*(\d{1,2}:\d{2}))? Sitzung (.+?) am (\d\d\.\d\d\.\d{4})\s*(.*)',text(a.getparent().getparent()))
+        if m and accepted(m[3]) and window(date(m[4])) and not re.search('abgesagt|entfällt',text(a),re.I):
+            yield timespan(dict(meeting(date(m[4]),m[1],m[5].replace('Schriftstücke vorhanden','').strip(),local(base,a.get('href'))),body=m[3]),m[1],m[2])
 def ris_result(r,h,a,nr):
     # Only use the vote panel referenced by this exact public agenda item.
     blocks=a.xpath('ancestor::div[@class="top-item"][1]')
@@ -58,6 +70,8 @@ def ris_result(r,h,a,nr):
     r.setdefault('facts',{})[nr]={'vote':vote}
 
 def ris_detail(r,h):
+    span=re.search(r'Öffentlicher Teil:\s*(?:ab\s*)?(\d{1,2}:\d\d)(?:\s*[-–—]\s*(\d{1,2}:\d\d))?',text(h),re.I)
+    if span:timespan(r,span[1],span[2])
     items=[]
     public=[w for w in h.xpath('//div[contains(@class,"rp-top-list-wrapper")]')
             if w.xpath('./h3') and text(w.xpath('./h3')[0]).lower().rstrip(':') in
@@ -75,7 +89,11 @@ def ess(base):
         if not accepted(f.get('SUMMARY','')) or f.get('STATUS')=='CANCELLED':continue
         d=dt.datetime.strptime(f['DTSTART'],'%Y%m%dT%H%M%S')
         if window(d.date().isoformat()) and 'https://' in f.get('DESCRIPTION',''):
-            yield dict(meeting(d.date().isoformat(),d.strftime('%H:%M'),f.get('LOCATION',''),local(base,re.search('https://\\S+',f['DESCRIPTION'])[0])),body=f['SUMMARY'])
+            r=dict(meeting(d.date().isoformat(),d.strftime('%H:%M'),f.get('LOCATION',''),local(base,re.search('https://\\S+',f['DESCRIPTION'])[0])),body=f['SUMMARY'])
+            stop=f.get('DTEND','')
+            if stop.startswith(f['DTSTART'][:9]) and re.fullmatch(r'\d{8}T\d{6}',stop):
+                timespan(r,r['time'],stop[9:11]+':'+stop[11:13])
+            yield r
 def ess_detail(r,h,public_docs=None):
     public=False
     items=[]
@@ -116,6 +134,7 @@ def grem_detail(r):
     api='/api.php?json=true&platform=web&id=meetings&action=get&meeting_id='+str(int(l.split('/')[-1]))+'&with_agenda_item_documents=true'
     j=json.loads(fetch(url.urljoin(l,api)))
     if j.get('datum')!=r['day'] or not accepted(j.get('titel','')):raise ValueError()
+    timespan(r,j.get('beginn_oef') or r['time'],j.get('ende_oef') or j.get('beginn_noef') or j.get('ende'))
     r['place']=(j.get('room') or {}).get('Bezeichnung','')
     from flow_store import compact
     info=compact(j)[1]
@@ -151,7 +170,7 @@ def merge(old,r):
                 prev=previous.get(item[1])
                 item.extend([None]*(5-len(item)))
                 item[4]=today if not prev else prev[4] if len(prev)>4 else None
-        if r['day']!=old['day'] or r['time']!=old['time'] or r['place']!=old['place']:r['changed']=today
+        if r['day']!=old['day'] or r['time']!=old['time'] or r.get('endTime')!=old.get('endTime') or r['place']!=old['place']:r['changed']=today
         elif old.get('changed'):r['changed']=old['changed']
     return r
 def collect(pair):
@@ -251,6 +270,8 @@ def le_month(base,h):
         key=day+'-'+url.quote(body)+'-'+time
         link=local(base,href) if detail else url.urljoin(base,'si018')+'#'+key
         r=dict(meeting(day,time,text(cells[-1]),link),body=body,overview=not detail)
+        span=re.match(r'(\d{1,2}:\d\d)\s*[-–—]\s*(\d{1,2}:\d\d)',text(cells[1]))
+        if span:timespan(r,*span.groups())
         if ' - ' in title:r['note']=title.split(' - ',1)[1].replace('HH-Beratung','Haushaltsberatung')
         yield r
 

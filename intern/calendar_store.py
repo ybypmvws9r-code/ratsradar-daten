@@ -29,12 +29,32 @@ def bootstrap_region(rows,password):
     print('Regionalindex übernommen',len(region['index']['articles']),len(region['index']['pdfs']))
     return True
 
+def fill_missing_times(rows):
+    # The pre-duration snapshot has no endTime fields. Retain the reviewed
+    # calendar and only enrich exact matches, without importing new sessions.
+    local=[(city,m) for city,entry in rows.items() if city!='_extra'
+           for m in entry.get('sessions',[])]
+    if not local or any(m.get('endTime') for _,m in local):return False
+    from calendar_sync import run
+    fresh=run({})
+    matches={(city,m['url'],m['day']):m for city,entry in fresh.items()
+             for m in entry.get('sessions',[]) if m.get('endTime') and not m.get('stale')}
+    count=0
+    for city,m in local:
+        source=matches.get((city,m['url'],m['day']))
+        if source and source['body']==m['body'] and source['time']==m['time']:
+            m['endTime']=source['endTime']
+            count+=1
+    print('Bestätigte Endzeiten ergänzt',count)
+    return bool(count)
+
 if __name__=='__main__':
     aes=cipher()
     blob=base64.b64decode(path.read_bytes())
     rows=read_schedule(blob,aes,context)
     if bootstrap_region(rows,os.environ.pop('RATSRADAR_PASSWORD','').strip().encode()) or not blob.startswith(MAGIC):
         save(rows,aes)
+    if '--refresh' not in sys.argv and fill_missing_times(rows):save(rows,aes)
     if '--refresh' in sys.argv:
         from calendar_sync import run
         new=run(rows)

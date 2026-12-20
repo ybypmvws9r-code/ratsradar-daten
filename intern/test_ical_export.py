@@ -12,7 +12,20 @@ class Calendar(unittest.TestCase):
         self.assertIn('DTSTART:20270118T180000Z',event(CITY,M))
         self.assertIn('DTSTART:20270718T170000Z',event(CITY,dict(M,day='2027-07-18')))
         self.assertIn('DTSTART;VALUE=DATE:20270118',event(CITY,dict(M,time='')))
-        self.assertNotIn('DTEND',serialize(event(CITY,M)))
+        self.assertNotIn('DTEND',serialize(event(CITY,dict(M,time=''))))
+        self.assertIn('DTEND:20270118T200000Z',event(CITY,M))
+        self.assertIn('geschätzt',serialize(event(CITY,M)))
+        known=dict(M,day='2026-09-28',endTime='20:33')
+        self.assertIn('DTEND:20260928T183300Z',event(CITY,known,True))
+        self.assertNotIn('geschätzt',serialize(event(CITY,known)))
+
+    def test_public_time(self):
+        from calendar_sync import ris_detail,html
+        row=dict(M,endTime='21:00')
+        ris_detail(row,html.fromstring('<p>Öffentlicher Teil: 19:00 - 20:33</p>'))
+        self.assertEqual(row['endTime'],'20:33')
+        ris_detail(row,html.fromstring('<p>Öffentlicher Teil: ab 19:00</p>'))
+        self.assertNotIn('endTime',row)
 
     def test_change(self):
         self.assertEqual(event(CITY,M)[1],event(CITY,dict(M,time='17:00',day='2027-01-20'))[1])
