@@ -3,7 +3,7 @@ run-name: ${{ github.event.schedule == '17 4 * * *' && 'RatsRadar · Morgenlauf 
 on:
   push:
     branches: [main]
-    paths: ['intern/kreis.enc', 'intern/county_index.py', 'intern/kommone.py', 'intern/pwa/**', 'intern/annual_sources.py', 'intern/annual_sync.py', 'intern/test_annual_sync.py', 'intern/annual.js', 'intern/annual.py', 'intern/test_annual.py', 'intern/plan_decisions.json', 'intern/plan_checks.json', 'intern/quality22.py', 'intern/test_quality22.py', 'intern/public/ratsradar/rr/app.js', 'intern/home.js', 'intern/motions.js', 'intern/border.py', 'intern/border.json', 'intern/border.js', 'intern/pdf_sql.py', 'intern/protected_db.py', 'intern/module_store.py', 'repo/source/councils.sqlite', 'intern/monitor.js', 'intern/projects.js', 'intern/vorgang.js', 'intern/public/ratsradar/rr/search.js', 'intern/supplement.py', 'intern/coverage.js', 'intern/daily.py', 'intern/calendar.js', 'intern/calendar_store.py', 'intern/calendar_sync.py', 'intern/calendars.json', 'intern/lock.py', 'intern/budget.js', 'intern/debt.js', 'intern/debt.json', 'intern/mandate.js', 'intern/ask.js', 'intern/decisions.py', 'intern/expand.py', 'intern/offline.py', 'intern/sources.js', 'intern/ratsradar.css']
+    paths: ['intern/kreis.enc', 'intern/county_index.py', 'intern/kommone.py', 'intern/pwa/**', 'intern/annual_sources.py', 'intern/annual_sync.py', 'intern/test_annual_sync.py', 'intern/annual.js', 'intern/annual.py', 'intern/test_annual.py', 'intern/plan_decisions.json', 'intern/plan_checks.json', 'intern/quality22.py', 'intern/test_quality22.py', 'intern/public/ratsradar/rr/app.js', 'intern/home.js', 'intern/motions.js', 'intern/border.py', 'intern/border.json', 'intern/border.js', 'intern/pdf_sql.py', 'intern/protected_db.py', 'intern/module_store.py', 'repo/source/councils.sqlite', 'intern/monitor.js', 'intern/projects.js', 'intern/vorgang.js', 'intern/public/ratsradar/rr/search.js', 'intern/supplement.py', 'intern/coverage.js', 'intern/daily.py', 'intern/calendar.js', 'intern/calendar_store.py', 'intern/calendar_sync.py', 'intern/calendars.json', 'intern/lock.py', 'intern/budget.js', 'intern/debt.js', 'intern/debt.json', 'intern/mandate.js', 'intern/ask.js', 'intern/research.js', 'intern/region_sources.py', 'intern/decisions.py', 'intern/expand.py', 'intern/offline.py', 'intern/sources.js', 'intern/ratsradar.css']
   schedule:
     - cron: '17 4 * * *'
       timezone: Europe/Berlin
@@ -146,6 +146,7 @@ jobs:
           python -m pip install cryptography lxml playwright
           python ../intern/test_county.py
           python ../intern/test111.py
+          python ../intern/test_region33.py
           python ../intern/test_quality22.py
           python ../intern/test_annual.py
           python ../intern/test_annual_sync.py
@@ -160,8 +161,10 @@ jobs:
         if: vars.RATSRADAR_INTERN == '1'
         env:
           RATSRADAR_KEY: ${{ secrets.RATSRADAR_KEY }}
+          RATSRADAR_PASSWORD: ${{ secrets.RATSRADAR_PASSWORD }}
         run: |
           python ../intern/calendar_store.py
+          unset RATSRADAR_PASSWORD
           python ../intern/flow_store.py
       - uses: actions/cache/restore@v6
         with:
@@ -191,11 +194,12 @@ jobs:
       - id: meetings
         name: Öffentliche Termine und Tagesordnungen abgleichen
         if: vars.RATSRADAR_INTERN == '1' && (github.event_name == 'schedule' || inputs.refresh)
-        timeout-minutes: 10
+        timeout-minutes: 26
         continue-on-error: true
         env:
           RATSRADAR_KEY: ${{ secrets.RATSRADAR_KEY }}
         run: |
+          command -v pdftotext || (sudo apt-get update -qq && sudo apt-get install -y poppler-utils)
           python ../intern/calendar_store.py --refresh
           git add ../intern/calendar.enc ../intern/flows.enc
           if ! git diff --cached --quiet; then

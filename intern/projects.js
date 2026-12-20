@@ -390,5 +390,10 @@ function rrOwnProjects(picker,context){
   if(migrated)save(projects)
   draw()
  }catch{original=undefined;projects=[];status.textContent='Lokale Projekte konnten nicht geladen werden.'}
+ rrOwnProjects.fromResearch=(title,town)=>{
+  document.getElementById('homeTab').click()
+  edit({title:title.slice(0,120),city:town||picker.value})
+  root.scrollIntoView({block:'start'})
+ }
  rrOwnProjects.ready=()=>{watch.update(projects);for(const d of list.querySelectorAll(':scope>details[open]'))d.ontoggle()}
 }

@@ -549,3 +549,37 @@ body #tabs[hidden],#rrNavigation [hidden]{display:none!important}
  #rrNavigation .rrSub{padding:0;border:none}
  body #rrNavigation .rrSub button{padding-inline:4px!important;font-size:14px!important}
 }
+
+#rrResearch[hidden],#rrResearch [hidden],#searchPage.rsOff,#ask11 header[hidden],#findTerm[hidden]{display:none!important}
+#rrResearch .rrScope{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+#rrResearch select{width:100%}
+#rrResearch label select{display:block;margin-top:5px}
+#rrResearch button:not(header button){border:none;background:var(--rr-pale);color:var(--rr-teal);border-radius:var(--rr-radius);font:600 14px/1.4 var(--rr-font);padding:10px 12px;min-height:44px;text-align:left}
+#rrResearch .rsActions{display:flex;flex-wrap:wrap;gap:8px}
+#rsSummary:not(:empty){font-weight:650;margin:16px 0}
+#rsResults details{background:var(--rr-pale);padding:12px 16px;margin:8px 0;border-radius:12px}
+#rsResults summary{font:500 14px/1.5 var(--rr-font);cursor:pointer}
+#rsResults details>div{background:white;border-radius:10px;padding:12px;margin-top:8px}
+#rsResults small{display:block;margin-bottom:5px}
+#rsResults a{display:inline-block;margin:4px 10px 4px 0}
+#rsResults p{margin:8px 0;font-size:14px}
+@media(max-width:600px){
+ #rrResearch .rrScope{grid-template-columns:minmax(0,1fr)}
+}
+#rrResearch .searchBox{display:flex;gap:6px;flex-wrap:nowrap}
+#rrResearch #q{flex:1 1 0%;min-width:0;width:100%;box-sizing:border-box}
+#rrResearch .rrScope label{min-width:0}
+#rrResearch .rsTyped>.line{display:none}
+#rrResearch .rsActions{margin:12px 0 8px;align-items:start}
+.rsFold{margin:8px 0;background:var(--rr-pale);border-radius:12px;padding:0 16px}
+.rsFold>summary{cursor:pointer;padding:12px 0;font:500 14px/1.45 var(--rr-font)}
+.rsFold[open]{padding-bottom:12px}
+.rsActions .rsFold{flex:1;margin:0;min-width:95px}
+.rsActions .rsFold[open]{flex-basis:100%}
+#rrResearch #rsSummary{margin:0;font-weight:600}
+#searchPage #count{display:block;margin:12px 0;font-weight:650}
+#searchPage .rsFold details{margin-block:8px}
+@media(max-width:600px){
+ #rrResearch .searchBox{flex-direction:column}
+ #rrResearch #q{flex:auto;width:100%;max-width:none;min-height:44px}
+}

@@ -21,23 +21,53 @@ def row(c,d,t,ref,title,u):
     return [c,t,ref,title[:450],int(d[:4]),u,'','',d]
 def council(d,u,items,body='Gemeinderat'):
     return dict(meeting(d,'','',u,items),body=body,checked=today)
-def regional():
+def regional(previous=()):
+    known={r["url"]:r for r in previous}
+    seen=set()
+    historical=0
     base='https://region-stuttgart.ratsinfomanagement.net/termine'
     events=re.sub(r'\r?\n[ \t]','',fetch(base+'/ics/SD.NET_RIM.ics')).split('BEGIN:VEVENT')[1:]
-    any_failure=False
+    pending=[]
     for event in events:
         f={k.split(';')[0]:v for k,_,v in (s.partition(':') for s in event.splitlines())}
         if f.get('STATUS')=='CANCELLED' or re.search('nicht.?öffentlich|abgesagt|entfällt',f.get('SUMMARY',''),re.I):continue
         d=dt.datetime.strptime(f['DTSTART'].rstrip('Z'),'%Y%m%dT%H%M%S')
         if f['DTSTART'].endswith('Z'):d=d.replace(tzinfo=dt.timezone.utc).astimezone(ZoneInfo('Europe/Berlin'))
         m=re.search(r'https://[^\s\\]+',f.get('DESCRIPTION',''))
-        if not m or not recent(d.date().isoformat()):continue
+        if not m or d.year<2025:continue
+        link=local(base,m[0])
+        if link in seen:continue
+        seen.add(link)
         r=council(d.date().isoformat(),local(base,m[0]),None,f['SUMMARY'])
         r['time']=d.strftime('%H:%M')
-        if r['day']<today or any_failure:
-            yield r;continue
-        try:ess_detail(r,page(r['url']))
-        except Exception:r['stale']=True;any_failure=True
+        old=known.get(link,{})
+        past=r['day']<today
+        if past and not recent(r['day'],90) and 'publicDocs' in old and old.get('items') and not old.get('stale') and old['day']==r['day']:
+            yield old
+            continue
+        pending.append((r,old,past))
+    # Prefer upcoming sessions and recent history. Stop on access denial.
+    def priority(entry):
+        r,old,past=entry
+        day=int(r['day'].replace('-',''))
+        return (past, old.get('attempt','') if past else '', -day if past else day)
+    failures=0
+    for r,old,past in sorted(pending,key=priority):
+        link=r['url']
+        if failures<3 and (not past or historical<12):
+            try:
+                if past:historical+=1
+                r['attempt']=today
+                docs={}
+                ess_detail(r,page(link),docs)
+                if r.get('protocol'):docs[r['protocol']]='Öffentliches Protokoll'
+                r['publicDocs']=docs
+            except Exception as error:
+                r['stale']=True
+                failures+=3 if getattr(error,'code',None) in (403,429) or getattr(error,'returncode',None)==22 else 1
+        elif old.get('attempt'):r['attempt']=old['attempt']
+        if not r.get('items') and old.get('items') and old['day']==r['day']:
+            r.update(publicDocs=old.get('publicDocs',{}),items=old['items'],checked=old.get('checked'),stale=True,protocol=old.get('protocol'))
         yield r
 def documents(c,b):
     if c in ('Altenriet','Schlaitdorf'):
@@ -187,7 +217,7 @@ def refresh(calendar,previous):
         older=previous.get(name,{})
         try:
             rows=[];sessions=[]
-            if name==REGION:sessions=list(regional())
+            if name==REGION:sessions=list(regional(older.get('sessions',[])))
             elif name.startswith('Blatt '):rows=list(paper(name[6:]))
             elif name in ('Aichwald','Lenningen','Lichtenwald'):sessions=list(agendas(name,sources[name]))
             elif name=='Leinfelden-Echterdingen':
@@ -213,9 +243,22 @@ def refresh(calendar,previous):
             # Archive confirmed metadata without retaining withdrawn future events.
             past=[r for r in older.get('rows',[]) if r[8]<today and not recent(r[8],90 if name in EXTRA else 45)]
             saved=[r for r in older.get('sessions',[]) if r['day']<today and not recent(r['day'],90 if name in ('Aichwald','Lenningen','Lichtenwald','Dettingen u.T.','Hochdorf','Kohlberg') else 45)]
+            if name==REGION:
+                first=min(x['day'] for x in sessions)
+                saved=[x for x in saved if x['day']<first and x['url'] not in {s['url'] for s in sessions}]
             return dict(rows=past+list({(r[8],r[5]):r for r in rows}.values()),sessions=saved+sessions,checked=checked)
         except Exception as e:
             print('::warning::',name,'keine aktuellen Daten bestätigt',type(e).__name__,flush=True)
             return dict(older,error=today)
     names=EXTRA+[REGION]+['Blatt '+c for c in PAPERS]
-    with concurrent.futures.ThreadPoolExecutor(5) as pool:return dict(zip(names,pool.map(one,names)))
+    with concurrent.futures.ThreadPoolExecutor(5) as pool:
+        result=dict(zip(names,pool.map(one,names)))
+    entry=result[REGION]
+    old=previous.get(REGION,{}).get('index',{})
+    try:
+        from region_sources import update
+        entry['index']=update(old,entry.get('sessions',[]))
+    except Exception as error:
+        print('::warning::Regionalquellen nicht aktualisiert',type(error).__name__,flush=True)
+        entry['index']=dict(old,error=today)
+    return result

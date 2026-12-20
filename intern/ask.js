@@ -14,7 +14,7 @@ function startAsk({rows,date},data,authors,snapshot,county,ready,ft,councils,bud
    for(const t of el('tabs').children)t.setAttribute('aria-pressed',String(t===tab))
   }
  })
- root.innerHTML=`<header><div class="askHero"><div><small>LANDKREIS ESSLINGEN · 2.1</small>
+ root.innerHTML=`<header><div class="askHero"><div><small>LANDKREIS ESSLINGEN · RECHERCHE</small>
  <h1>Frag RatsRadar</h1><p>${towns.length} Kommunen · ${data.length.toLocaleString("de-DE")} Einträge · ${snapshot.docs.toLocaleString("de-DE")} PDFs ab 2026</p></div>
  <svg viewBox="0 0 280 128" aria-hidden="true">
  <circle cx="221" cy="58" r="44" fill="#ffd37e"/>
@@ -141,7 +141,7 @@ function startAsk({rows,date},data,authors,snapshot,county,ready,ft,councils,bud
   if(e.key==='Enter'&&!e.isComposing){e.preventDefault();draw()}
  })
  q.onsearch=()=>{if(!q.value)draw()};town.onchange=party.onchange=state.onchange=draw
- function reset(s,t=""){town.value=t;q.value=s;party.value=state.value='';draw()}
+ function reset(s,t=""){town.value=t;q.value=s;el('q').value=s;party.value=state.value='';draw()}
  el('askReset').onclick=()=>reset('')
  for(const s of ['Wie hoch sind die Kinderbetreuungskosten in Frickenhausen?','Wer gibt je Einwohner am meisten für Kinderbetreuung aus?','Wie viele Sitze haben die Grünen in Esslingen?','Personalkosten in Frickenhausen','Grundsteuer in Plochingen','Welche Anträge der Grünen wurden abgelehnt?','Gab es einen Antrag zur Verpackungssteuer?']){
   const b=document.createElement('button');b.textContent=s;b.onclick=()=>reset(s);el('askExamples').append(b)
@@ -166,6 +166,7 @@ function startAsk({rows,date},data,authors,snapshot,county,ready,ft,councils,bud
  queueMicrotask(()=>{
   el('homeTab').click()
   rrNavigation(el('tabs'))
+  rrResearch({meetings,county,budgets,labels,ask:value=>{q.value=value;draw()}})
  })
 }
 
@@ -174,7 +175,7 @@ function rrNavigation(tabs){
  const groups=[
   ['Mein RatsRadar',{homeTab:''}],
   ['Sitzungen',{sessionTab:''}],
-  ['Recherche',{searchTab:'Suche & Anträge',askTab:'Frag RatsRadar',trendTab:'Trends'}],
+  ['Recherche',{searchTab:'Treffer',askTab:'Frag RatsRadar',trendTab:'Trends'}],
   ['Vorgänge',{caseTab:''}],
   ['Haushalt',{hhTab:''}],
   ['Rat & Fraktionen',{mdTab:'Sitze & Ausschüsse',frTab:'Anträge der Fraktionen'}],

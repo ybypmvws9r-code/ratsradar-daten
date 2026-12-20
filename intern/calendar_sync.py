@@ -76,7 +76,7 @@ def ess(base):
         d=dt.datetime.strptime(f['DTSTART'],'%Y%m%dT%H%M%S')
         if window(d.date().isoformat()) and 'https://' in f.get('DESCRIPTION',''):
             yield dict(meeting(d.date().isoformat(),d.strftime('%H:%M'),f.get('LOCATION',''),local(base,re.search('https://\\S+',f['DESCRIPTION'])[0])),body=f['SUMMARY'])
-def ess_detail(r,h):
+def ess_detail(r,h,public_docs=None):
     public=False
     items=[]
     for tr in h.xpath('//tr[td[@class="column-topnrtext"]]'):
@@ -84,6 +84,13 @@ def ess_detail(r,h):
         if not re.match(r'^\d',text(n)):
             public=text(t).lower() in ('öffentliche sitzung','öffentlicher teil')
         elif (public or re.search(r'\(öffentlich\)',text(docs),re.I) and not re.search('nicht.?öffentlich',text(tr),re.I)) and text(t):
+            if public_docs is not None and not re.search('nicht.?öffentlich',text(tr),re.I):
+                for a in docs.xpath('.//a[contains(@href,"/sdnetrim/")]'):
+                    label=' '.join((text(a),a.get('title',''))).strip()
+                    if re.search('nicht.?öffentlich|vertraulich',label,re.I):continue
+                    try:link=local(r['url'],a.get('href'))
+                    except ValueError:continue
+                    public_docs[link]=text(t)+' · '+(label or 'Unterlage')
             items.append([text(n),text(t),bool(docs.xpath('.//a[contains(@href,"/sdnetrim/")]')),r['url'],None,text(ref)])
     r['protocol']=public_protocol(r['url'],h)
     if items or 'keine Tagesordnung' in text(h):r['items']=items

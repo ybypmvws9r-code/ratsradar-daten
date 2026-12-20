@@ -11,11 +11,30 @@ def save(rows,cipher):
     replace(path,base64.b64encode(schedule(rows,cipher,context)))
 def cipher():
     return AESGCM(sha256(context+base64.b64decode(os.environ.pop('RATSRADAR_KEY').strip(),validate=True)).digest())
+def bootstrap_region(rows,password):
+    seed=root/'region33.enc'
+    current=rows.get('_extra',{}).get('Region Stuttgart',{})
+    if current.get('index',{}).get('articles') or not seed.exists() or not password:return False
+    from county_index import cipher as derive
+    blob=seed.read_bytes()
+    region=read_schedule(blob[16:],derive(password,blob[:16]),b'RatsRadar-Region-3.3')['_extra']['Region Stuttgart']
+    assert region['index']['articles'] and region['index']['pdfs']
+    if current.get('checked','')>region['checked']:
+        current['index']=region['index']
+    else:
+        existing={s['url']:s for s in current.get('sessions',[]) if s.get('items')}
+        region['sessions']=[existing.pop(s['url'],s) for s in region['sessions']]
+        region['sessions'].extend(existing.values())
+        rows.setdefault('_extra',{})['Region Stuttgart']=region
+    print('Regionalindex übernommen',len(region['index']['articles']),len(region['index']['pdfs']))
+    return True
+
 if __name__=='__main__':
     aes=cipher()
     blob=base64.b64decode(path.read_bytes())
     rows=read_schedule(blob,aes,context)
-    if not blob.startswith(MAGIC):save(rows,aes)
+    if bootstrap_region(rows,os.environ.pop('RATSRADAR_PASSWORD','').strip().encode()) or not blob.startswith(MAGIC):
+        save(rows,aes)
     if '--refresh' in sys.argv:
         from calendar_sync import run
         new=run(rows)
