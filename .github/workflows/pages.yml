@@ -3,7 +3,7 @@ run-name: ${{ github.event.schedule == '17 4 * * *' && 'RatsRadar · Morgenlauf 
 on:
   push:
     branches: [main]
-    paths: ['intern/pwa/**', 'intern/annual_sources.py', 'intern/annual_sync.py', 'intern/test_annual_sync.py', 'intern/annual.js', 'intern/annual.py', 'intern/test_annual.py', 'intern/plan_decisions.json', 'intern/plan_checks.json', 'intern/quality22.py', 'intern/test_quality22.py', 'intern/public/ratsradar/rr/app.js', 'intern/home.js', 'intern/motions.js', 'intern/border.py', 'intern/border.json', 'intern/border.js', 'intern/pdf_sql.py', 'intern/protected_db.py', 'intern/module_store.py', 'repo/source/councils.sqlite', 'intern/monitor.js', 'intern/projects.js', 'intern/vorgang.js', 'intern/public/ratsradar/rr/search.js', 'intern/supplement.py', 'intern/coverage.js', 'intern/daily.py', 'intern/calendar.js', 'intern/calendar_store.py', 'intern/calendar_sync.py', 'intern/calendars.json', 'intern/lock.py', 'intern/budget.js', 'intern/debt.js', 'intern/debt.json', 'intern/mandate.js', 'intern/ask.js', 'intern/decisions.py', 'intern/expand.py', 'intern/offline.py', 'intern/sources.js', 'intern/ratsradar.css']
+    paths: ['intern/kreis.enc', 'intern/county_index.py', 'intern/kommone.py', 'intern/pwa/**', 'intern/annual_sources.py', 'intern/annual_sync.py', 'intern/test_annual_sync.py', 'intern/annual.js', 'intern/annual.py', 'intern/test_annual.py', 'intern/plan_decisions.json', 'intern/plan_checks.json', 'intern/quality22.py', 'intern/test_quality22.py', 'intern/public/ratsradar/rr/app.js', 'intern/home.js', 'intern/motions.js', 'intern/border.py', 'intern/border.json', 'intern/border.js', 'intern/pdf_sql.py', 'intern/protected_db.py', 'intern/module_store.py', 'repo/source/councils.sqlite', 'intern/monitor.js', 'intern/projects.js', 'intern/vorgang.js', 'intern/public/ratsradar/rr/search.js', 'intern/supplement.py', 'intern/coverage.js', 'intern/daily.py', 'intern/calendar.js', 'intern/calendar_store.py', 'intern/calendar_sync.py', 'intern/calendars.json', 'intern/lock.py', 'intern/budget.js', 'intern/debt.js', 'intern/debt.json', 'intern/mandate.js', 'intern/ask.js', 'intern/decisions.py', 'intern/expand.py', 'intern/offline.py', 'intern/sources.js', 'intern/ratsradar.css']
   schedule:
     - cron: '17 4 * * *'
       timezone: Europe/Berlin
@@ -47,10 +47,10 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
       - run: python -m pip install lxml
@@ -62,10 +62,10 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - run: python3 -m pip install cryptography
@@ -82,7 +82,7 @@ jobs:
       run: ${{ steps.check.outputs.run }}
       last: ${{ steps.check.outputs.last }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           sparse-checkout: intern/daily.py
           sparse-checkout-cone-mode: false
@@ -106,10 +106,10 @@ jobs:
     outputs:
       incomplete: ${{ steps.refresh.outcome == 'failure' || steps.meetings.outcome == 'failure' || steps.councils.outcome == 'failure' || steps.history.outcome == 'failure' || steps.annual.outcome == 'failure' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.repository.default_branch }}
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
       - name: Auswahl prüfen
@@ -133,16 +133,18 @@ jobs:
             git commit -m "Öffentliche Ratsdaten aktualisiert"
             git push
           fi
-      - uses: actions/cache/restore@v4
+      - uses: actions/cache/restore@v6
         if: vars.RATSRADAR_INTERN == '1' && !inputs.ui_only && github.event_name != 'push'
         with:
           path: ${{ runner.temp }}/kreis95.enc
-          key: kreis95-${{ hashFiles('intern/privacy.py','intern/kommone.py') }}-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: kreis95-${{ hashFiles('intern/privacy.py','intern/kommone.py') }}-
+          key: kreis96-${{ hashFiles('intern/privacy.py') }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            kreis96-${{ hashFiles('intern/privacy.py') }}-
       - name: Sitzungskalender vorbereiten
         if: vars.RATSRADAR_INTERN == '1'
         run: |
           python -m pip install cryptography lxml playwright
+          python ../intern/test_county.py
           python ../intern/test111.py
           python ../intern/test_quality22.py
           python ../intern/test_annual.py
@@ -161,19 +163,19 @@ jobs:
         run: |
           python ../intern/calendar_store.py
           python ../intern/flow_store.py
-      - uses: actions/cache/restore@v4
+      - uses: actions/cache/restore@v6
         with:
           path: ${{ runner.temp }}/rr15-2025.enc
           key: rr15-2025-${{ hashFiles('intern/privacy.py','intern/exclude.txt','intern/archive15.py') }}
-      - uses: actions/cache/restore@v4
+      - uses: actions/cache/restore@v6
         with:
           path: ${{ runner.temp }}/rr15-2024.enc
           key: rr15-2024-${{ hashFiles('intern/privacy.py','intern/exclude.txt','intern/archive15.py') }}
-      - uses: actions/cache/restore@v4
+      - uses: actions/cache/restore@v6
         with:
           path: ${{ runner.temp }}/rr15-2023.enc
           key: rr15-2023-${{ hashFiles('intern/privacy.py','intern/exclude.txt','intern/archive15.py') }}
-      - uses: actions/cache/restore@v4
+      - uses: actions/cache/restore@v6
         with:
           path: ${{ runner.temp }}/rr15-2022.enc
           key: rr15-2022-${{ hashFiles('intern/privacy.py','intern/exclude.txt','intern/archive15.py') }}
@@ -221,19 +223,20 @@ jobs:
           command -v pdftotext || (sudo apt-get update -qq && sudo apt-get install -y poppler-utils)
           python ../intern/kommone.py build
         env:
+          RATSRADAR_PASSWORD: ${{ secrets.RATSRADAR_PASSWORD }}
           RATSRADAR_KEY: ${{ secrets.RATSRADAR_KEY }}
-      - uses: actions/cache/save@v4
+      - uses: actions/cache/save@v6
         if: vars.RATSRADAR_INTERN == '1' && !inputs.ui_only && github.event_name != 'push'
         with:
           path: ${{ runner.temp }}/kreis95.enc
-          key: kreis95-${{ hashFiles('intern/privacy.py','intern/kommone.py') }}-${{ github.run_id }}-${{ github.run_attempt }}
+          key: kreis96-${{ hashFiles('intern/privacy.py') }}-${{ github.run_id }}-${{ github.run_attempt }}
       - name: PDF-Werkzeuge vorbereiten
         if: vars.RATSRADAR_INTERN == '1' && !inputs.ui_only && github.event_name != 'push' && !inputs.county
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y poppler-utils tesseract-ocr tesseract-ocr-deu
           python -m pip install cryptography
-      - uses: actions/cache/restore@v4
+      - uses: actions/cache/restore@v6
         if: vars.RATSRADAR_INTERN == '1' && !inputs.ui_only && github.event_name != 'push' && !inputs.county
         with:
           path: ${{ runner.temp }}/rr-filtered.enc
@@ -257,7 +260,7 @@ jobs:
           python ../intern/refresh.py
       - name: Geprüfte Quelladressen wiederverwenden
         if: vars.RATSRADAR_INTERN == '1' && !inputs.ui_only && github.event_name != 'push' && !inputs.county
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: ${{ runner.temp }}/budget-checked.json
           key: hh5-${{ hashFiles('intern/budget_history.py','intern/radar_sync.py','intern/exclude.txt') }}-${{ github.run_id }}
@@ -276,7 +279,7 @@ jobs:
             git commit -m "Haushaltsradar – belegte Planwerte ergänzen" -- source/councils.sqlite
             git push
           fi
-      - uses: actions/cache/save@v4
+      - uses: actions/cache/save@v6
         if: steps.history.outcome == 'success'
         with:
           path: ${{ runner.temp }}/budget-checked.json
@@ -323,7 +326,7 @@ jobs:
         run: |
           env -u RATSRADAR_PASSWORD python ../intern/cache.py save
           python ../intern/lock.py "$RUNNER_TEMP/app.html" public/ratsradar-intern.html
-      - uses: actions/cache/save@v4
+      - uses: actions/cache/save@v6
         if: vars.RATSRADAR_INTERN == '1' && !inputs.ui_only && github.event_name != 'push' && !inputs.county
         with:
           path: ${{ runner.temp }}/rr-filtered.enc
@@ -382,6 +385,13 @@ jobs:
               files["kreis.json"] = (tmp / "kreis.json").read_bytes()
           elif "kreis.json" not in files:
               files["kreis.json"] = Path("../intern/kreis2026.json").read_bytes()
+          sys.path.insert(0, str(Path('../intern').resolve()))
+          from county_index import prefer_snapshot
+          county = json.loads(files["kreis.json"])
+          reviewed = prefer_snapshot(county, password)
+          if reviewed is not county:
+              files["kreis.json"] = json.dumps(reviewed, ensure_ascii=False).encode()
+              print("Geprüfter Kreisstand", reviewed["date"], len(reviewed["pages"]), "PDFs")
           meta = json.loads(files["index.json"])
           info = json.loads(files["status.json"])
           if not info.get("terms"):
@@ -434,7 +444,7 @@ jobs:
             git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'RatsRadar 2.1 – geschützte Kalender und Nachbarn' -- ../intern/calendar.enc ../intern/flows.enc ../intern/border.enc
             git push
           fi
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: repo/public
   deploy:
@@ -448,7 +458,7 @@ jobs:
       url: ${{ steps.pages.outputs.page_url }}
     steps:
       - id: pages
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
       - if: needs.build.outputs.incomplete == 'true'
         run: |
           echo "::error::Abruf unvollständig. Letzten verfügbaren Stand veröffentlicht. Siehe Protokoll."

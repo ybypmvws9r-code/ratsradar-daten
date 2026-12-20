@@ -22,7 +22,7 @@ def previous():
         stamp = dt.datetime.fromisoformat(value["completed"])
         if stamp.tzinfo is None or not isinstance(value["run"],int):
             raise ValueError("Zeitangabe fehlt")
-        return {"run": value["run"], "completed": stamp.isoformat(timespec="seconds"), "retry": value.get("retry") is True}
+        return {**({"countyRetry": True} if value.get("countyRetry") is True else {}), "run": value["run"], "completed": stamp.isoformat(timespec="seconds"), "retry": value.get("retry") is True}
     except HTTPError as exc:
         if exc.code != 404:
             raise
@@ -120,6 +120,13 @@ def stamp(report):
                     for city, reasons in sorted(report[key].items()):
                         print("-", city, "·", ", ".join(reasons) if isinstance(reasons,list) else reasons, file=out)
         record={"retry":retry,"run":int(os.environ["GITHUB_RUN_ID"]), "completed":dt.datetime.now(BERLIN).isoformat(timespec="seconds")}
+    # A verified county-only repair can clear its own flag, never unrelated failures.
+    if record and 'countyDate' in report:
+        if 'Landkreis Esslingen' in report['errors']:
+            record.update(countyRetry=True, retry=True)
+        elif record.get('countyRetry') and report['countyDate']==dt.datetime.now(BERLIN).date().isoformat():
+            record.pop('countyRetry')
+            record['retry']=bool(report['errors'])
     # This file goes live atomically with the encrypted app, only if Pages deploys.
     if record:
         Path("public",FILE).write_text(json.dumps(record))

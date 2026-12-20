@@ -95,6 +95,11 @@ for f in ['authors','search','app','load']:
   meetings=json.dumps(json.loads(module_json('calendar.local.json')),ensure_ascii=False).replace('<',r'\u003c')
   from daily import review
   report=review(m,info,json.loads(meetings),json.loads(module_json('budget.json')),json.loads(module_json('mandate.json')))
+  from county_index import issues
+  county_data=json.loads(county.read_bytes()) if county.exists() else {}
+  report['countyDate']=county_data.get('date')
+  county_errors=issues(county_data) if county_data else ['Kreisstand fehlt']
+  if county_errors:report['errors']['Landkreis Esslingen']=county_errors
   report['release']=quality22
   code+='\nconst rrQuality='+json.dumps(report).replace('<',r'\u003c')+';\n'+(mod/'coverage.js').read_text()
   code=code.replace(' data.push(...additions)', ''' data.push(...additions)
@@ -156,6 +161,8 @@ with out.open('w') as stream:
  for p in dict.fromkeys(files):
   if 'repo/source/'+p.name in database:
    b=database['repo/source/'+p.name]
+  elif p==county:
+   b=database['intern/kreis2026.json']
   elif p==ft/info['records']:
    b=database['packed/records.bin']
   else:

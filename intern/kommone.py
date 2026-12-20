@@ -52,8 +52,11 @@ class Client:
         if not re.fullmatch('|'.join([SESSION,LIST,PDF,r'(?:info|gr0040|si0040)\.asp']),u,re.I):raise Missing('Linkformat')
         time.sleep(max(0,self.last+1-time.monotonic()))
         self.last=time.monotonic()
+        large=pdf and self.host==COUNTY
+        seconds=150 if large else 25 if pdf else 12
+        limit=80*1024**2 if large else 25000000 if pdf else 3000000
         try:
-            r=subprocess.run(['curl','-sS','--proto','=https','--connect-timeout','6','--max-time','25' if pdf else '12','--max-filesize','25000000' if pdf else '3000000','-A','RatsRadar/0.9.5 (+https://gruene-es.de/ratsradar/)','-w','%{http_code}',base(self.host)+u],capture_output=True,timeout=30)
+            r=subprocess.run(['curl','-sS','--proto','=https','--connect-timeout','6','--max-time',str(seconds),'--max-filesize',str(limit),'-A','RatsRadar/0.9.5 (+https://gruene-es.de/ratsradar/)','-w','%{http_code}',base(self.host)+u],capture_output=True,timeout=seconds+5)
         except subprocess.TimeoutExpired:raise Missing('Zeitlimit')
         b,code=r.stdout[:-3],r.stdout[-3:].decode(errors='ignore')
         if code in ('403','429') or b'Anfrage blockiert' in b[:2500] or b'CAPTCHA' in b[:1000]:
@@ -137,7 +140,10 @@ def scan(client,previous,today,municipal=False):
     YEAR=int(today[:4])
     old={x['id']:x for x in previous.get('sessions',[])}
     try:lists=groups(client.get('gr0040.asp'))
-    except Missing:lists={}
+    except Missing as error:
+        print('Gremienverzeichnis:', error)
+        lists={}
+    detail_failed=0
     tables={**previous.get('lists',{}),**lists}
     found={};failed=[]
     for url,name in tables.items():
@@ -146,7 +152,8 @@ def scan(client,previous,today,municipal=False):
             page=client.get(url)
             if str(YEAR) not in page.xpath('string(//title)'):raise Missing('anderes Jahr')
             if not links(page,SESSION) and 'Keine Daten' not in clean(page):raise Missing('Listenformat')
-        except Missing:
+        except Missing as error:
+            if not failed:print('Erste fehlende Liste:',error)
             failed.append(name);continue
         for row in page.xpath('//tr'):
             d=re.search(r'(\d\d)\.(\d\d)\.'+str(YEAR),clean(row))
@@ -170,25 +177,68 @@ def scan(client,previous,today,municipal=False):
             if not page.xpath('//*[contains(@class,"siname")]'):raise Missing('Format')
             x.update(items=list(cards(page)),stamp=today)
             x['docs'].update(public(page))
-        except Missing:
+        except Missing as error:
+            if not detail_failed:print('Erste fehlende Sitzung:',error)
+            detail_failed+=1
             if u in old:
                 x['items']=old[u]['items'];x['stamp']=old[u]['stamp']
                 x['docs']={**old[u]['docs'],**x['docs']}
         for top in x['items']:
             for f in top['docs']:x['docs'].pop(f,None)
-    return dict(lists=tables,failed=failed,sessions=sorted(found.values(),key=lambda r:r['date'],reverse=True),date=today)
+    return dict(lists=tables,failed=failed,detailFailed=detail_failed,directoryFailed=not lists,sessions=sorted(found.values(),key=lambda r:r['date'],reverse=True),date=today)
 
 def extract(b):
     try:
         r=subprocess.run(['pdftotext','-enc','UTF-8','-','-'],input=b,capture_output=True,timeout=35)
-    except subprocess.TimeoutExpired:return []
+    except subprocess.TimeoutExpired:raise Missing('PDF-Zeitlimit')
     text=r.stdout.decode(errors='replace')
-    if r.returncode or privacy.excluded(text):return []
+    if r.returncode:raise Missing('PDF-Lesefehler')
+    if privacy.excluded(text):return []
     pages=[sorted(privacy.tokens(p)) for p in text.split('\f')]
     return pages if any(pages) else []
 
 def documents(data):
     return dict.fromkeys(u for x in data['sessions'] for item in [x,*x['items']] for u in item['docs'])
+def refresh_county(client,prev,now):
+    from county_index import issues
+    today=now.isoformat()
+    if prev['date']==today and not issues(prev) and prev.get('pages'):
+        return prev
+    data=scan(client,prev,today)
+    pages={};dates={};stale=0;failed=0
+    for i,u in enumerate(documents(data)):
+        before=prev.get('dates',{}).get(u)
+        old=prev.get('pages',{}).get(u)
+        if before and old and 0 <= (now-dt.date.fromisoformat(before)).days < 14:
+            pages[u]=old;dates[u]=before
+            continue
+        try:
+            p=extract(client.get(u,True))
+        except Missing as error:
+            if not failed:print('Erster fehlender PDF-Abruf:',error)
+            failed+=1
+            # Never revive entries rejected by the privacy filter or removed by the source.
+            if old and before and str(error) not in ('HTTP 404','HTTP 410'):
+                pages[u]=old;dates[u]=before;stale+=1
+            continue
+        if p:pages[u]=p;dates[u]=today
+    data.update(pages=pages,dates=dates,pdfFailed=failed,stale=stale)
+    return data
+
+def verified_snapshot(password):
+    """Refresh only public county records from an independent network."""
+    from county_index import SOURCE, decode, save
+    from zoneinfo import ZoneInfo
+    now=dt.datetime.now(ZoneInfo('Europe/Berlin')).date()
+    prev=decode(SOURCE.read_bytes(),password)
+    data=refresh_county(Client(COUNTY),prev,now)
+    if data==prev:
+        return
+    if len(data['sessions'])<len(prev['sessions'])*0.95 or len(data['pages'])<len(prev['pages'])*0.95:
+        raise ValueError('Kreisbestand um mehr als 5 Prozent gesunken')
+    save(data,password)
+    print('Kreis geprüft',data['date'],len(data['sessions']),'Termine',len(data['pages']),'PDFs')
+
 def build():
     import base64
     from cryptography.hazmat.primitives.ciphers.aead import AESGCM
@@ -204,32 +254,23 @@ def build():
     from zoneinfo import ZoneInfo
     now=dt.datetime.now(ZoneInfo('Europe/Berlin')).date()
     confirmed=json.loads((ROOT/'kreis2026.json').read_text())
-    if not confirmed['failed'] and confirmed['date']>=prev['date']:
+    if not confirmed['failed'] and confirmed['date']>prev['date']:
         prev={**prev,**confirmed}
     client=Client(COUNTY)
-    data=scan(client,prev,now.isoformat())
-    if data['failed'] and not prev['failed'] and prev['date']==now.isoformat():
-        print('::warning::Neuer Kreisabruf teilweise fehlgeschlagen. Vollständig geprüfter Tagesstand bleibt erhalten.')
-        data=prev
-    docs=documents(data);pages={};dates={}
-    for i,u in enumerate(docs):
-        if i%20==0:print('Kreis: Dokumente geprüft',i,'von',len(docs),flush=True)
-        before=prev.get('dates',{}).get(u)
-        if before and (now-dt.date.fromisoformat(before)).days<14:
-            pages[u]=prev['pages'][u];dates[u]=before
-            continue
-        if client.blocked:continue
-        try:p=extract(client.get(u,True))
-        except Missing:continue
-        if p:pages[u]=p;dates[u]=now.isoformat()
-    data.update(pages=pages,dates=dates)
+    from county_index import prefer_snapshot, issues
+    prev=prefer_snapshot(prev,os.environ.pop('RATSRADAR_PASSWORD').strip().encode())
+    data=refresh_county(client,prev,now)
+    docs=documents(data)
+    pages=data['pages']
     raw=json.dumps(data,ensure_ascii=False,separators=(',',':')).encode()
     (tmp/'kreis.json').write_bytes(raw)
     nonce=secrets.token_bytes(12)
     cache.write_bytes(nonce+cipher.encrypt(nonce,gzip.compress(raw),b'kreis95'))
     n=sum(bool(x['stamp']) for x in data['sessions'])
     print('Kreis: Gremien',len(data['lists']),'Listenfehler',len(data['failed']),'Termine',len(data['sessions']),'Detailseiten inkl. Bestand',n,'PDF-Suche',len(pages),'von',len(docs))
-    if data['failed'] or len(pages)<len(docs) or client.blocked:print('::warning::Kreis nur teilweise abrufbar. Details unter Kreis & Region.')
+    if issues(data):print('::warning::Kreis · '+' · '.join(issues(data)))
 if __name__=='__main__':
     if sys.argv[1]=='probe':test()
+    elif sys.argv[1]=='snapshot':
+        verified_snapshot(Path(sys.argv[2]).read_bytes().strip())
     else:build()

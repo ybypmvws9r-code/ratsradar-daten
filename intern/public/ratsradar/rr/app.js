@@ -428,7 +428,7 @@ request('kreis.json').then(r=>r.json()).then(data=>{
   kreisLink(line,url,g)
   line.append(' · '+n+(data.failed.includes(g)?' · Abruf fehlgeschlagen':''))
  }
- el('kInfo').textContent='Kreis 2026 · '+data.sessions.length+' Termine · '+data.sessions.filter(s=>s.items.length).length+' mit Einzelpunkten · '+Object.keys(data.pages||{}).length+' von '+docs.size+' Dokumentlinks mit PDF-Suche. '+(data.failed.length?data.failed.length+' Listen nicht aktualisiert. ':'')+'Letzter Abrufversuch '+date(data.date)+'.'
+ el('kInfo').textContent='Kreis 2026 · '+data.sessions.length+' Termine · '+data.sessions.filter(s=>s.items.length).length+' mit Einzelpunkten · '+Object.keys(data.pages||{}).length+' von '+docs.size+' Dokumentlinks mit PDF-Suche. '+(data.failed.length?data.failed.length+' Listen nicht aktualisiert. ':'')+(data.stale?data.stale+' PDF-Indizes aus älterem Stand. ':'')+(data.pdfFailed?data.pdfFailed+' PDF-Abrufe offen. ':'')+(data.detailFailed?data.detailFailed+' Sitzungsdetails offen. ':'')+'Letzter Abrufversuch '+date(data.date)+'.'
  showCounty()
 }).catch(()=>{el('kInfo').textContent='Kreisdaten fehlen. Die bisherige Auswahl bleibt verfügbar.'})
 

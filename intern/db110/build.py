@@ -17,6 +17,10 @@ def snapshot(src,ft,out,index,info,public,sources):
         raw['repo/source/'+name]=content
     for name in ('calendar.local','flows.local','calendars','kreis2026'):
         raw['intern/'+name+'.json']=(HERE.parent/(name+'.json')).read_bytes()
+    for county in (ft/'kreis.json',out.parent/'kreis.json'):
+        if county.exists():
+            raw['intern/kreis2026.json']=county.read_bytes()
+            break
     for module in module_store.MODULES:
         raw['intern/'+module+'.json']=json.dumps(module_store.load(module),ensure_ascii=False).encode()
     raw['pdf/pilot.json']=json.dumps(info['pilot']).encode()
