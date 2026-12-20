@@ -284,10 +284,10 @@ function startCalendar(meetings,sources,data,budgets,labels,authors,topics,rules
     const seats=startCases.councils?.[c]?.a?.[body]
     if(seats&&Object.keys(seats).length){
      const line=document.createElement('small')
-     line.textContent='Aktuelle Zuordnung laut Mandatsradar · '+Object.entries(seats).map(([k,n])=>k+' '+n).join(' · ')+' (keine Abstimmungsliste)'
+     line.textContent='Aktuelle Zuordnung der Sitze · '+Object.entries(seats).map(([k,n])=>k+' '+n).join(' · ')+' (keine Abstimmungsliste)'
      p.append(document.createElement('br'),line)
      const md=document.createElement('button')
-     md.type='button';md.textContent='Zum Mandatsradar'
+     md.type='button';md.textContent='Sitze & Ausschüsse ansehen'
      md.onclick=()=>{
       el('mdTab').click();el('mdPlace').click();el('mdCity').value=c;el('mdNow').click()
       el('mdCity').dispatchEvent(new Event('change',{bubbles:true}))
@@ -299,7 +299,7 @@ function startCalendar(meetings,sources,data,budgets,labels,authors,topics,rules
     box.append(p)
    }
    a.append(box)
-   button('Im Vorgangsradar ansehen',()=>startCases.show(c,x,m))
+   button('Vorgang ansehen',()=>startCases.show(c,x,m))
   }
   const k=code(x[1]),i=budgets.findIndex(b=>b.name===c)
   if(k&&Number.isFinite(budgets[i]?.values[k]?.[0])&&el('hhTopic')?.querySelector('option[value="'+k+'"]')){
@@ -315,7 +315,7 @@ function startCalendar(meetings,sources,data,budgets,labels,authors,topics,rules
   const m=all.find(p=>p.c===t.city&&p.day===t.first&&(p.url===t.url||p.protocol&&p.protocol===t.url||p.items?.some(x=>x[3]===t.url&&x[1]===t.title)))
   if(!m)return
   const b=document.createElement('button')
-  b.className='rrSessionLink';b.textContent='Im Sitzungsradar öffnen →';b.type='button'
+  b.className='rrSessionLink';b.textContent='Sitzung öffnen →';b.type='button'
   b.onclick=()=>{go(m);requestAnimationFrame(()=>{
    const i=m.items?.findIndex(x=>String(x[0])===t.nr||x[1]===t.title)
    if(i>=0)el('sessionView').querySelectorAll('.rrMeeting[open] article')[i+1]?.scrollIntoView({block:'center'})

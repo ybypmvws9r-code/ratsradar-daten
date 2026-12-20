@@ -161,7 +161,7 @@ function startHome({ft,data,topics,rules,budgets,labels,cities,all,go,select,tod
   const box=el('homeSaved')
   el('homeJump').textContent='Merkliste · '+state.saved.size
   box.innerHTML='<h2>Meine Merkliste</h2>'
-  if(!state.saved.size){note(box,'Mit dem Lesezeichen speicherst du Fundstellen aus der Suche, dem Vorgangsradar und deiner Übersicht.');return}
+  if(!state.saved.size){note(box,'Mit dem Lesezeichen speicherst du Fundstellen aus der Recherche, den Vorgängen und deiner Übersicht.');return}
   if(!available.size){
    for(const r of data){const v=rrRow(r);available.set(v.id,v)}
    for(const e of recentEvents){const v=entry(e);available.set(v.id,v)}
@@ -276,7 +276,7 @@ function startHome({ft,data,topics,rules,budgets,labels,cities,all,go,select,tod
     session.append(ul)
    }else note(session,'Noch keine öffentlichen Tagesordnungspunkte erfasst.')
   }else note(session,'Keine kommende Sitzung für diese Auswahl erfasst. Bitte prüfe den kommunalen Kalender.')
-  button(session,next?'Sitzung öffnen →':'Sitzungsradar öffnen →',()=>{
+  button(session,next?'Sitzung öffnen →':'Sitzungen öffnen →',()=>{
    if(next)go(next);else startCalendar.place(town)
   })
   const budget=panel('Mein Haushalt · Plan 2026')

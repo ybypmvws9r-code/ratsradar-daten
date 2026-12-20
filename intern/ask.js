@@ -163,9 +163,71 @@ function startAsk({rows,date},data,authors,snapshot,county,ready,ft,councils,bud
  draw()
  startCases.councils=councils
  startCases(rows,data,authors,meetings)
- const order=['sessionTab','searchTab','caseTab','askTab','trendTab','hhTab','frTab','mdTab','extraTab']
- el('searchTab').textContent='Suche & Anträge'
- el('tabs').append(...order.map(el))
- // Activate once the base app has initialized its search view.
- queueMicrotask(()=>el('homeTab').click())
+ queueMicrotask(()=>{
+  el('homeTab').click()
+  rrNavigation(el('tabs'))
+ })
+}
+
+// Keep the original module buttons as the common targets for all cross-links.
+function rrNavigation(tabs){
+ const groups=[
+  ['Mein RatsRadar',{homeTab:''}],
+  ['Sitzungen',{sessionTab:''}],
+  ['Recherche',{searchTab:'Suche & Anträge',askTab:'Frag RatsRadar',trendTab:'Trends'}],
+  ['Vorgänge',{caseTab:''}],
+  ['Haushalt',{hhTab:''}],
+  ['Rat & Fraktionen',{mdTab:'Sitze & Ausschüsse',frTab:'Anträge der Fraktionen'}],
+  ['Kreis & Region',{extraTab:''}]
+ ]
+ const nav=document.createElement('div')
+ nav.id='rrNavigation'
+ nav.setAttribute('role','navigation')
+ nav.setAttribute('aria-label','RatsRadar')
+ const label=document.createElement('label')
+ label.className='rrMenu'
+ label.textContent='Module'
+ const menu=document.createElement('select')
+ label.append(menu)
+ const main=document.createElement('div')
+ main.className='rrMain'
+ nav.append(label,main)
+ function button(parent,title,action){
+  const b=document.createElement('button')
+  b.type='button'
+  b.textContent=title
+  b.onclick=action
+  parent.append(b)
+  return b
+ }
+ const targets=groups.map(([name,views],index)=>{
+  const ids=Object.keys(views)
+  const open=id=>document.getElementById(id).click()
+  menu.add(new Option(name,String(index)))
+  const top=button(main,name,()=>open(ids[0]))
+  const sub=document.createElement('div')
+  sub.className='rrSub'
+  sub.setAttribute('role','group')
+  sub.setAttribute('aria-label',name)
+  if(ids.length>1){
+   for(const id of ids)button(sub,views[id],()=>open(id))
+   nav.append(sub)
+  }
+  return {top,sub,ids}
+ })
+ function sync(){
+  const active=tabs.querySelector('[aria-pressed=true]')?.id
+  targets.forEach(({top,sub,ids},i)=>{
+   const selected=ids.includes(active)
+   if(selected)menu.selectedIndex=i
+   top.setAttribute('aria-pressed',String(selected))
+   sub.hidden=!selected
+   Array.from(sub.children).forEach((b,j)=>b.setAttribute('aria-pressed',String(ids[j]===active)))
+  })
+ }
+ menu.onchange=()=>targets[menu.selectedIndex].top.click()
+ new MutationObserver(sync).observe(tabs,{subtree:true,attributeFilter:['aria-pressed']})
+ sync()
+ tabs.after(nav)
+ tabs.hidden=true
 }

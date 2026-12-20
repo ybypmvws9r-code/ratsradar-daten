@@ -44,30 +44,6 @@ function rrStart() {
   window.addEventListener('offline', check)
   document.addEventListener('visibilitychange', () => {if (!document.hidden) check()})
   check()
-  if (tabs) {
-    const label = document.createElement('label')
-    label.className = 'rrMenu'
-    label.textContent = 'Module'
-    const menu = document.createElement('select')
-    label.append(menu)
-    tabs.before(label)
-    const buttons = () => [...tabs.querySelectorAll('button')]
-    function syncMenu() {
-      const items = buttons()
-      menu.replaceChildren(...items.map((tab, i) => {
-        const option = new Option(tab.textContent.trim(), String(i))
-        option.disabled = tab.disabled
-        return option
-      }))
-      menu.selectedIndex = items.findIndex(tab => tab.getAttribute('aria-pressed') === 'true')
-    }
-    menu.onchange = () => buttons()[menu.selectedIndex]?.click()
-    new MutationObserver(syncMenu).observe(tabs, {
-      subtree:true, childList:true, characterData:true, attributes:true,
-      attributeFilter:['aria-pressed','disabled']
-    })
-    syncMenu()
-  }
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./rr-sw.js').then(() => navigator.serviceWorker.ready)
       .then(reg => reg.active.postMessage('prepare'))
