@@ -133,6 +133,7 @@ function startCalendar(meetings,sources,data,budgets,labels,authors,topics,rules
   if(past)list.reverse()
   view.innerHTML=''
   if(!list.length)view.innerHTML=`<article><h2>${esc(c)}</h2>Für diese Auswahl ist kein Termin erfasst. ${link(sources[c],'Kommunale Quelle prüfen')}</article>`
+  if(!past)rrSubscriptions(view,meetings[c]?.feeds,body.value?[body.value]:[])
   if(past&&!body.value){
    const links=(meetings._extra?.[c]?.rows||[]).filter(r=>r[8]>=since&&r[8]<today&&['Sitzungsbericht','Sitzungsunterlage'].includes(r[1])).sort((a,b)=>b[8].localeCompare(a[8]))
    if(links.length){
@@ -329,6 +330,7 @@ function startCalendar(meetings,sources,data,budgets,labels,authors,topics,rules
   ${m.changed?`<p>Ort oder Zeit geändert am ${fmt(m.changed)}</p>`:''}
   <p>${link(m.url,m.overview?'Zur Sitzungsübersicht':'Zur Sitzung und den Unterlagen')}${m.protocol?' · '+link(m.protocol,'Öffentliches Protokoll'):''} <span class="rrMeetingStatus" style="font-size:13px!important;font-weight:400!important;line-height:1.45;color:${m.fetchFailed||m.stale&&m.day>=today?'#864600':'#486361'}">· ${status?status+' · ':''}Stand ${fmt(m.checked)}</span></p>
   <p>${items.length?items.length+' Punkte inkl. Unterpunkten · '+n+' mit Finanzhinweis · '+items.filter(x=>x[2]).length+' mit Unterlagen':m.overview?'Im Kalender angekündigt. Noch keine Tagesordnung verlinkt.':m.items?'Keine öffentlichen Punkte erfasst.':'Tagesordnung nicht ausgelesen. Bitte in der Quelle prüfen.'}</p></article>`
+  rrCalendarButton(view.firstElementChild,m)
   if(items.length)compact(m,c,view)
   for(const x of items){
    const [nr,title,file,u,added,ref]=x
@@ -432,5 +434,52 @@ function startCalendar(meetings,sources,data,budgets,labels,authors,topics,rules
   }
  })
  startCalendar.place=c=>{select.value=c;bodies();period.value='future';tab.click()}
- startHome({ft,data,topics,rules,budgets,labels,cities,all,go,select,today,fmt,esc,link})
+ startHome({calendarFeeds:meetings,ft,data,topics,rules,budgets,labels,cities,all,go,select,today,fmt,esc,link})
+}
+
+// No personal selections, bookmarks or draft contents leave the browser.
+function rrCalendarButton(parent,m){
+ if(!m?.ical)return
+ const b=document.createElement('button')
+ b.type='button';b.className='rrIcs'
+ b.textContent='In Kalender übernehmen'
+ b.title='Einzeltermin als iCalendar-Datei öffnen'
+ b.onclick=()=>{
+  const a=document.createElement('a')
+  const url=URL.createObjectURL(new Blob([m.ical],{type:'text/calendar;charset=utf-8'}))
+  a.href=url;a.download='RatsRadar-'+m.day+'.ics'
+  document.body.append(a);a.click();a.remove()
+  setTimeout(()=>URL.revokeObjectURL(url),60000)
+ }
+ parent.append(b)
+}
+function rrSubscriptions(parent,feeds,chosen=[]){
+ if(!feeds?.['']||!/^https?:$/.test(location.protocol))return
+ const panel=document.createElement('details')
+ panel.className='rrFeed rrInfoPanel'
+ function add(node,tag,title){
+  const child=document.createElement(tag);child.textContent=title;node.append(child);return child
+ }
+ add(panel,'summary','Sitzungen abonnieren')
+ add(panel,'p','Abos aktualisiert deine Kalender-App regelmäßig. Für eine Auswahl abonniere jedes gewünschte Gremium einzeln. In Google Kalender oder Outlook kannst du den Link als Internetkalender hinzufügen.')
+ const names=chosen.length?[...new Set(chosen)]:['']
+ for(const name of names){
+  if(!feeds[name])continue
+  const url=new URL('kalender/'+feeds[name],location.href)
+  const row=add(panel,'div','')
+  add(row,'strong',name||'Alle Gremien der Kommune')
+  const link=add(row,'a','Kalender abonnieren ↗')
+  link.href=url.href.replace(/^https?:/,'webcal:')
+  const copy=add(row,'button','Link kopieren')
+  copy.type='button'
+  copy.onclick=async()=>{
+   try{await navigator.clipboard.writeText(url.href);copy.textContent='Kopiert'}
+   catch{
+    const field=row.querySelector('input')||add(row,'input','')
+    field.readOnly=true;field.value=url.href;field.setAttribute('aria-label','Abolink')
+    field.select()
+   }
+  }
+ }
+ if(panel.querySelector('a'))parent.append(panel)
 }

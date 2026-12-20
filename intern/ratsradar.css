@@ -583,3 +583,14 @@ body #tabs[hidden],#rrNavigation [hidden]{display:none!important}
  #rrResearch .searchBox{flex-direction:column}
  #rrResearch #q{flex:auto;width:100%;max-width:none;min-height:44px}
 }
+.rrDateActions,.rrFeed>div{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.rrDateActions{margin-top:auto;padding-top:12px}
+#home20 .rrDateActions button{margin:0}
+#sessionView button.rrIcs,#home20 .rrFeed button,#sessionView .rrFeed button,.rrFeed>div>a{display:inline-flex;align-items:center;min-height:44px;padding:10px 12px;border:0;border-radius:var(--rr-radius);background:var(--rr-pale);color:var(--rr-teal);font:600 14px/1.4 var(--rr-font);text-decoration:none;box-sizing:border-box}
+#sessionView button.rrIcs:hover,.rrFeed>div>a:hover{background:var(--rr-teal);color:white}
+#home20 .rrFeed,#sessionView .rrFeed{background:var(--rr-pale);color:var(--rr-teal);border-radius:12px;padding:12px 16px;margin:12px 0 0;min-width:0}
+#sessionView .rrFeed{margin:0 0 12px}
+.rrFeed>summary{cursor:pointer;font:500 14px/1.5 var(--rr-font)}
+.rrFeed>div{margin-top:8px;background:white;padding:10px;border-radius:10px;overflow-wrap:anywhere}
+.rrFeed strong{width:100%}
+.rrFeed input{min-width:0;width:100%}

@@ -3,7 +3,7 @@ run-name: ${{ github.event.schedule == '17 4 * * *' && 'RatsRadar · Morgenlauf 
 on:
   push:
     branches: [main]
-    paths: ['intern/kreis.enc', 'intern/county_index.py', 'intern/kommone.py', 'intern/pwa/**', 'intern/annual_sources.py', 'intern/annual_sync.py', 'intern/test_annual_sync.py', 'intern/annual.js', 'intern/annual.py', 'intern/test_annual.py', 'intern/plan_decisions.json', 'intern/plan_checks.json', 'intern/quality22.py', 'intern/test_quality22.py', 'intern/public/ratsradar/rr/app.js', 'intern/home.js', 'intern/motions.js', 'intern/border.py', 'intern/border.json', 'intern/border.js', 'intern/pdf_sql.py', 'intern/protected_db.py', 'intern/module_store.py', 'repo/source/councils.sqlite', 'intern/monitor.js', 'intern/projects.js', 'intern/vorgang.js', 'intern/public/ratsradar/rr/search.js', 'intern/supplement.py', 'intern/coverage.js', 'intern/daily.py', 'intern/calendar.js', 'intern/calendar_store.py', 'intern/calendar_sync.py', 'intern/calendars.json', 'intern/lock.py', 'intern/budget.js', 'intern/debt.js', 'intern/debt.json', 'intern/mandate.js', 'intern/ask.js', 'intern/research.js', 'intern/region_sources.py', 'intern/decisions.py', 'intern/expand.py', 'intern/offline.py', 'intern/sources.js', 'intern/ratsradar.css']
+    paths: ['intern/kreis.enc', 'intern/county_index.py', 'intern/kommone.py', 'intern/pwa/**', 'intern/annual_sources.py', 'intern/annual_sync.py', 'intern/test_annual_sync.py', 'intern/annual.js', 'intern/annual.py', 'intern/test_annual.py', 'intern/plan_decisions.json', 'intern/plan_checks.json', 'intern/quality22.py', 'intern/test_quality22.py', 'intern/public/ratsradar/rr/app.js', 'intern/home.js', 'intern/motions.js', 'intern/border.py', 'intern/border.json', 'intern/border.js', 'intern/pdf_sql.py', 'intern/protected_db.py', 'intern/module_store.py', 'repo/source/councils.sqlite', 'intern/monitor.js', 'intern/projects.js', 'intern/vorgang.js', 'intern/public/ratsradar/rr/search.js', 'intern/supplement.py', 'intern/coverage.js', 'intern/daily.py', 'intern/calendar.js', 'intern/ical_export.py', 'intern/calendar_store.py', 'intern/calendar_sync.py', 'intern/calendars.json', 'intern/lock.py', 'intern/budget.js', 'intern/debt.js', 'intern/debt.json', 'intern/mandate.js', 'intern/ask.js', 'intern/research.js', 'intern/region_sources.py', 'intern/decisions.py', 'intern/expand.py', 'intern/offline.py', 'intern/sources.js', 'intern/ratsradar.css']
   schedule:
     - cron: '17 4 * * *'
       timezone: Europe/Berlin
@@ -147,6 +147,7 @@ jobs:
           python ../intern/test_county.py
           python ../intern/test111.py
           python ../intern/test_region33.py
+          python -m unittest discover -s ../intern -p test_ical_export.py
           python ../intern/test_quality22.py
           python ../intern/test_annual.py
           python ../intern/test_annual_sync.py
@@ -448,6 +449,9 @@ jobs:
             git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'RatsRadar 2.1 – geschützte Kalender und Nachbarn' -- ../intern/calendar.enc ../intern/flows.enc ../intern/border.enc
             git push
           fi
+      - name: Öffentliche Sitzungskalender ohne persönliche Daten erstellen
+        if: vars.RATSRADAR_INTERN == '1'
+        run: python ../intern/ical_export.py ../intern/calendar.local.json public/kalender
       - uses: actions/upload-pages-artifact@v5
         with:
           path: repo/public

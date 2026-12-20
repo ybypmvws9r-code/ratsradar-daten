@@ -58,7 +58,7 @@ function rrMark(node,item){
  node.append(button)
  if(item.id.startsWith("r")&&!node.closest(".homeEntry"))rrProjectLink(node,item.city,item.title)
 }
-function startHome({ft,data,topics,rules,budgets,labels,cities,all,go,select,today,fmt,esc,link}){
+function startHome({calendarFeeds,ft,data,topics,rules,budgets,labels,cities,all,go,select,today,fmt,esc,link}){
  const el=id=>document.getElementById(id)
  const root=document.createElement('section'),tab=document.createElement('button')
  root.id='home20';root.hidden=true;tab.id='homeTab';tab.textContent='Mein RatsRadar'
@@ -276,9 +276,14 @@ function startHome({ft,data,topics,rules,budgets,labels,cities,all,go,select,tod
     session.append(ul)
    }else note(session,'Noch keine öffentlichen Tagesordnungspunkte erfasst.')
   }else note(session,'Keine kommende Sitzung für diese Auswahl erfasst. Bitte prüfe den kommunalen Kalender.')
-  button(session,next?'Sitzung öffnen →':'Sitzungen öffnen →',()=>{
+  const actions=document.createElement('div')
+  actions.className='rrDateActions';session.append(actions)
+  button(actions,next?'Sitzung öffnen →':'Sitzungen öffnen →',()=>{
    if(next)go(next);else startCalendar.place(town)
   })
+  rrCalendarButton(actions,next)
+  const feeds=calendarFeeds[town]?.feeds
+  rrSubscriptions(session,feeds,chosen.length?[...Object.keys(feeds||{}).filter(council),...chosen]:[])
   const budget=panel('Mein Haushalt · Plan 2026')
   const latest=startBudget.latest(town)
   const plan=budgets.find(b=>b.name===town)
