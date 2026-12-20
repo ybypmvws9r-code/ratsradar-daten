@@ -69,7 +69,7 @@ body :is(input,select,button,summary,a):focus-visible {
   outline-offset: 3px;
   box-shadow: 0 0 0 3px white;
 }
-body :is(#rrNavigation button,#tabs button,#views button,#hhCompare,#hhProfile,#hhTrend,#hhAlerts,#hhAnnual,#hhAnalysis,#hhInvestment,#hhFinance,#hhAnnualPanel .jaReset,#hhDebt,#md97 .controls button,#openRR,#kClear,#reset,#hhAll,#caseReset,:is(#caseList,.rrProjects) .rrSessionLink) {
+body :is(#rrNavigation button,#tabs button,#views button,#hhCompare,#hhProfile,#hhTrend,#hhAlerts,#hhAnnual,#hhAnalysis,#hhInvestment,#hhFinance,#hhFees,#hhAnnualPanel .jaReset,#hhDebt,#md97 .controls button,#openRR,#kClear,#reset,#hhAll,#caseReset,:is(#caseList,.rrProjects) .rrSessionLink) {
   font: 600 15px/1.35 var(--rr-font) !important;
   min-height: var(--rr-control);
   padding: 9px 13px !important;
@@ -81,9 +81,9 @@ body :is(#rrNavigation button,#tabs button,#views button,#hhCompare,#hhProfile,#
 body #tabs button { background: transparent; }
 body :is(#tabs,#views,#md97 .controls) { gap: 6px; }
 body :is(#rrNavigation,#tabs,#views,#md97 .controls) button:hover,
-body :is(#hhCompare,#hhProfile,#hhTrend,#hhAlerts,#hhAnnual,#hhAnalysis,#hhInvestment,#hhFinance,#hhAnnualPanel .jaReset,#hhDebt,#kClear,#reset,#hhAll,#caseReset,:is(#caseList,.rrProjects) .rrSessionLink):hover { background: #d2e6df; }
+body :is(#hhCompare,#hhProfile,#hhTrend,#hhAlerts,#hhAnnual,#hhAnalysis,#hhInvestment,#hhFinance,#hhFees,#hhAnnualPanel .jaReset,#hhDebt,#kClear,#reset,#hhAll,#caseReset,:is(#caseList,.rrProjects) .rrSessionLink):hover { background: #d2e6df; }
 body :is(#rrNavigation,#tabs,#views,#md97 .controls) button[aria-pressed=true],
-body :is(#hhCompare,#hhProfile,#hhTrend,#hhAlerts,#hhAnnual,#hhAnalysis,#hhInvestment,#hhFinance,#hhAnnualPanel .jaReset,#hhDebt)[aria-pressed=true],body #openRR {
+body :is(#hhCompare,#hhProfile,#hhTrend,#hhAlerts,#hhAnnual,#hhAnalysis,#hhInvestment,#hhFinance,#hhFees,#hhAnnualPanel .jaReset,#hhDebt)[aria-pressed=true],body #openRR {
   background: var(--rr-teal) !important;
   color: white !important;
 }
@@ -102,7 +102,7 @@ body #fr .yr b {
 }
 @media (max-width: 600px) {
   body :is(#rrNavigation,#tabs,#views,#md97 .controls) button,
-  body :is(#hhCompare,#hhProfile,#hhTrend,#hhAlerts,#hhAnnual,#hhAnalysis,#hhInvestment,#hhFinance,#hhAnnualPanel .jaReset,#hhDebt) { padding-inline: 10px !important; font-size: 14px !important; }
+  body :is(#hhCompare,#hhProfile,#hhTrend,#hhAlerts,#hhAnnual,#hhAnalysis,#hhInvestment,#hhFinance,#hhFees,#hhAnnualPanel .jaReset,#hhDebt) { padding-inline: 10px !important; font-size: 14px !important; }
   body #fr .yr { gap: 6px; padding-inline: 0; }
 }
 @media (forced-colors: active) {
@@ -309,9 +309,9 @@ body .rrRelated button{display:block;width:100%;text-align:left;background:#e5ef
 /* Neue Infopanels als direkte details-Kinder von #rrInfo einfügen.
    Schrift, Pfeil, Abstände und Farben werden hier zentral festgelegt. */
 #rrInfo{margin:24px 0 16px;display:grid;grid-template-columns:minmax(0,1fr);gap:var(--rr-panel-gap)}
-:is(#rrInfo>details,#md97>#mdContent+details,#hhDebtPanel .rrInfoPanel,#hhRegular>.rrInfoPanel,#session12>.rrInfoPanel,#searchPage>details,#searchPage #rrHistory,#searchPage #ftDetails,#searchPage .resultHead>.rrRelated){margin:var(--rr-panel-margin,0);padding:12px 16px;background:var(--rr-pale);border:0;border-radius:12px;overflow-wrap:anywhere;font:400 14px/1.5 var(--rr-font);color:#435f5c}
-:is(#rrInfo>details,#md97>#mdContent+details,#hhDebtPanel .rrInfoPanel,#hhRegular>.rrInfoPanel,#session12>.rrInfoPanel,#searchPage>details,#searchPage #rrHistory,#searchPage #ftDetails,#searchPage .resultHead>.rrRelated)>summary{font:500 14px/1.5 var(--rr-font);color:#435f5c;cursor:pointer}
-:is(#rrInfo>details,#md97>#mdContent+details,#hhDebtPanel .rrInfoPanel,#hhRegular>.rrInfoPanel,#session12>.rrInfoPanel,#searchPage>details,#searchPage #rrHistory,#searchPage #ftDetails,#searchPage .resultHead>.rrRelated)[open]>summary{margin-bottom:12px;color:var(--rr-teal)}
+:is(#rrInfo>details,#md97>#mdContent+details,#hhDebtPanel .rrInfoPanel,#hhFeePanel .rrInfoPanel,#hhRegular>.rrInfoPanel,#session12>.rrInfoPanel,#searchPage>details,#searchPage #rrHistory,#searchPage #ftDetails,#searchPage .resultHead>.rrRelated){margin:var(--rr-panel-margin,0);padding:12px 16px;background:var(--rr-pale);border:0;border-radius:12px;overflow-wrap:anywhere;font:400 14px/1.5 var(--rr-font);color:#435f5c}
+:is(#rrInfo>details,#md97>#mdContent+details,#hhDebtPanel .rrInfoPanel,#hhFeePanel .rrInfoPanel,#hhRegular>.rrInfoPanel,#session12>.rrInfoPanel,#searchPage>details,#searchPage #rrHistory,#searchPage #ftDetails,#searchPage .resultHead>.rrRelated)>summary{font:500 14px/1.5 var(--rr-font);color:#435f5c;cursor:pointer}
+:is(#rrInfo>details,#md97>#mdContent+details,#hhDebtPanel .rrInfoPanel,#hhFeePanel .rrInfoPanel,#hhRegular>.rrInfoPanel,#session12>.rrInfoPanel,#searchPage>details,#searchPage #rrHistory,#searchPage #ftDetails,#searchPage .resultHead>.rrRelated)[open]>summary{margin-bottom:12px;color:var(--rr-teal)}
 @media(min-width:681px){
  #session12 header{position:relative;padding:28px 25% 28px 26px;margin:18px 0}
  #session12 header>svg{float:none;position:absolute;right:3%;top:50%;transform:translateY(-50%);height:auto;margin:0}

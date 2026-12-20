@@ -13,6 +13,8 @@ async function showSources({text,raw,places,place,party,state,data,authors,snaps
  const years=raw.match(/\b20(?:2\d|1\d)\b/g)||[]
  const intent=norm(raw)
  const council=/sitz(e|verteilung|zahl)|mandat|gemeinderatswahl|wahl(ergebnis)? |gremien|ausschuss|ausschuss(e)?|ratsmitglied|im rat vertreten/.test(intent)
+ const wastewater=/(?:abwasser|niederschlagswasser|regenwasser|schmutzwasser|trinkwasser|\bwasser)(?:geb[üu]e?hr|preis|tarif)|(?:wasser|abwasser).*grundgeb|grundgeb.*wasser|musterhaushalt.*wasser/i.test(raw)
+ if(wastewater&&!party&&!state)rrFeeAnswer(facts,raw,scoped?towns:[],years,node,link)
  const budget=/kost|aufwand|aufwendung|ausgab|ausgeb|ausgegeb|ausgeben|gibt|geben|euro|€|pro kopf|einwohner|deckungs|netto|ertrag|haushalt|budget|veranschlag|planansatz|zuschuss|produktgruppe|finanz/.test(intent)
  const selected=budgets.filter(d=>towns.includes(d.name))
  const single=towns.length===1
@@ -33,7 +35,7 @@ async function showSources({text,raw,places,place,party,state,data,authors,snaps
   const c=towns[0],d=selected[0]
   node(facts,'small',c+' · '+data.filter(r=>r[0]===c).length+' Einträge · '+(snapshot.cities?.[c]?.docs||0)+' PDFs · '+(d?Object.keys(d.values).length:0)+' Planwerte · Wahl 2024')
  }
- if(code&&(budget||!council)&&!party&&!state){
+ if(!wastewater&&code&&(budget||!council)&&!party&&!state){
   const p=node(facts,'article');node(p,'small','PLAN 2026 · PRODUKTGRUPPE '+code)
   node(p,'h3',labels[code])
   const per=/einwohner|pro kopf/.test(intent),cover=/deckungsgrad|kostendeckung/.test(intent),net=/netto/.test(intent),income=/ertrag|einnahmen/.test(intent),gap=/deckungslucke|zuschussbedarf/.test(intent)
@@ -105,7 +107,7 @@ async function showSources({text,raw,places,place,party,state,data,authors,snaps
  const ok=r=>towns.includes(r[0])&&(!years.length||years.includes(String(r[4])))&&(!party||authors.get(r)?.names.some(g=>norm(g).includes(norm(party.split('/')[0]))))
  const matched=data.filter(r=>ok(r)&&(!query||rrMetadata(plan,query,r.slice(0,5).join(' '))))
  const meta=extra(sources,'RIS und Amtsblätter · '+matched.length+' Einträge')
- meta.open=!!query&&matched.length>0&&matched.length<=4&&!code
+ meta.open=!!query&&matched.length>0&&(wastewater||matched.length<=4&&!code)
  showRows(meta,matched,(a,r)=>{
   node(a,'small',r[0]+' · '+r[4]+' · '+r[1]+' '+r[2]);node(a,'h4',r[3]);link(a,r[5],'Originalvorgang')
  })

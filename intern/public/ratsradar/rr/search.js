@@ -38,8 +38,13 @@ function rrPlan(s){
  const original=[...new Set(rrNorm(s).match(/[a-zäöü0-9]+/g)||[])]
  const expand=document.getElementById('rrExpand').checked
  let words=expand?original.filter(t=>!rrStops.has(t)):original
+ if(expand&&/^\s*wie\s+hoch\s+(sind|ist|waren|war)\s/i.test(s)){
+  words=words.filter(t=>!['wie','hoch','sind','ist','waren','war','vergleich'].includes(t))
+ }
  if(!words.length)words=original
  const sets=words.map(t=>{
+  if(expand&&/^abwassergeb(ü|ue)hr(en)?$/.test(t))
+   return ['abwassergebühr','abwassergebuehr','schmutzwassergebühr','niederschlagswassergebühr','regenwassergebühr']
   const group=expand&&rrGroups.find(g=>g.includes(t))
   return group||[t]
  })

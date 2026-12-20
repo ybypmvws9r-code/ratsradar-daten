@@ -85,6 +85,7 @@ for f in ['authors','search','app','load']:
   pilot=json.dumps(cases,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')
   labels=(mod/'budget.js').read_text().split(' const topics=',1)[1].splitlines()[0]
   code=code.replace('render();ft.start()', 'render();const ready=ft.start();startAsk('+pilot+',data,authorMap,snapshot,request("kreis.json").then(r=>r.json()).catch(()=>null),ready,ft,'+mandate+','+module_json('budget.json')+','+labels+',rrMeetings)',1)
+  code+='\n'+(mod/'fees.js').read_text().replace('/*FEES*/{}',(mod/'fees.json').read_text().strip())
   code+='\n'+(mod/'sources.js').read_text()
   flows=json.loads(module_json('flows.local.json'))
   code+='\nconst rrFlows='+json.dumps(flows,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')+';\n'

@@ -145,6 +145,8 @@ function setupDebt(root,by){
  }
  function show(on){
   finance.hidden=true
+  by('hhFeePanel').hidden=true
+  by('hhFees').setAttribute('aria-pressed','false')
   button.setAttribute('aria-pressed','false')
   panel.hidden=!on;by('hhRegular').hidden=on
   tab.setAttribute('aria-pressed',String(on))

@@ -104,6 +104,7 @@ function startAsk({rows,date},data,authors,snapshot,county,ready,ft,councils,bud
   el('askMotions').hidden=!list.length&&(!party.value&&!state.value||prominent)
   const placesCount=new Set(list.map(([r])=>r.city)).size
   el('askSummary').textContent=list.length?list.length+(list.length===1?' Fundstelle':' Fundstellen')+' in '+placesCount+(placesCount===1?' Kommune':' Kommunen')+' · '+Object.entries(counts).map(([k,v])=>k+' '+v).join(' · '):'Keine passende Fundstelle im Pilotbestand. Versuche ein Stichwort wie „Bücherei“ oder eine Vorlagennummer. Das schließt weitere Anträge nicht aus.'
+  if(!list.length&&el('askMotions').hidden)el('askSummary').textContent=''
   if(countQuestion&&list.length){
    const answer=document.createElement('p')
    const group=filter||party.value
