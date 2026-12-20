@@ -281,7 +281,7 @@ function startHome({calendarFeeds,ft,data,topics,rules,budgets,labels,cities,all
   button(actions,next?'Sitzung öffnen →':'Sitzungen öffnen →',()=>{
    if(next)go(next);else startCalendar.place(town)
   })
-  rrCalendarButton(actions,next)
+  rrCalendarButton(session,next)
   const feeds=calendarFeeds[town]?.feeds
   rrSubscriptions(session,feeds,chosen.length?[...Object.keys(feeds||{}).filter(council),...chosen]:[])
   const budget=panel('Mein Haushalt · Plan 2026')

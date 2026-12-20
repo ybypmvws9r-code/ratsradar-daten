@@ -442,8 +442,9 @@ function rrCalendarButton(parent,m){
  if(!m?.ical)return
  const b=document.createElement('button')
  b.type='button';b.className='rrIcs'
- b.textContent='In Kalender übernehmen'
- b.title='Einzeltermin als iCalendar-Datei öffnen'
+ b.title='In Kalender übernehmen'
+ b.setAttribute('aria-label',b.title)
+ b.innerHTML='<svg aria-hidden="true" focusable="false" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-9 3v5m-2.5-2.5h5"/></svg>'
  b.onclick=()=>{
   const a=document.createElement('a')
   const url=URL.createObjectURL(new Blob([m.ical],{type:'text/calendar;charset=utf-8'}))
@@ -451,7 +452,10 @@ function rrCalendarButton(parent,m){
   document.body.append(a);a.click();a.remove()
   setTimeout(()=>URL.revokeObjectURL(url),60000)
  }
- parent.append(b)
+ const head=document.createElement('div'),labels=document.createElement('div')
+ head.className='rrMeetingHead'
+ labels.append(...parent.querySelectorAll(':scope > small, :scope > h2'))
+ head.append(labels,b);parent.prepend(head)
 }
 function rrSubscriptions(parent,feeds,chosen=[]){
  if(!feeds?.['']||!/^https?:$/.test(location.protocol))return
