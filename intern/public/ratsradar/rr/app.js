@@ -281,6 +281,15 @@ let rows=data.filter(r=>{const [c,t,n,h,y,s,x,pdf,d]=r;return accepts(authorMap.
 (!kind.value||(kind.value==='antrag'?/^(Fraktionsantrag|Haushaltsantrag|Änderungsantrag|Antrag )/.test(t):kind.value==='Fraktionsantrag'?t.startsWith(kind.value):t===kind.value))&&
 ft.matches(r,rrMetadata(plan,q.value,[c,t,n,h,y,d?.split('-').reverse().join('.')].join(' ')))})
 rows=analyze(rows)
+const idle=!words.length&&!active&&!city.value&&!year.value&&!kind.value&&!filters.some(f=>f.value)
+el('jump').hidden=el('count').hidden=idle
+if(idle){
+ el('count').textContent=''
+ el('list').replaceChildren()
+ el('more').hidden=true
+ compareTopics(new Map(),[])
+ return
+}
 const score=r=>words.filter(w=>r[3].toLowerCase().includes(w)).length
 rows.sort((a,b)=>score(b)-score(a))
 const groups=new Map()
@@ -354,6 +363,12 @@ function kreisLink(p,u,t){
 }
 function showCounty(){
  const raw=kQ.value.trim(),filter=kSelect.value,plan=rrPlan(raw)
+ if(!raw&&!filter){
+  kRoot.textContent=''
+  el('extraCount').textContent=''
+  el('kBackup').hidden=el('kRegion').hidden=true
+  return
+ }
  const matches=t=>rrMetadata(plan,raw,t)
  let count=0,topics=0,meetings=0
  kRoot.replaceChildren()

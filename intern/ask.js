@@ -55,6 +55,12 @@ function startAsk({rows,date},data,authors,snapshot,county,ready,ft,councils,bud
  const alias={bibliothek:'bucherei',stadtbibliothek:'bucherei',kindergarten:'kita',kindertagesstatten:'kita',verpackungsabgabe:'verpackungssteuer',leerstand:'wohnungsleerstand'}
  function draw(shown=25){
   startBorder.ask?.()
+  if(!q.value.trim()&&!town.value&&!party.value&&!state.value){
+   ++askSequence
+   for(const id of ['askSummary','askList','askFacts','askSources'])el(id).replaceChildren()
+   el('askMotions').hidden=true
+   return
+  }
   let text=norm(q.value.trim()),num=text.match(/\b(?:ha|hh)\s*\/?\s*0*(\d{1,3})\b/)
   const places=[]
   for(const t of towns){

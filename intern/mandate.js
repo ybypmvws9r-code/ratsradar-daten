@@ -184,6 +184,7 @@ function startMandate(data,standalone=false){
   if(!view){detail(city.value);return}
   by('mdPrompt').textContent=view===1?'Kommune oder Gruppenbezeichnung':'Ort oder Gremienname'
   query.placeholder=view===1?'z. B. Grüne, FWV oder Altbach':'z. B. Umwelt, Bildung oder Verkehr'
+  if(!query.value.trim())return
   const terms=query.value.trim().toLowerCase().split(/\s+/)
   const match=s=>terms.every(t=>s.toLowerCase().includes(t))
   const status=el(out,'p',null,'sub'),grid=el(out,'div',null,'tiles')

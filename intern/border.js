@@ -124,6 +124,11 @@ async function startBorder({state,el,fmt,esc,today,rules,data}){
    if(named)select.value=named.id
    select.disabled=!!named
    const years=q.filter(w=>/^20\d\d$/.test(w)),terms=q.filter(w=>!years.includes(w))
+   if(!query.trim()&&!city&&!year&&!select.value){
+    note.textContent=''
+    out.replaceChildren()
+    return
+   }
    const list=entries.filter(e=>chosen.includes(e.t)&&(!year||e.day.startsWith(year))&&(!years.length||years.includes(e.day.slice(0,4)))&&matches(e,terms))
    note.textContent=list.length+' passende Tagesordnungspunkte · '+chosen.length+' Nachbarorte. Separat gezählt. Es gelten Ort, Suchwörter und Jahr. Kein Nachweis eines Beschlusses.'
    out.replaceChildren()

@@ -332,6 +332,16 @@ function startCases(rows,data,authors,meetings){
   const showAgenda=terms.length>0&&!el('caseParty').value&&!el('caseState').value
   stages.lastElementChild.hidden=!showAgenda
   if(!showAgenda&&stage===4)stage=0
+  if(!terms.length&&!stage&&!filters.some(([id])=>el(id).value)){
+   Array.from(stages.children).forEach((btn,i)=>{
+    btn.setAttribute('aria-pressed',String(i===0))
+    btn.lastChild.textContent=''
+   })
+   el('caseCount').textContent=''
+   list.replaceChildren()
+   more.hidden=true
+   return
+  }
   const base=records.filter(r=>(r.stage!==4||showAgenda)&&filters.every(([id,k])=>!el(id).value||el(id).value===String(r[k])||(k==='period'&&r.periods?.includes(el(id).value)))&&terms.every(w=>w.length===1?r.search.split(/[^a-zäöü0-9]+/).includes(w):r.search.includes(w)))
   const counts=[base.length,0,0,0,0]
   for(const r of base)counts[r.stage]++

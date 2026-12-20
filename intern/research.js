@@ -6,6 +6,9 @@ function rrResearch({meetings,county,budgets,labels,ask}){
  top.id='rrResearch'
  el('rrNavigation').after(top)
  top.append(hero)
+ const trendIntro=el('trends').querySelector('.intro')
+ trendIntro.hidden=true
+ const inventory=hero.querySelector('small'),searchInventory=inventory.textContent
  hero.querySelector('h1').textContent='Was möchtest du wissen?'
  input.placeholder='Thema, Frage oder Aktenzeichen'
  const controls=document.createElement('div')
@@ -283,6 +286,9 @@ function rrResearch({meetings,county,budgets,labels,ask}){
   view=id
   if(id==='searchTab')unpackRegion()
   controls.hidden=el('where').hidden=id!=='searchTab'
+  const trending=id==='trendTab'
+  hero.querySelector('h1').textContent=trending?trendIntro.querySelector('h1').textContent:'Was möchtest du wissen?'
+  inventory.textContent=trending?trendIntro.querySelector('small').textContent:searchInventory
   input.placeholder=id==='trendTab'?'Trendbegriff filtern':'Thema, Frage oder Aktenzeichen'
   if(view==='searchTab')input.dispatchEvent(new Event('input'))
   run()
