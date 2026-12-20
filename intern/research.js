@@ -254,7 +254,7 @@ function rrResearch({meetings,county,budgets,labels,ask}){
   clearTimeout(timer)
   if(view==='askTab')ask(input.value)
   else if(view==='trendTab'){
-   el('findTerm').value=input.value;el('findTerm').dispatchEvent(new Event('input'))
+   trendFilter.dispatchEvent(new Event('input'))
   }else draw()
  }
  function defer(){clearTimeout(timer);timer=setTimeout(run,300)}
@@ -289,11 +289,17 @@ function rrResearch({meetings,county,budgets,labels,ask}){
   const trending=id==='trendTab'
   hero.querySelector('h1').textContent=trending?trendIntro.querySelector('h1').textContent:'Was möchtest du wissen?'
   inventory.textContent=trending?trendIntro.querySelector('small').textContent:searchInventory
-  input.placeholder=id==='trendTab'?'Trendbegriff filtern':'Thema, Frage oder Aktenzeichen'
+  input.hidden=hero.querySelector('.line').hidden=trending
+  trendFilter.hidden=!trending
+  if(trending)trendFilter.value=''
   if(view==='searchTab')input.dispatchEvent(new Event('input'))
   run()
  })
  top.hidden=true
  el('ask11').querySelector('header').hidden=true
- el('findTerm').hidden=true
+ const trendFilter=el('findTerm')
+ trendFilter.hidden=true
+ trendFilter.placeholder='Trendbegriff filtern'
+ trendFilter.setAttribute('aria-label',trendFilter.placeholder)
+ input.after(trendFilter)
 }

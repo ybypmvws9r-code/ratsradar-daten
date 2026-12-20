@@ -566,8 +566,9 @@ body #tabs[hidden],#rrNavigation [hidden]{display:none!important}
 @media(max-width:600px){
  #rrResearch .rrScope{grid-template-columns:minmax(0,1fr)}
 }
+#rrResearch .searchBox #findTerm{margin:0;border:none;padding:13px}
 #rrResearch .searchBox{display:flex;gap:6px;flex-wrap:nowrap}
-#rrResearch #q{flex:1 1 0%;min-width:0;width:100%;box-sizing:border-box}
+#rrResearch :is(#q,#findTerm){flex:1 1 0%;min-width:0;width:100%;box-sizing:border-box}
 #rrResearch .rrScope label{min-width:0}
 #rrResearch .rsTyped>.line{display:none}
 #rrResearch .rsActions{margin:12px 0 8px;align-items:start}
@@ -581,7 +582,7 @@ body #tabs[hidden],#rrNavigation [hidden]{display:none!important}
 #searchPage .rsFold details{margin-block:8px}
 @media(max-width:600px){
  #rrResearch .searchBox{flex-direction:column}
- #rrResearch #q{flex:auto;width:100%;max-width:none;min-height:44px}
+ #rrResearch :is(#q,#findTerm){flex:auto;width:100%;max-width:none;min-height:44px}
 }
 .rrDateActions,.rrFeed>div{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .rrDateActions{margin-top:auto;padding-top:12px}
