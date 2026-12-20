@@ -6,6 +6,7 @@
   --rr-pale: #e5efeb;
   --rr-edge: #afc8be;
   --rr-radius: 9px;
+  --rr-panel-gap: 8px;
   --rr-control: 44px;
   --rr-title: clamp(26px, 4vw, 38px);
 }
@@ -57,7 +58,7 @@ body :is(select,input:not([type]),input:is([type=text],[type=search],[type=passw
 body select:not([multiple]) {
   appearance: none;
   padding-right: 34px !important;
-  background-image: linear-gradient(45deg,transparent 50%,var(--rr-teal) 50%),linear-gradient(135deg,var(--rr-teal) 50%,transparent 50%) !important;
+  background-image: linear-gradient(45deg,transparent 50%,var(--rr-arrow,var(--rr-teal)) 50%),linear-gradient(135deg,var(--rr-arrow,var(--rr-teal)) 50%,transparent 50%) !important;
   background-position: right 17px center,right 12px center !important;
   background-repeat: no-repeat !important;
   background-size: 5px 5px !important;
@@ -307,8 +308,8 @@ body .rrRelated button{display:block;width:100%;text-align:left;background:#e5ef
 
 /* Neue Infopanels als direkte details-Kinder von #rrInfo einfügen.
    Schrift, Pfeil, Abstände und Farben werden hier zentral festgelegt. */
-#rrInfo{margin:24px 0 16px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
-:is(#rrInfo>details,#md97>#mdContent+details,#hhDebtPanel .rrInfoPanel,#hhRegular>.rrInfoPanel,#session12>.rrInfoPanel,#searchPage>details,#searchPage #rrHistory,#searchPage #ftDetails,#searchPage .resultHead>.rrRelated){margin:0;padding:12px 16px;background:var(--rr-pale);border:0;border-radius:12px;overflow-wrap:anywhere;font:400 14px/1.5 var(--rr-font);color:#435f5c}
+#rrInfo{margin:24px 0 16px;display:grid;grid-template-columns:minmax(0,1fr);gap:var(--rr-panel-gap)}
+:is(#rrInfo>details,#md97>#mdContent+details,#hhDebtPanel .rrInfoPanel,#hhRegular>.rrInfoPanel,#session12>.rrInfoPanel,#searchPage>details,#searchPage #rrHistory,#searchPage #ftDetails,#searchPage .resultHead>.rrRelated){margin:var(--rr-panel-margin,0);padding:12px 16px;background:var(--rr-pale);border:0;border-radius:12px;overflow-wrap:anywhere;font:400 14px/1.5 var(--rr-font);color:#435f5c}
 :is(#rrInfo>details,#md97>#mdContent+details,#hhDebtPanel .rrInfoPanel,#hhRegular>.rrInfoPanel,#session12>.rrInfoPanel,#searchPage>details,#searchPage #rrHistory,#searchPage #ftDetails,#searchPage .resultHead>.rrRelated)>summary{font:500 14px/1.5 var(--rr-font);color:#435f5c;cursor:pointer}
 :is(#rrInfo>details,#md97>#mdContent+details,#hhDebtPanel .rrInfoPanel,#hhRegular>.rrInfoPanel,#session12>.rrInfoPanel,#searchPage>details,#searchPage #rrHistory,#searchPage #ftDetails,#searchPage .resultHead>.rrRelated)[open]>summary{margin-bottom:12px;color:var(--rr-teal)}
 @media(min-width:681px){
@@ -510,7 +511,7 @@ body :is(#cases16,#ask11,#searchPage) .neighbor>label>input[type=checkbox]{flex:
 /* Einheitlicher Abstand zwischen den aufklappbaren Bereichen */
 main:has(#session12:not([hidden]))>#rrInfo{margin-top:8px}
 #session12>.rrInfoPanel{margin-top:16px}
-#searchPage>details{margin-block:8px}
+#searchPage>details{--rr-panel-margin:var(--rr-panel-gap) 0}
 #searchPage .pdfPanel .line:has(>#ftDetails){align-items:flex-start;gap:8px;flex-wrap:wrap}
 #searchPage #ftDetails{flex:1 1 350px;min-width:0}
 #searchPage .resultHead>.rrRelated{min-width:0;max-width:100%}
@@ -524,8 +525,14 @@ main:has(#session12:not([hidden]))>#rrInfo{margin-top:8px}
 body .rrApp button{background:var(--rr-pale);color:var(--rr-teal);border:none;border-radius:10px;font:600 15px var(--rr-font);padding:10px 14px;min-height:44px;width:auto;cursor:pointer}
 body label.rrMenu,.rrApp [hidden]{display:none}
 @media(max-width:600px){
- body label.rrMenu{display:block;width:100%;text-align:left;margin-bottom:8px}
- body label.rrMenu select{display:block;width:100%;margin-top:5px}
+ body label.rrMenu{display:block;width:100%;text-align:left;margin-bottom:16px}
+ body label.rrMenu select{
+   --rr-arrow:white;
+   display:block;width:100%;margin-top:5px;
+   background-color:var(--rr-teal)!important;border-color:var(--rr-teal)!important;
+   color:white!important;font-weight:650!important;
+ }
+ body label.rrMenu option{background:white;color:var(--rr-ink)}
  body .rrMenu + #tabs{display:none}
  body:has(#openRR){margin:0 auto;padding:16px}
  body:has(#openRR) article{padding:18px}
