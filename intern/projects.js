@@ -390,6 +390,10 @@ function rrOwnProjects(picker,context){
   if(migrated)save(projects)
   draw()
  }catch{original=undefined;projects=[];status.textContent='Lokale Projekte konnten nicht geladen werden.'}
+ // Local suggestions only. Never feed personal project names to public exports.
+ rrOwnProjects.suggestions=(city,title,ref)=>projects.filter(p=>
+  rrProjectTown(p.city)===rrProjectTown(city)&&rrOwnMatch(p).reason(title,ref)
+ ).map(p=>p.title)
  rrOwnProjects.fromResearch=(title,town)=>{
   document.getElementById('homeTab').click()
   edit({title:title.slice(0,120),city:town||picker.value})

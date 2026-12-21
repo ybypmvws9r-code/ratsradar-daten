@@ -383,5 +383,8 @@ function fullText(data,el,rerender){
   }
   return found
  }
- return {savedDocuments,yearInfo,includeYear,yearLabel,lookup,pdfCount,start,run,matches,decorate,reset,tally,waiting:()=>pending||error}
+ function attachments(row){
+  return (access.get(row)||[]).map(id=>({title:docs[id][1],url:docs[id][2]}))
+ }
+ return {attachments,savedDocuments,yearInfo,includeYear,yearLabel,lookup,pdfCount,start,run,matches,decorate,reset,tally,waiting:()=>pending||error}
 }

@@ -602,3 +602,17 @@ body #tabs[hidden],#rrNavigation [hidden]{display:none!important}
 :is(#home20,#sessionView) .rrMeetingHead button.rrIcs:hover{background:#d3e9e1;color:var(--rr-teal)}
 .rrIcs:focus-visible{outline:2px solid var(--rr-teal);outline-offset:3px}
 .rrIcs svg{display:block;width:22px;height:22px;position:static}
+#session12 .rrPrep{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+#session12 .rrPrep button{margin:0;min-height:44px}
+#session12 .rrPrep button:first-child{background:#104c47;color:white}
+#session12 .rrPrep small{flex-basis:100%;font-weight:400;line-height:1.55}
+#session12 .rrPrepItem h4{margin:16px 0 4px}
+#session12 .rrPrepItem p{margin:4px 0;overflow-wrap:anywhere}
+#session12 .rrFolder{padding:16px;margin:12px 0;background:white;border:1px solid #c9e2d9;border-radius:14px;overflow-wrap:anywhere;scroll-margin-top:100px}
+#session12 .rrFolder h3{margin:0}
+#session12 .rrFolder h4{margin:15px 0 5px}
+#session12 .rrFolder section>h4:first-child{background:#e5f1eb;padding:12px;border-radius:9px}
+#session12 .rrFolder p{margin:6px 0;line-height:1.55}
+#session12 .rrFolder select{width:100%;max-width:100%;min-width:0;text-overflow:ellipsis}
+#session12 .rrFolder>button{margin:12px 6px 0 0;min-height:44px}
+#session12 .rrFolder[hidden],#session12 .rrFolder section[hidden]{display:none!important}
