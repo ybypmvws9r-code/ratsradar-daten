@@ -9,22 +9,35 @@ def key(u):return digest(u.encode())
 def path(u,pdf=True):return cache/(key(u)+('.text.gz' if pdf else '.page.gz'))
 def read(u,pdf=True):return gzip.decompress(path(u,pdf).read_bytes()).decode()
 locks={};last={}
-def fetch(u,pdf=True,large=False):
+def fetch(u,pdf=True,large=False,*,_target=None):
  p=path(u,pdf)
  if p.exists() and time.time()-p.stat().st_mtime < (30 if pdf else 1)*86400:return 'cached'
  host=urlsplit(u).hostname
  if not host or not u.startswith('https://') or not (host.endswith(('.ris-portal.de','.gremien.info')) or host in ['www.altenriet.de','www.schlaitdorf.de','ris.aichwald.de','www.leinfelden-echterdingen.sitzung-online.de','ris.esslingen.de','meeting-mobile.de','www.kohlberg.de','www.hochdorf.de','www.lichtenwald.de','lichtenwald.mein-intra.net']):return 'domain'
+ inspect_page=not pdf and host in ('www.leinfelden-echterdingen.sitzung-online.de','ris.esslingen.de')
+ target=_target or u
+ if _target:
+  src,dst=urlsplit(u),urlsplit(target)
+  if (not inspect_page or dst.scheme!='https' or dst.netloc!=src.netloc or dst.username is not None
+      or dst.path.rstrip('/')!=src.path.rstrip('/') or dst.query!=src.query):
+   return 'redirect-rejected'
  try:
   with locks.setdefault(host,threading.Semaphore(2)):
    with locks.setdefault('time'+host,threading.Lock()):
     time.sleep(max(0,last.get(host,0)+0.85-time.monotonic()))
     last[host]=time.monotonic()
    if not pdf and host=='ris.esslingen.de':time.sleep(1.0)
-   a=sp.run(['curl','-fsS','--proto','=https','--connect-timeout','15' if not pdf else '8','--max-time','100' if large else '35','--max-filesize','150000000' if large else '45000000',u],capture_output=True,timeout=110 if large else 40)
+   a=sp.run(['curl','-fsS','--proto','=https','--connect-timeout','15' if not pdf else '8','--max-time','100' if large else '35','--max-filesize','150000000' if large else '45000000',*(['-w','\\n%{http_code}\\n%{redirect_url}'] if inspect_page else []),target],capture_output=True,timeout=110 if large else 40)
    if a.returncode:
     if b'429' in a.stderr:last[host]=time.monotonic()+60
     return 'curl'+str(a.returncode)
    b=a.stdout
+  if inspect_page:
+   b,code,redirect=b.rsplit(b'\n',2)
+   if code in (b'301',b'302',b'303',b'307',b'308'):
+    if not redirect or _target:return 'redirect-unresolved'
+    return fetch(u,False,large,_target=redirect.decode('utf-8'))
+   if code!=b'200':return 'page-http-'+code.decode('ascii')
   if pdf:
    if b'%PDF-' not in b[:500]:return 'noPDF'
    a=sp.run(['pdftotext','-enc','UTF-8','-','-'],input=b,capture_output=True,timeout=60 if large else 25)
