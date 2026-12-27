@@ -25,6 +25,41 @@ assert.equal(rows.length,1)
 assert.equal(cal.Teststadt.sessions.length,2)
 """
   subprocess.run(['node','-e',script],check=True)
+class PartialRefresh(unittest.TestCase):
+ def test_batch(self):
+  import sys
+  repo=Path(__file__).resolve().parents[1]/'repo'
+  with patch.object(sys,'path',[str(repo),*sys.path]):
+   import publish
+   with patch.object(publish,'load',return_value=json.loads((repo/'cities.json').read_text())):
+    import update
+  def attempt(broken,args=()):
+   sources={city:(Path('fixture'),[[city,'','','Test',2026,'https://example.org/','','']]) for city in ('Owen','Nürtingen')}
+   state={city:{'checked':'2025-01-01'} for city in sources}
+   def fake(city,rows):
+    if city in broken:raise ValueError('fixture')
+    return rows
+   with patch.object(update,'enabled',set(sources)), patch.object(update,'meetings',fake), patch.object(update,'snapshot',return_value=(sources,state)), patch.object(update,'save'), patch('builtins.print'):
+    update.main(args)
+   return state
+  state=attempt({'Owen'})
+  self.assertEqual(state['Owen'],dict(checked='2025-01-01',error=update.today.isoformat()))
+  self.assertEqual(state['Nürtingen'],dict(checked=update.today.isoformat()))
+  with self.assertRaises(SystemExit):attempt({'Owen','Nürtingen'})
+  with self.assertRaises(SystemExit):attempt({'Owen'},['Owen'])
+ def test_redirect(self):
+  import fetch
+  from types import SimpleNamespace
+  u='https://ris.esslingen.de/termin'
+  def response(body):return SimpleNamespace(returncode=0,stdout=body)
+  with tempfile.TemporaryDirectory() as tmp, patch.object(fetch,'cache',Path(tmp)), patch.object(fetch.sp,'run') as req, patch.object(fetch.time,'sleep'):
+   req.return_value=response(b'\n302\nhttps://example.org/termin')
+   self.assertEqual(fetch.fetch(u,False),'redirect-rejected')
+   self.assertEqual(req.call_count,1)
+   req.side_effect=[response(b'\n301\nhttps://ris.esslingen.de/termin/'),response(b'Agenda\n200\n')]
+   self.assertEqual(fetch.fetch(u,False),'ok')
+   self.assertEqual(fetch.read(u,False),'Agenda')
+
 class Quality(unittest.TestCase):
  def test_gate(self):
   import daily, datetime
