@@ -125,10 +125,27 @@ def update(only=None):
             status[city]={'checked':today.isoformat()}
         except Exception as exc:
             status.setdefault(city,{})['error']=today.isoformat()
-            failures.append(city);print('::warning::',city,type(exc).__name__,flush=True)
+            failures.append(city)
+            frame=exc.__traceback__
+            while frame.tb_next and frame.tb_next.tb_frame.f_code.co_name!='ensure':
+                frame=frame.tb_next
+            print('::warning::',city,type(exc).__name__,frame.tb_frame.f_code.co_name,frame.tb_lineno,flush=True)
     save(sources,status)
     if failures:print('Archivstand beibehalten:',failures)
     return failures
 if __name__=='__main__':
     errors=update(sys.argv[1:])
-    if errors:sys.exit(1)
+    if errors:
+        # Keep targeted updates strict. A scheduled batch can publish the
+        # validated towns only if the failed towns retain a visible error.
+        # publish.py propagates these flags to daily.review and retry.
+        if sys.argv[1:] or len(errors)==len(enabled):
+            sys.exit(1)
+        _, persisted=snapshot()
+        for city in enabled:
+            meta=persisted.get(city,{})
+            if city in errors:
+                ensure(meta.get('error')==today.isoformat())
+            else:
+                ensure(meta.get('checked')==today.isoformat() and not meta.get('error'))
+        print(f'::warning::Teilaktualisierung – {len(enabled)-len(errors)} von {len(enabled)} Ratsquellen bestätigt. Bei den übrigen bleibt der Archivstand erhalten.')
