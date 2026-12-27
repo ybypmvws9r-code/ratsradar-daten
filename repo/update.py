@@ -133,13 +133,13 @@ def update(only=None):
     save(sources,status)
     if failures:print('Archivstand beibehalten:',failures)
     return failures
-if __name__=='__main__':
-    errors=update(sys.argv[1:])
+def main(args):
+    errors=update(args)
     if errors:
         # Keep targeted updates strict. A scheduled batch can publish the
         # validated towns only if the failed towns retain a visible error.
         # publish.py propagates these flags to daily.review and retry.
-        if sys.argv[1:] or len(errors)==len(enabled):
+        if args or len(errors)==len(enabled):
             sys.exit(1)
         _, persisted=snapshot()
         for city in enabled:
@@ -149,3 +149,6 @@ if __name__=='__main__':
             else:
                 ensure(meta.get('checked')==today.isoformat() and not meta.get('error'))
         print(f'::warning::Teilaktualisierung – {len(enabled)-len(errors)} von {len(enabled)} Ratsquellen bestätigt. Bei den übrigen bleibt der Archivstand erhalten.')
+
+if __name__=='__main__':
+    main(sys.argv[1:])
