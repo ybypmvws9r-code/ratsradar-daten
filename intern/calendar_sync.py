@@ -276,14 +276,27 @@ def le_month(base,h):
         yield r
 
 def le_calendar(base):
+    from playwright.sync_api import TimeoutError as CalendarTimeout
+    import time
+    try:
+        return le_calendar_once(base)
+    except CalendarTimeout:
+        # Restart the entire calendar, never merge a partially navigated month.
+        print('Leinfelden-Echterdingen: Zeitlimit, zweiter Kalenderabruf')
+        time.sleep(5)
+        return le_calendar_once(base)
+
+def le_calendar_once(base):
     from playwright.sync_api import sync_playwright
     import shutil
     with sync_playwright() as pw:
         browser=pw.chromium.launch(executable_path=shutil.which('google-chrome') or shutil.which('chromium'))
         p=browser.new_page(locale='de-DE')
         p.set_default_timeout(12000)
-        p.goto(url.urljoin(base,'si010'),wait_until='domcontentloaded')
-        p.wait_for_selector('.calendar tr td')
+        response=p.goto(url.urljoin(base,'si010'),wait_until='domcontentloaded',timeout=30000)
+        if response is None or not response.ok:
+            raise ValueError('Kalender nicht erreichbar')
+        p.wait_for_selector('.calendar tr td',timeout=25000)
         entries=[]
         start=dt.date.fromisoformat(today)-dt.timedelta(days=90)
         back=int(today[:4])*12+int(today[5:7])-start.year*12-start.month
