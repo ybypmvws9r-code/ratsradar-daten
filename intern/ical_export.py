@@ -84,7 +84,9 @@ def prepare(calendar,dest=None):
         sessions=entry.get('sessions',[])
         groups={}
         for m in sessions:
-            if urlsplit(m.get('url','')).hostname!=urlsplit(sources[city]).hostname:continue
+            if urlsplit(m.get('url','')).hostname!=urlsplit(sources[city]).hostname:
+                from le_notices import URL
+                if city!='Leinfelden-Echterdingen' or not m.get('notice') or not re.fullmatch(re.escape(URL)+r'#anker[0-9]+',m['url']):continue
             single=event(city,m)
             if single:m['ical']=serialize(HEADER+single+['END:VCALENDAR'])
             public=event(city,m,True)

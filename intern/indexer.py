@@ -3,7 +3,7 @@ import gzip,json,re,unicodedata,datetime,os,sys,hashlib
 from pathlib import Path
 from array import array
 from collections import defaultdict,Counter
-from catalog import catalog,rows_of
+from catalog import catalog,rows_of,page as portal_page
 import fetch
 
 import privacy
@@ -1583,6 +1583,8 @@ def build(source,out,private=False):
  if not rows or not links:raise ValueError('Keine Quellen')
  status=defaultdict(Counter)
  for r in rows:status[r[0]]['rows']+=1
+ for city,u in {(r[0],r[5]) for r in rows if portal_page(r[5]) in fetch.login_pages}:
+  status[city]['loginRequired']+=1
  groups=defaultdict(set);allrows=defaultdict(set)
  ids={};entries=[];inv=defaultdict(lambda:array('I'))
  pilot={'sources':[],'review':[]};pages=0;void=0;ocr_count=0

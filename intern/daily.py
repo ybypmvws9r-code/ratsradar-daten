@@ -76,6 +76,8 @@ def review(index, ft, calendar, plans, councils):
                 if extra.get("error"):
                     warn(name.removeprefix("Blatt "), "Amtsblattabruf offen" if name.startswith("Blatt ") else "Zusatzquelle offen")
             continue
+        if any(x.get("notice") for x in entry.get("sessions", [])):
+            warn(city, "Ratsportal nicht bestätigt. Termine aus öffentlichen Bekanntmachungen der Stadt.")
         failed = sum(bool(x.get("fetchFailed")) for x in entry.get("sessions", []))
         if entry.get("fetchFailed"):
             warn(city, "Kalenderabruf offen")
@@ -93,6 +95,8 @@ def review(index, ft, calendar, plans, councils):
         total, covered = row.get("rows", 0), row.get("covered", 0)
         if total > covered:
             details = []
+            if row.get("loginRequired"):
+                details.append(f'Anmeldung erforderlich bei {row["loginRequired"]} von {total} Einträgen. Kein öffentlicher Volltext.')
             if "linked" in row and total > row["linked"]:
                 details.append(f'{total-row["linked"]} ohne zugeordneten PDF-Link')
             if row.get("excluded"):

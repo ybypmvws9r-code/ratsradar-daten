@@ -85,6 +85,15 @@ def meetings(city,rows):
                 ensure(url.startswith(host+'/'))
                 body=get(url)
                 if 'class="top-item"' not in body and 'Sitzung' in body and not any(r[5]==url for r in rows):continue
+                # Some portals temporarily empty a previously published agenda.
+                # Preserve the archived rows only for this exact past meeting.
+                if (date<today.isoformat() and 'class="top-item"' not in body
+                        and 'Tagesordnungspunkte noch nicht vorhanden' in clean(body)
+                        and dt.date.fromisoformat(date).strftime('%d.%m.%Y') in body
+                        and any(r[5]==url and len(r)>8 and r[8]==date for r in rows)):
+                    batches[url]=[r for r in rows if r[5]==url]
+                    retained.add((city,date))
+                    continue
                 items=ris_items(body,event,city)
             else:
                 mid=int(event['id']);url=host+'/meeting/'+str(mid)
@@ -108,9 +117,11 @@ def meetings(city,rows):
         new=list({r[2]:r for r in reversed(new) if r[2] not in older}.values())
     return sorted(new,key=lambda r:r[8],reverse=True)+[r for r in rows if r[5] not in batches]
 
+retained=set()
 status={}
 def update(only=None):
     global status
+    retained.clear()
     sources,status=snapshot()
     failures=[]
     for city in sorted(enabled):
@@ -122,7 +133,11 @@ def update(only=None):
             print(city,len(old),'→',len(new),flush=True)
             validate(city,new)
             sources[city]=(f,new)
-            status[city]={'checked':today.isoformat()}
+            if any(c==city for c,d in retained):
+                status.setdefault(city,{})['error']=today.isoformat()
+                print('::warning::',city,'Archiv-Tagesordnung beibehalten:',sorted(d for c,d in retained if c==city))
+            else:
+                status[city]={'checked':today.isoformat()}
         except Exception as exc:
             status.setdefault(city,{})['error']=today.isoformat()
             failures.append(city)
@@ -144,7 +159,7 @@ def main(args):
         _, persisted=snapshot()
         for city in enabled:
             meta=persisted.get(city,{})
-            if city in errors:
+            if city in errors or any(c==city for c,d in retained):
                 ensure(meta.get('error')==today.isoformat())
             else:
                 ensure(meta.get('checked')==today.isoformat() and not meta.get('error'))

@@ -108,6 +108,7 @@ def catalog(rows):
     for link in files.get((u,nr,norm(r[3])),[]):
      result.setdefault(link,['Sitzungsunterlage',set()])[1].add(i)
     continue
+   if u in fetch.login_pages:continue
    if u and u not in texts:texts[u]=fetch.read(u,False)
    for link,label in items(r,texts.get(u,'')):
     if urlsplit(link).hostname!=urlsplit(u or r[5]).hostname or not link.startswith('https://'):continue

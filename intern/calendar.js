@@ -516,7 +516,7 @@ function startCalendar(meetings,sources,data,budgets,labels,authors,topics,rules
   const items=m.items||[],n=items.filter(x=>finance.test(x[1])).length
   view.innerHTML=`<article><small>${esc(m.body)} · ${esc(c)}</small><h2>${fmt(m.day)} · ${esc(m.time||'Uhrzeit offen')}${m.time?' Uhr':''}</h2><p>${esc(m.place)}</p>
   ${m.changed?`<p>Ort oder Zeit geändert am ${fmt(m.changed)}</p>`:''}
-  <p>${link(m.url,m.overview?'Zur Sitzungsübersicht':'Zur Sitzung und den Unterlagen')}${m.protocol?' · '+link(m.protocol,'Öffentliches Protokoll'):''} <span class="rrMeetingStatus" style="font-size:13px!important;font-weight:400!important;line-height:1.45;color:${m.fetchFailed||m.stale&&m.day>=today?'#864600':'#486361'}">· ${status?status+' · ':''}Stand ${fmt(m.checked)}</span></p>
+  <p>${link(m.url,m.notice?'Zur öffentlichen Bekanntmachung':m.overview?'Zur Sitzungsübersicht':'Zur Sitzung und den Unterlagen')}${m.protocol?' · '+link(m.protocol,'Öffentliches Protokoll'):''} <span class="rrMeetingStatus" style="font-size:13px!important;font-weight:400!important;line-height:1.45;color:${m.fetchFailed||m.stale&&m.day>=today?'#864600':'#486361'}">· ${status?status+' · ':''}Stand ${fmt(m.checked)}</span></p>
   <p>${items.length?items.length+' Punkte inkl. Unterpunkten · '+n+' mit Finanzhinweis · '+items.filter(x=>x[2]).length+' mit Unterlagen':m.overview?'Im Kalender angekündigt. Noch keine Tagesordnung verlinkt.':m.items?'Keine öffentlichen Punkte erfasst.':'Tagesordnung nicht ausgelesen. Bitte in der Quelle prüfen.'}</p></article>`
   rrCalendarButton(view.firstElementChild,m)
   if(items.length)compact(m,c,view)

@@ -47,6 +47,22 @@ class PartialRefresh(unittest.TestCase):
   self.assertEqual(state['Nürtingen'],dict(checked=update.today.isoformat()))
   with self.assertRaises(SystemExit):attempt({'Owen','Nürtingen'})
   with self.assertRaises(SystemExit):attempt({'Owen'},['Owen'])
+ def test_missing_past_agenda(self):
+  import sys,datetime
+  repo=Path(__file__).resolve().parents[1]/'repo'
+  with patch.object(sys,'path',[str(repo),*sys.path]):
+   import update
+  day='2026-12-08'
+  u='https://owen.ris-portal.de/web/guest/sitzungen?sitzungId=197588'
+  history=[['Owen','Tagesordnungspunkt','TOP 1','Haushalt',2026,u,'','',day]]
+  events=json.dumps([dict(start=day,sessionLink=u,label='GR')])
+  empty='Sitzung am 08.12.2026 Tagesordnungspunkte noch nicht vorhanden'
+  with patch.object(update,'today',datetime.date(2026,12,29)), patch.object(update,'retained',set()), patch.object(update,'status',{}):
+   with patch.object(update,'get',side_effect=[events,empty]):
+    self.assertEqual(update.meetings('Owen',history),history)
+    self.assertEqual(update.retained,{('Owen',day)})
+   with patch.object(update,'get',side_effect=[events,'Sitzung nicht abrufbar']):
+    with self.assertRaises(ValueError):update.meetings('Owen',history)
  def test_redirect(self):
   import fetch
   from types import SimpleNamespace
@@ -56,9 +72,14 @@ class PartialRefresh(unittest.TestCase):
    req.return_value=response(b'\n302\nhttps://example.org/termin')
    self.assertEqual(fetch.fetch(u,False),'redirect-rejected')
    self.assertEqual(req.call_count,1)
+   req.return_value=response(b'\n302\nhttps://ris.esslingen.de/login?test')
+   self.assertEqual(fetch.fetch(u,False),'login-required')
+   self.assertIn(u,fetch.login_pages)
+   self.assertFalse(fetch.path(u,False).exists())
    req.side_effect=[response(b'\n301\nhttps://ris.esslingen.de/termin/'),response(b'Agenda\n200\n')]
    self.assertEqual(fetch.fetch(u,False),'ok')
    self.assertEqual(fetch.read(u,False),'Agenda')
+   self.assertNotIn(u,fetch.login_pages)
 
 class Quality(unittest.TestCase):
  def test_gate(self):

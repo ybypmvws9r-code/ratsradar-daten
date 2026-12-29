@@ -50,3 +50,16 @@ class Calendar(unittest.TestCase):
                 self.assertNotIn(b'secret',b)
                 self.assertEqual(b.count(b'BEGIN:VEVENT'),1 if name else 2)
                 self.assertTrue(b.endswith(b'END:VCALENDAR\r\n'))
+
+class Notices(unittest.TestCase):
+    def test_notice(self):
+        import le_notices as le
+        msg='<p id="anker125">Am Dienstag, 12.01.2027 findet um 17:00 Uhr im Bürgersaal eine öffentliche Sitzung des Stadtwerkeausschusses statt.</p>'
+        row,=le.parse(msg+'<div><ol><li>Beratung</li><li>Nichtöffentlicher Teil</li><li>Geheim</li></ol></div>')
+        self.assertEqual([x[1] for x in row['items']],['Beratung'])
+        self.assertEqual(row['body'],'Stadtwerkeausschuss')
+        city='Leinfelden-Echterdingen'
+        self.assertTrue(prepare({city:{'sessions':[row]}})[city]['feeds'])
+        self.assertFalse(prepare({city:{'sessions':[dict(row,url=le.URL+'#bad')]}})[city]['feeds'])
+        self.assertFalse(list(le.parse(msg.replace('eine öffentliche','eine nicht öffentliche'))))
+        self.assertFalse(list(le.parse(msg.replace('statt','abgesagt statt'))))

@@ -18,13 +18,14 @@ def main():
  # Lichtenwald public links already come from the rendered municipal agenda.
  pages=[u for u in pages if not u.startswith('https://lichtenwald.mein-intra.net/councilservice/')]
  fetch.run(pages,False)
- retry=[u for u in pages if not fetch.path(u,False).exists()]
+ retry=[u for u in pages if u not in fetch.login_pages and not fetch.path(u,False).exists()]
  if retry:
   print(len(retry),'Portalseiten erneut abrufen',flush=True)
   time.sleep(10)
   fetch.run(retry[:50],False)
-  missing=sum(not fetch.path(u,False).exists() for u in retry)
+  missing=sum(u not in fetch.login_pages and not fetch.path(u,False).exists() for u in retry)
   if missing:print(f'::warning::{missing} Portalseiten weiterhin nicht abrufbar')
+ if fetch.login_pages:print(len(fetch.login_pages),'Portalseiten mit Anmeldepflicht, kein weiterer Versuch in diesem Lauf')
  links=catalog(rows)
  if len(links)<len(rows):raise RuntimeError('Unvollständiger Portalkatalog')
  banned=set(Path(__file__).with_name('exclude.txt').read_text().splitlines()) if Path(__file__).with_name('exclude.txt').exists() else set()

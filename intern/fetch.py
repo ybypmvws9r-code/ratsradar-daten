@@ -9,7 +9,9 @@ def key(u):return digest(u.encode())
 def path(u,pdf=True):return cache/(key(u)+('.text.gz' if pdf else '.page.gz'))
 def read(u,pdf=True):return gzip.decompress(path(u,pdf).read_bytes()).decode()
 locks={};last={}
+login_pages=set()
 def fetch(u,pdf=True,large=False,*,_target=None):
+ if not pdf:login_pages.discard(u)
  p=path(u,pdf)
  if p.exists() and time.time()-p.stat().st_mtime < (30 if pdf else 1)*86400:return 'cached'
  host=urlsplit(u).hostname
@@ -35,6 +37,11 @@ def fetch(u,pdf=True,large=False,*,_target=None):
   if inspect_page:
    b,code,redirect=b.rsplit(b'\n',2)
    if code in (b'301',b'302',b'303',b'307',b'308'):
+    dest=urlsplit(redirect.decode('utf-8'))
+    if (dest.scheme=='https' and dest.netloc==host and
+        dest.path.rstrip('/').lower() in ('/logon','/login')):
+     login_pages.add(u)
+     return 'login-required'
     if not redirect or _target:return 'redirect-unresolved'
     return fetch(u,False,large,_target=redirect.decode('utf-8'))
    if code!=b'200':return 'page-http-'+code.decode('ascii')

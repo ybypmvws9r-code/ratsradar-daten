@@ -179,7 +179,13 @@ def collect(pair):
     b=sources[c]
     old={x['url']:x for x in prev.get('sessions',[prev] if prev else []) if window(x['day'])}
     try:
-        if c==LE:entries=le_calendar(b)
+        if c==LE:
+            try:entries=le_calendar(b)
+            except Exception:
+                from le_notices import URL,parse
+                entries=[x for x in parse(fetch(URL)) if window(x['day'])]
+                if not entries:raise
+                print('Leinfelden-Echterdingen: öffentliche Bekanntmachungen',len(entries))
         elif 'ris-portal.de' in b:entries=list(ris(b))
         elif 'gremien.info' in b:entries=list(grem(b))
         elif c=='Esslingen am Neckar':entries=list(ess(b))
@@ -201,12 +207,20 @@ def collect(pair):
             elif c=='Esslingen am Neckar':
                 ess_detail(r,html.fromstring(fetch(l)))
                 add_protocol(r)
+            if (c=='Owen' and r.get('items')==[] and old.get(l,{}).get('items')
+                    and r['day']<today):
+                result[l]=dict(old[l],stale=True,fetchFailed=True)
+                continue
             result[l]=merge(old.get(l),r)
         except Exception as e:
             result[l]=dict(old.get(l,merge(None,r)),stale=True,fetchFailed=True)
         time.sleep(.25)
     for l,x in old.items():
-        if l not in result and x['day']<today and not x.get('overview'):result[l]=dict(x,fetchFailed=False)
+        if l not in result and not x.get('overview'):
+            if c==LE and any(v.get('notice') for v in result.values()):
+                if not any((v['day'],v['time'])==(x['day'],x['time']) for v in result.values()):
+                    result[l]=dict(x,stale=True)
+            elif x['day']<today:result[l]=dict(x,fetchFailed=False)
     return dict(sessions=sorted(result.values(),key=lambda x:(x['day'],x['time'],x['body']))) if result else {}
 def run(old):
     with concurrent.futures.ThreadPoolExecutor(4) as pool:
@@ -294,7 +308,7 @@ def le_calendar_once(base):
         p=browser.new_page(locale='de-DE')
         p.set_default_timeout(12000)
         response=p.goto(url.urljoin(base,'si010'),wait_until='domcontentloaded',timeout=30000)
-        if response is None or not response.ok:
+        if response is None or not response.ok or url.urlsplit(p.url).path.rstrip('/').endswith('/logon'):
             raise ValueError('Kalender nicht erreichbar')
         p.wait_for_selector('.calendar tr td',timeout=25000)
         entries=[]
