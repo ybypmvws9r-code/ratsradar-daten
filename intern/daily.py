@@ -64,21 +64,41 @@ def display(record):
 
 def review(index, ft, calendar, plans, councils):
     """Separate retrieval failures from structural gaps in the current PDF catalog."""
-    errors, gaps = {}, {}
+    errors, gaps, notices = {}, {}, {}
+    today=dt.datetime.now(BERLIN).date().isoformat()
+    def note(city, reason):
+        notices.setdefault(city, []).append(reason)
     def warn(city, reason):
         errors.setdefault(city, []).append(reason)
     for row in index["files"]:
         if row.get("error"):
-            warn(row["city"], "RIS-Abruf offen")
+            held=json.loads(os.getenv('RR_OWEN_ARCHIVE','[]'))
+            if (row['city']=='Owen' and row['error']==today and held
+                    and all(dt.date.fromisoformat(d).isoformat()<today for d in held)):
+                note('Owen','Portal liefert keine Tagesordnung mehr. Archivstand erhalten für '+', '.join(held))
+            else:
+                warn(row["city"], "RIS-Abruf offen")
     for city, entry in calendar.items():
         if city == "_extra":
             for name, extra in entry.items():
                 if extra.get("error"):
                     warn(name.removeprefix("Blatt "), "Amtsblattabruf offen" if name.startswith("Blatt ") else "Zusatzquelle offen")
             continue
-        if any(x.get("notice") for x in entry.get("sessions", [])):
-            warn(city, "Ratsportal nicht bestätigt. Termine aus öffentlichen Bekanntmachungen der Stadt.")
-        failed = sum(bool(x.get("fetchFailed")) for x in entry.get("sessions", []))
+        sessions=entry.get('sessions',[])
+        fallback=city=='Leinfelden-Echterdingen' and any(
+            x.get('notice') and x.get('portalLogin') and x.get('checked')==today and x.get('day','')>=today
+            and not x.get('fetchFailed') and not x.get('stale') for x in sessions)
+        if fallback:
+            note(city,'Ratsportal verlangt Anmeldung. Öffentliche Bekanntmachungen der Stadt verwendet.')
+        elif any(x.get('notice') for x in sessions):
+            warn(city,'Ratsportal nicht bestätigt. Termine aus öffentlichen Bekanntmachungen der Stadt.')
+        failed=sum(bool(x.get('fetchFailed')) for x in sessions)
+        if fallback:
+            archived=sum(bool(x.get('fetchFailed') and x.get('stale') and x.get('day') and x['day']<today) for x in sessions)
+            if archived:note(city,f'{archived} vergangene Termine aus dem Archiv, nicht erneut bestätigt')
+            failed-=archived
+            if any(x.get('stale') and x.get('day','')>=today and not x.get('fetchFailed') for x in sessions):
+                warn(city,'Anstehender Termin nicht bestätigt')
         if entry.get("fetchFailed"):
             warn(city, "Kalenderabruf offen")
         elif failed:
@@ -106,7 +126,7 @@ def review(index, ft, calendar, plans, councils):
             if city == "Hochdorf":
                 details.append("Kurzberichte auch als Webtext verfügbar")
             gaps[city] = " · ".join([f"{covered} von {total} Einträgen mit PDF", *details])
-    return {"errors": errors, "gaps": gaps}
+    return {"errors": errors, "gaps": gaps, "notices": notices}
 
 def stamp(report):
     if 'RR_LAST' not in os.environ:
@@ -119,6 +139,8 @@ def stamp(report):
         if os.getenv("GITHUB_STEP_SUMMARY"):
             with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:
                 print("### Quellenprüfung 1.11", file=out)
+                for city,reasons in report.get('notices',{}).items():
+                    print('-',city,'·',', '.join(reasons),file=out)
                 for key, title in [("errors","Abrufprobleme"), ("gaps","PDF-Lücken ab 2026")]:
                     print(f'**{title} · {len(report[key])} Kommunen**', file=out)
                     for city, reasons in sorted(report[key].items()):

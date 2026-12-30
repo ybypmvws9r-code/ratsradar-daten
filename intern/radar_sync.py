@@ -105,6 +105,12 @@ def council(name,v,get=fetch):
    return out
   g=groups(top)
   if v['fr']:f=groups(get(v['fr']))
+  # Reviewed removal from the public directory, not evidence of dissolution.
+  if (name=='Neckartenzlingen' and u=='https://neckartenzlingen.ris-portal.de/gremien'
+      and v['g'].get('Jugendhausbeirat')==2 and len(g)==8
+      and set(v['g'])==set(g)|{'Jugendhausbeirat'} and 'Jugendhausbeirat' not in txt(top)
+      and 'Jugendhausbeirat' not in v['a']):
+   v=dict(v,g={k:n for k,n in v['g'].items() if k!='Jugendhausbeirat'})
   require(set(g)==set(v['g']) and set(f)==set(v['f']),'Verzeichnis geändert')
   a={};s={}
   for h in top.xpath('//h3'):

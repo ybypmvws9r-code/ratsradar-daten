@@ -56,8 +56,8 @@ function rrCoverage(data,index,calendar,ft,plans,councils,authors){
  const audit=create(info,'details')
  audit.id='rrQualityPanel'
  info.prepend(audit)
- const {errors,gaps}=rrQuality
- const failed=Object.keys(errors).length
+ const {errors,gaps,notices={}}=rrQuality
+ const failed=new Set([...Object.keys(errors),...Object.keys(notices)]).size
  create(audit,'summary','Datenqualität und Quellenprüfung · '+(failed?failed+' Kommunen mit Abrufhinweisen':'Keine offenen Abrufhinweise'))
  const q=rrQuality.release
  if(q){
@@ -122,6 +122,7 @@ function rrCoverage(data,index,calendar,ft,plans,councils,authors){
   if(source.archiveThrough)archives[name]='Sitzungsberichte auf der Gemeindewebsite bis '+source.archiveThrough+' verlinkt'
  }
  listIssues('Unbestätigte Abrufe',errors)
+ listIssues('Ersatzquellen und Archivstände',notices)
  listIssues('Veröffentlichungsstand',archives)
  listIssues('Lücken im PDF-Index ab 2026',gaps)
  if(ft.rows)create(audit,'small',ft.covered+' von '+ft.rows+' Katalogeinträgen mit lesbarer PDF. Ein Eintrag kann mehrere Dokumente enthalten. Die Dokumentzahlen gelten jeweils für die ganze Kommune.')
@@ -139,6 +140,7 @@ function rrCoverage(data,index,calendar,ft,plans,councils,authors){
   const c=sel.value,rs=data.filter(r=>r[0]===c),m=index.files.find(f=>f.city===c)||calendar._extra?.[c]||{}
   const source=calendar._extra?.[c]||m, paper=calendar._extra?.['Blatt '+c],ss=calendar[c]?.sessions||[]
   if(archives[c])create(area,'p',archives[c])
+  if(notices[c])create(area,'p',notices[c].join(' · '))
   if(errors[c])create(area,'p',errors[c].join(' · '))
   if(gaps[c])create(area,'p','PDF-Katalog ab 2026 · '+gaps[c])
   const last=rs.map(r=>r[8]).filter(Boolean).sort().at(-1)

@@ -165,5 +165,11 @@ def main(args):
                 ensure(meta.get('checked')==today.isoformat() and not meta.get('error'))
         print(f'::warning::Teilaktualisierung – {len(enabled)-len(errors)} von {len(enabled)} Ratsquellen bestätigt. Bei den übrigen bleibt der Archivstand erhalten.')
 
+    # Report only confirmed empty historical agendas from a completed import.
+    if not args and retained and os.getenv('GITHUB_ENV'):
+        held=sorted(d for c,d in retained if c=='Owen' and c not in errors)
+        with open(os.environ['GITHUB_ENV'],'a') as out:
+            print('RR_OWEN_ARCHIVE='+json.dumps(held),file=out)
+
 if __name__=='__main__':
     main(sys.argv[1:])

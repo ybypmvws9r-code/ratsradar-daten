@@ -181,10 +181,12 @@ def collect(pair):
     try:
         if c==LE:
             try:entries=le_calendar(b)
-            except Exception:
+            except Exception as exc:
                 from le_notices import URL,parse
                 entries=[x for x in parse(fetch(URL)) if window(x['day'])]
                 if not entries:raise
+                if isinstance(exc,PortalLogin):
+                    for entry in entries:entry['portalLogin']=True
                 print('Leinfelden-Echterdingen: öffentliche Bekanntmachungen',len(entries))
         elif 'ris-portal.de' in b:entries=list(ris(b))
         elif 'gremien.info' in b:entries=list(grem(b))
@@ -289,6 +291,8 @@ def le_month(base,h):
         if ' - ' in title:r['note']=title.split(' - ',1)[1].replace('HH-Beratung','Haushaltsberatung')
         yield r
 
+class PortalLogin(ValueError):pass
+
 def le_calendar(base):
     from playwright.sync_api import TimeoutError as CalendarTimeout
     import time
@@ -308,6 +312,9 @@ def le_calendar_once(base):
         p=browser.new_page(locale='de-DE')
         p.set_default_timeout(12000)
         response=p.goto(url.urljoin(base,'si010'),wait_until='domcontentloaded',timeout=30000)
+        if (response is not None and response.ok and url.urlsplit(p.url).hostname==url.urlsplit(base).hostname
+                and url.urlsplit(p.url).path.rstrip('/').endswith('/logon')):
+            raise PortalLogin('Anmeldung erforderlich')
         if response is None or not response.ok or url.urlsplit(p.url).path.rstrip('/').endswith('/logon'):
             raise ValueError('Kalender nicht erreichbar')
         p.wait_for_selector('.calendar tr td',timeout=25000)

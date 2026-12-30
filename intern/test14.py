@@ -99,6 +99,30 @@ class Quality(unittest.TestCase):
    [{'name':'G','syncFailed':True}],{'H':{'syncFailed':True}})
   self.assertEqual(set(report['errors']),set('ACDEFGH'))
   self.assertEqual(set(report['gaps']),{'B'})
+ def test_archive_and_retry(self):
+  import daily,os,datetime
+  today=datetime.datetime.now(daily.BERLIN).date().isoformat()
+  idx={'files':[dict(city='Owen',error=today)]}
+  with patch.dict(os.environ,RR_OWEN_ARCHIVE='["2000-01-01"]'):
+   report=daily.review(idx,{}, {},[],{})
+   self.assertIn('Owen',report['notices'])
+   self.assertFalse(report['errors'])
+   self.assertIn('Owen',daily.review(idx,{'cities':{'Owen':{'missing':1}}},{},[],{})['errors'])
+  with patch.dict(os.environ,RR_OWEN_ARCHIVE='[]'):
+   self.assertIn('Owen',daily.review(idx,{}, {},[],{})['errors'])
+ def test_public_fallback(self):
+  import daily,datetime
+  today=datetime.datetime.now(daily.BERLIN).date().isoformat()
+  city='Leinfelden-Echterdingen'
+  current=dict(notice=True,portalLogin=True,checked=today,day=today)
+  old=dict(stale=True,fetchFailed=True,day='2000-01-01')
+  def check(*items):
+   return daily.review({'files':[]},{},{city:{'sessions':list(items)}},[],{})
+  self.assertFalse(check(current,old)['errors'])
+  self.assertEqual(len(check(current,old)['notices'][city]),2)
+  for items in [(old,), (dict(current,portalLogin=False),old), (dict(current,checked='2000-01-01'),old),
+                (current,dict(old,day=today)),(current,dict(old,day=today,fetchFailed=False))]:
+   self.assertIn(city,check(*items)['errors'])
  def test_public_status(self):
   import daily,json,os
   with patch.dict(os.environ,RR_LAST='null',RR_FULL='true',GITHUB_RUN_ID='12',GITHUB_STEP_SUMMARY=''):
