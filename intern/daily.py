@@ -72,7 +72,7 @@ def review(index, ft, calendar, plans, councils):
         errors.setdefault(city, []).append(reason)
     for row in index["files"]:
         if row.get("error"):
-            held=json.loads(os.getenv('RR_OWEN_ARCHIVE','[]'))
+            held=row.get('archivedAgendas',[])
             if (row['city']=='Owen' and row['error']==today and held
                     and all(dt.date.fromisoformat(d).isoformat()<today for d in held)):
                 note('Owen','Portal liefert keine Tagesordnung mehr. Archivstand erhalten für '+', '.join(held))

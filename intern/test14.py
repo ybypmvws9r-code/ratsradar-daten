@@ -102,14 +102,29 @@ class Quality(unittest.TestCase):
  def test_archive_and_retry(self):
   import daily,os,datetime
   today=datetime.datetime.now(daily.BERLIN).date().isoformat()
-  idx={'files':[dict(city='Owen',error=today)]}
-  with patch.dict(os.environ,RR_OWEN_ARCHIVE='["2000-01-01"]'):
+  idx={'files':[dict(city='Owen',error=today,archivedAgendas=['2000-01-01'])]}
+  with patch.dict(os.environ,RR_OWEN_ARCHIVE='[]'):
    report=daily.review(idx,{}, {},[],{})
    self.assertIn('Owen',report['notices'])
    self.assertFalse(report['errors'])
    self.assertIn('Owen',daily.review(idx,{'cities':{'Owen':{'missing':1}}},{},[],{})['errors'])
   with patch.dict(os.environ,RR_OWEN_ARCHIVE='[]'):
+   idx['files'][0].pop('archivedAgendas')
    self.assertIn('Owen',daily.review(idx,{}, {},[],{})['errors'])
+ def test_republish_archive(self):
+  import os,sys,daily,datetime
+  repo=Path(__file__).resolve().parents[1]/'repo'
+  today=datetime.datetime.now(daily.BERLIN).date().isoformat()
+  with patch.object(sys,'path',[str(repo),*sys.path]):
+   import publish
+  row=['Owen','TOP','1','Test',2026,'https://owen.ris-portal.de/','','','2000-01-01']
+  source=({'Owen':(Path('owen.json'),[row])},{'Owen':{'error':today}})
+  with tempfile.TemporaryDirectory() as folder,patch.object(publish,'snapshot',return_value=source),patch.object(publish,'generate',return_value=([[1],['A','B']],[])),patch('builtins.print'):
+   for dates,expected in [(['2000-01-01'],False),(['2000-01-02'],True),([],True)]:
+    with patch.dict(os.environ,RR_OWEN_ARCHIVE=json.dumps(dates)):
+     publish.publish(folder)
+    idx=json.loads((Path(folder)/'index.json').read_text())
+    self.assertEqual(bool(daily.review(idx,{}, {},[],{})['errors']),expected)
  def test_public_fallback(self):
   import daily,datetime
   today=datetime.datetime.now(daily.BERLIN).date().isoformat()

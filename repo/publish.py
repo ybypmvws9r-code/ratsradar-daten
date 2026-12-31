@@ -20,7 +20,14 @@ def publish(folder='public'):
     records=[];files=[]
     for city,(f,rows) in sources.items():
         records.extend(rows)
-        files.append(dict(write(f.stem,rows),city=city,count=len(rows),**status.get(city,{})))
+        item=dict(write(f.stem,rows),city=city,count=len(rows),**status.get(city,{}))
+        # Persist only evidence from this completed import in the sealed release.
+        # UI-only rebuilds reuse this exact index, never a later portal status.
+        if city=='Owen' and item.get('error') and os.getenv('RR_OWEN_ARCHIVE'):
+            dates=json.loads(os.environ['RR_OWEN_ARCHIVE'])
+            if dates and set(dates)<={r[8] for r in rows if len(r)>8}:
+                item['archivedAgendas']=dates
+        files.append(item)
     date=max(['2026-12-14']+[a['checked'] for a in files if 'checked' in a])
     years=list(range(2022,max(r[4] for r in records)+1))
     comparison=years.copy()
